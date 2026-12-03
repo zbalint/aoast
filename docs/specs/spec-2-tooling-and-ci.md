@@ -93,8 +93,12 @@ shipped tool's standard-library-only constraint is deferred to the spec that cre
 
 Same as SALTMDB (gitleaks over history, actionlint, offline zizmor, the Semgrep rows, the fixture
 suite with a non-zero test count) with one behavioural change: the CodeScene step is a gate.
-- `cs delta <base> HEAD --output-format json` runs with the same 300 s timeout. Any finding whose
-  `change-type` is `introduced` or `degraded` prints and makes the script exit 1.
+- `cs delta <base> HEAD --output-format json --include-metadata` runs with the same 300 s timeout
+  (amendment 2: without `--include-metadata` the real `cs` prints nothing when there are no
+  findings, which cannot be told from a broken tool; with it the output is always an object
+  `{"metadata": {"status": ...}, "results": [...]}`). Output that is not such an object with a
+  `results` array and a `metadata.status` string is exit 1. Any result finding whose `change-type`
+  is `introduced` or `degraded` prints and makes the script exit 1.
 - Any failure of `cs delta` itself, or of reading its output (no token, bad base, timeout), is
   also exit 1 with a clear message. There is no "skipped" outcome. A missing `cs` or `jq` is exit 2
   as before.

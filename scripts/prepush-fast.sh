@@ -155,41 +155,32 @@ resolve_codescene_base() {
 # CodeScene code health gate: fails on introduced or degraded findings, or on tool/output errors.
 # CODESCENE_BASE overrides the base (CI sets it); locally the base resolves from upstream,
 # origin/develop, or the repository's initial commit.
-# CodeScene-supported code file globs for this repository (Python only).
-cs_code_globs=('*.py' '*.pyi')
 base="$(resolve_codescene_base)"
 status=0
 # The timeout keeps a stalled licence or network call from cancelling the CI job.
-report="$(CS_DISABLE_VERSION_CHECK=1 timeout 300 cs delta "$base" HEAD --output-format json)" || status=$?
+report="$(CS_DISABLE_VERSION_CHECK=1 timeout 300 cs delta "$base" HEAD --output-format json --include-metadata)" || status=$?
 if (( status != 0 )); then
   echo "CodeScene failed: cs delta against ${base} exited with status ${status}" >&2
   exit 1
 fi
-if [[ -z "${report//[[:space:]]/}" ]]; then
-  if [[ -n "$(git diff --name-only "$base" HEAD -- "${cs_code_globs[@]}")" ]]; then
-    echo "CodeScene failed: cs delta produced empty output against ${base} despite analyzable Python changes" >&2
-    exit 1
-  fi
-  summary="CodeScene passed since ${base}: no analyzable files changed"
-else
-  if ! jq -e 'type == "array"' >/dev/null 2>&1 <<<"$report"; then
-    echo "CodeScene failed: cs delta output against ${base} is not a JSON array" >&2
-    exit 1
-  fi
-  if ! findings="$(jq -r '
-    .[] | .name as $file | .findings[]
-    | select(.["change-type"] == "introduced" or .["change-type"] == "degraded")
-    | "\($file): \(.["change-type"]) \(.category): \(.["change-details"][0].description // "")"' <<<"$report")"; then
-    echo "CodeScene failed: could not parse cs delta JSON output against ${base}" >&2
-    exit 1
-  fi
-  if [[ -n "$findings" ]]; then
-    printf '%s\n' "$findings" >&2
-    echo "CodeScene failed: introduced or degraded findings detected since ${base}" >&2
-    exit 1
-  fi
-  summary="CodeScene passed since ${base}: no introduced or degraded findings"
+if ! jq -e 'type == "object" and (.metadata.status | type == "string") and (.results | type == "array")' >/dev/null 2>&1 <<<"$report"; then
+  echo "CodeScene failed: cs delta output against ${base} is not a valid metadata/results JSON object" >&2
+  exit 1
 fi
+cs_status="$(jq -r '.metadata.status' <<<"$report")"
+if ! findings="$(jq -r '
+  .results[] | .name as $file | .findings[]
+  | select(.["change-type"] == "introduced" or .["change-type"] == "degraded")
+  | "\($file): \(.["change-type"]) \(.category): \(.["change-details"][0].description // "")"' <<<"$report")"; then
+  echo "CodeScene failed: could not parse cs delta findings against ${base}" >&2
+  exit 1
+fi
+if [[ -n "$findings" ]]; then
+  printf '%s\n' "$findings" >&2
+  echo "CodeScene failed: introduced or degraded findings detected since ${base}" >&2
+  exit 1
+fi
+summary="CodeScene passed since ${base}: no introduced or degraded findings (status ${cs_status})"
 printf '%s\n' "$summary"
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
   printf '%s\n' "$summary" >> "$GITHUB_STEP_SUMMARY"
