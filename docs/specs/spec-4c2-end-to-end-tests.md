@@ -19,9 +19,8 @@ Rejected: a shell script outside pytest (not run by `./verify`/CI); a separate C
 ## 2. `tests/test_e2e.py`
 
 All tests run the launcher by executing `str(clone/"aoast")` directly (its shebang and `sys.path` line are part of what is
-tested; the interpreter on `PATH` must be Python >= 3.12) through one helper `run_aoast(clone, *args, input=None, cwd=None)`
-returning `subprocess.CompletedProcess[str]` (`capture_output=True, text=True, check=False, timeout=60, stdin=DEVNULL` unless
-`input` is given, argument list; default `cwd` is `clone.parent`, so the launcher must locate itself). The environment is
+tested; the interpreter on `PATH` must be Python >= 3.12) through one helper `run_aoast(clone, *args, cwd=None)` (no stdin is ever given, so there is no `input` parameter; it would be dead code)
+returning `subprocess.CompletedProcess[str]` (`capture_output=True, text=True, check=False, timeout=60, stdin=DEVNULL`, argument list; default `cwd` is `clone.parent`, so the launcher must locate itself). The environment is
 `os.environ` plus the conftest isolation (`GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_ALLOW_PROTOCOL=file`).
 A fixture `workspace(tmp_path)` builds a bare origin (`git init --bare -b main`), makes a `git init -b main` clone with that
 origin, runs `[sys.executable, "-m", "aoast", "init", <dir>]` as a subprocess with `PYTHONPATH=<Path(__file__).parents[1]/"src">`
