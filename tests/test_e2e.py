@@ -25,7 +25,7 @@ def _short_id(stdout: str) -> str:
     return first_line.split()[1].rstrip(":")
 
 
-@pytest.fixture()
+@pytest.fixture
 def workspace(tmp_path: Path) -> tuple[Path, Path]:
     clone = init_clone(tmp_path / "clone", via_subprocess=True)
     return tmp_path / "clone.origin.git", clone
