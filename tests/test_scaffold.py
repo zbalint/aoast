@@ -266,6 +266,50 @@ def test_accepts_ssh_origin_and_existing_license(tmp_path: Path) -> None:
     assert (repo / "LICENSE").read_text(encoding="utf-8") == "AGPL\n"
 
 
+def test_check_contained_accepts_inside_destinations(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    scaffold._check_contained(
+        root,
+        [root / "README.md", root / ".aoast/tool/aoast/cli.py"],
+    )
+
+
+@pytest.mark.parametrize("kind", ["dotdot", "absolute", "symlink-escape"])
+def test_check_contained_rejects_outside_destinations(tmp_path: Path, kind: str) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+
+    if kind == "dotdot":
+        dest = root / "../x"
+    elif kind == "absolute":
+        dest = outside / "x"
+    else:
+        os.symlink(outside, root / "escape")
+        dest = root / "escape/x"
+
+    with pytest.raises(AoastError, match="refusing to write outside the repository"):
+        scaffold._check_contained(root, [root / "README.md", dest])
+
+
+def test_init_repo_refuses_outside_planned_destination(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = _make_repo(tmp_path / "repo")
+    before = _snapshot_tree(repo)
+
+    def bad_plan(_origin_url: str, _repo_name: str) -> tuple[str, list[scaffold._WriteEntry]]:
+        return "msg\n", [scaffold._WriteEntry("../outside.txt", b"x", 0o644, False)]
+
+    monkeypatch.setattr(scaffold, "_plan_entries", bad_plan)
+    with pytest.raises(AoastError, match="refusing to write outside the repository"):
+        scaffold.init_repo(repo)
+    assert _snapshot_tree(repo) == before
+    assert not (tmp_path / "outside.txt").exists()
+
+
 @pytest.mark.parametrize(
     "write_before_fail",
     [False, True],
