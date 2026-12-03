@@ -2,7 +2,7 @@
 
 ## 0. Status
 
-LOCKED (amendment 2: complexity limit 8; amendment 1: tag order, link-warning multiplicity, one shared atomic-write function with reported cleanup failures). Context id: `aoast-notes-2026-12-03`. Location: main checkout `/home/zbalint/workspace/aoast`,
+LOCKED (amendment 3: ASCII `\d` grammar, Sonar follow-ups; amendment 2: complexity limit 8; amendment 1: tag order, link-warning multiplicity, one shared atomic-write function with reported cleanup failures). Context id: `aoast-notes-2026-12-03`. Location: main checkout `/home/zbalint/workspace/aoast`,
 branch `develop`. Assignee tier: senior developer (new product code, a hand-written file format, time
 handling, file safety). Public test seams: `aoast.cli.main(argv: Sequence[str] | None = None, *, root: Path | None = None) -> int`
 (the launcher calls `main()` with no arguments), `aoast.timeutil.utcnow()` and `aoast.repo.PACKAGE_DIR`; tests
@@ -12,7 +12,7 @@ assignment.
 **Scope.** May create: `src/aoast/notes.py`, `src/aoast/repo.py`, `src/aoast/config.py`,
 `src/aoast/timeutil.py`, `src/aoast/commands.py`, `tests/test_notes.py`, `tests/test_repo.py`,
 `tests/test_config.py`, `tests/test_commands.py`. May edit: `src/aoast/cli.py`, `src/aoast/guide.py`,
-`src/aoast/scaffold.py` (only to import `PACKAGE_DIR` from `aoast.repo` instead of defining it, section 2.1),
+`src/aoast/scaffold.py` (to import `PACKAGE_DIR` from `aoast.repo` instead of defining it, section 2.1, and, as a Sonar S1192 follow-up, one named constant for the repeated `"README.md"` literal),
 `tests/helpers.py` (one added helper, section 4), `README.md`, `docs/architecture.md`, `docs/getting-started.md`,
 `docs/bootstrap.md`, `docs/how-this-is-built.md`. Does not touch: `src/aoast/gitsync.py`, `src/aoast/errors.py`,
 `src/aoast/template/`, `pyproject.toml`, `uv.lock`, `AGENTS.md`, `docs/assumptions.md`, `docs/specs/`, `scripts/`,
@@ -151,10 +151,11 @@ the backlinks in `get` need the index (spec 4d).
 
 ### 2.6 Times and expiry (`aoast.timeutil`)
 
-- Grammar, matched with `re.fullmatch` before any parsing: `STORED = [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z`;
-  `DATE = [0-9]{4}-[0-9]{2}-[0-9]{2}`; `AWARE = [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})`;
-  `NAIVE = [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}`. The classes are ASCII digits (`\d` matches other scripts'
-  digits). Fractions and other separators match none of them.
+- Grammar, matched with `re.fullmatch` before any parsing, every pattern compiled with `re.ASCII` so `\d` means only
+  `0-9` (Sonar rule S6353 asks for `\d`; without `re.ASCII` it would accept other scripts' digits):
+  `STORED = \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z`; `DATE = \d{4}-\d{2}-\d{2}`;
+  `AWARE = \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})`; `NAIVE = \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}`.
+  Fractions and other separators match none of them; a test shows `parse_utc` rejects Arabic-Indic digits.
 - `utcnow()` (section 2.2); `truncate_seconds(dt)`; `format_utc(dt) -> str` (the `STORED` form of a UTC datetime);
   `parse_utc(text) -> datetime` (`STORED` only, else `AoastError`).
 - `parse_expiry(text: str, tz: ZoneInfo | None) -> datetime` returns a UTC datetime:
