@@ -16,9 +16,9 @@ from aoast.errors import AoastError
 _NOW = datetime(2026, 12, 3, 12, 0, 0, tzinfo=UTC)
 
 
-def _write_raw_note(clone: Path, note_id: str, title: str, body: str, **fields: Any) -> Path:
+def _note(note_id: str, title: str, body: str, **fields: Any) -> notes.Note:
     updated = fields.pop("updated", _NOW)
-    note = notes.Note(
+    return notes.Note(
         id=note_id,
         title=title,
         tags=fields.pop("tags", ()),
@@ -27,7 +27,10 @@ def _write_raw_note(clone: Path, note_id: str, title: str, body: str, **fields: 
         expiry=fields.pop("expiry", None),
         body=body,
     )
-    repo.write_note_file(clone, note)
+
+
+def _write_raw_note(clone: Path, note_id: str, title: str, body: str) -> Path:
+    repo.write_note_file(clone, _note(note_id, title, body))
     return clone / "memory" / f"{note_id}.md"
 
 
@@ -274,29 +277,27 @@ def test_backlinks_exact_ambiguous_missing_self_expired_and_archived(tmp_path: P
     s_expired = _make_id(5)
     s_archived = _make_id(6)
 
-    _write_raw_note(clone, t1, "Target 1", f"self [[{s_self[:13]}]]", updated=_NOW)
-    _write_raw_note(clone, t2, "Target 2", "other", updated=_NOW)
-    _write_raw_note(
+    repo.write_note_file(clone, _note(t1, "Target 1", f"self [[{s_self[:13]}]]", updated=_NOW))
+    repo.write_note_file(clone, _note(t2, "Target 2", "other", updated=_NOW))
+    repo.write_note_file(
         clone,
-        s_exact,
-        "Exact",
-        f"see [[{t1}]] and [[deadbeef]]",
-        updated=_NOW + timedelta(seconds=1),
+        _note(
+            s_exact, "Exact", f"see [[{t1}]] and [[deadbeef]]", updated=_NOW + timedelta(seconds=1)
+        ),
     )
-    _write_raw_note(
+    repo.write_note_file(
         clone,
-        s_ambig,
-        "Ambiguous",
-        f"ambig [[{t1[:8]}]]",
-        updated=_NOW + timedelta(seconds=2),
+        _note(s_ambig, "Ambiguous", f"ambig [[{t1[:8]}]]", updated=_NOW + timedelta(seconds=2)),
     )
-    _write_raw_note(
+    repo.write_note_file(
         clone,
-        s_expired,
-        "Expired Src",
-        f"expired [[{t1[:13]}]]",
-        updated=_NOW + timedelta(seconds=3),
-        expiry=_NOW - timedelta(days=1),
+        _note(
+            s_expired,
+            "Expired Src",
+            f"expired [[{t1[:13]}]]",
+            updated=_NOW + timedelta(seconds=3),
+            expiry=_NOW - timedelta(days=1),
+        ),
     )
     _write_raw_note(clone, s_archived, "Archived Src", f"arch [[{t1}]]")
     archive_dir = clone / "memory" / "archive"
@@ -315,17 +316,20 @@ def test_same_title_normalization_and_sql_and_output_injection(tmp_path: Path) -
     id3 = _make_id(3)
     id4 = _make_id(4)
 
-    _write_raw_note(clone, id1, "ﬁle   One", "body", updated=_NOW)
-    _write_raw_note(clone, id2, "FILE ONE", "body", updated=_NOW + timedelta(seconds=1))
-    _write_raw_note(
-        clone, id3, "x'); DROP TABLE note;--", "sql body", updated=_NOW + timedelta(seconds=2)
+    repo.write_note_file(clone, _note(id1, "ﬁle   One", "body", updated=_NOW))
+    repo.write_note_file(clone, _note(id2, "FILE ONE", "body", updated=_NOW + timedelta(seconds=1)))
+    sql_title = "x'); DROP TABLE note;--"
+    repo.write_note_file(
+        clone, _note(id3, sql_title, "sql body", updated=_NOW + timedelta(seconds=2))
     )
-    _write_raw_note(
+    repo.write_note_file(
         clone,
-        id4,
-        "Bad\x1b[31mTitle\r",
-        "Line1\nLine2\r\x1b[32mGreen\x00End",
-        updated=_NOW + timedelta(seconds=3),
+        _note(
+            id4,
+            "Bad\x1b[31mTitle\r",
+            "Line1\nLine2\r\x1b[32mGreen\x00End",
+            updated=_NOW + timedelta(seconds=3),
+        ),
     )
     assert index.refresh(clone) == []
 
@@ -398,8 +402,8 @@ def test_queries_never_touch_filesystem_after_refresh(tmp_path: Path) -> None:
     id1 = "019a0000-0001-7000-8000-000000000001"
     id2 = "019a0000-0002-7000-8000-000000000002"
     _write_raw_note(clone, id1, "Target", "alpha beta")
-    _write_raw_note(
-        clone, id2, "Linker", f"links [[{id1[:13]}]]", updated=_NOW + timedelta(seconds=1)
+    repo.write_note_file(
+        clone, _note(id2, "Linker", f"links [[{id1[:13]}]]", updated=_NOW + timedelta(seconds=1))
     )
     assert index.refresh(clone) == []
 
@@ -421,12 +425,8 @@ def test_sync_listed_deletes_removed_notes_for_shorts_and_backlinks(tmp_path: Pa
     linker = "019a0000-0001-7000-8000-000000000003"
     _write_raw_note(clone, id_a, "Target A", "target a body")
     b_path = _write_raw_note(clone, id_b, "Target B", "target b body")
-    _write_raw_note(
-        clone,
-        linker,
-        "Linker",
-        f"see [[{id_a[:13]}]]",
-        updated=_NOW + timedelta(seconds=1),
+    repo.write_note_file(
+        clone, _note(linker, "Linker", f"see [[{id_a[:13]}]]", updated=_NOW + timedelta(seconds=1))
     )
 
     assert index.refresh(clone) == []
