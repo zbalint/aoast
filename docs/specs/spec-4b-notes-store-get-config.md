@@ -2,7 +2,7 @@
 
 ## 0. Status
 
-LOCKED (amendment 1: tag order, link-warning multiplicity, one shared atomic-write function with reported cleanup failures). Context id: `aoast-notes-2026-12-03`. Location: main checkout `/home/zbalint/workspace/aoast`,
+LOCKED (amendment 2: complexity limit 8; amendment 1: tag order, link-warning multiplicity, one shared atomic-write function with reported cleanup failures). Context id: `aoast-notes-2026-12-03`. Location: main checkout `/home/zbalint/workspace/aoast`,
 branch `develop`. Assignee tier: senior developer (new product code, a hand-written file format, time
 handling, file safety). Public test seams: `aoast.cli.main(argv: Sequence[str] | None = None, *, root: Path | None = None) -> int`
 (the launcher calls `main()` with no arguments), `aoast.timeutil.utcnow()` and `aoast.repo.PACKAGE_DIR`; tests
@@ -236,7 +236,7 @@ Search, edit and archive are not available in this version.
 | `cli.py` | argument parsing, standard streams, exit codes | `main` |
 
 `commands.py` returns text or values; `cli.py` alone writes the standard streams. Every function has cyclomatic
-complexity at most 9 and at most 4 parameters (a small dataclass carries more), and a module's mean stays at most 4:
+complexity at most 8 (CodeScene flags 9 at its threshold of 9) and at most 4 parameters (a small dataclass carries more), and a module's mean stays at most 4:
 these are CodeScene's thresholds, and the repository gate fails above them, so `parse_note` and `parse_expiry` are split
 into per-key and per-form helpers. Standard library only; no network. No code for a later spec: nothing is stubbed for
 `search`, `edit`, `archive` or sync.
