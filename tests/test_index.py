@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 import os
 from pathlib import Path
 import sqlite3
+from typing import Any
 import stat
 
 from helpers import init_clone
@@ -15,23 +16,15 @@ from aoast.errors import AoastError
 _NOW = datetime(2026, 12, 3, 12, 0, 0, tzinfo=UTC)
 
 
-def _write_raw_note(
-    clone: Path,
-    note_id: str,
-    title: str,
-    body: str,
-    *,
-    tags: tuple[str, ...] = (),
-    updated: datetime = _NOW,
-    expiry: datetime | None = None,
-) -> Path:
+def _write_raw_note(clone: Path, note_id: str, title: str, body: str, **fields: Any) -> Path:
+    updated = fields.pop("updated", _NOW)
     note = notes.Note(
         id=note_id,
         title=title,
-        tags=tags,
+        tags=fields.pop("tags", ()),
         created=updated,
         updated=updated,
-        expiry=expiry,
+        expiry=fields.pop("expiry", None),
         body=body,
     )
     repo.write_note_file(clone, note)
@@ -129,7 +122,14 @@ def test_refresh_handles_vanished_file_and_unreadable_notes_and_archive(
     # Vanished file between list_note_ids and lstat
     vanished_id = _make_id(6)
     orig_list = repo.list_note_ids
-    monkeypatch.setattr(repo, "list_note_ids", lambda r: [*orig_list(r), vanished_id])
+    monkeypatch.setattr(
+        repo,
+        "list_note_ids",
+        lambda r, *, include_archived=False: [
+            *orig_list(r, include_archived=include_archived),
+            vanished_id,
+        ],
+    )
     warnings2 = index.refresh(clone)
     assert len(warnings2) == 1
     assert len(index.search(clone, "needle", filt)) == 1
@@ -441,3 +441,39 @@ def test_sync_listed_deletes_removed_notes_for_shorts_and_backlinks(tmp_path: Pa
     hit_a_after = next(h for h in index.search(clone, "Target", filt) if h.id == id_a)
     assert hit_a_after.short == id_a[:13]
     assert [h.id for h in index.backlinks(clone, id_a)] == [linker]
+
+
+def test_rebuild_reindexes_even_with_matching_stat_and_excludes_archived(tmp_path: Path) -> None:
+    clone = init_clone(tmp_path / "clone")
+    id_active = _make_id(1)
+    id_arch = _make_id(2)
+    _write_raw_note(clone, id_active, "Active", "active body")
+    _write_raw_note(clone, id_arch, "Archived", "archived body")
+    repo.move_note(clone, id_arch, archive=True)
+
+    assert index.refresh(clone) == []
+    snap = index.read_check_snapshot(clone)
+    assert snap.listed_ids == (id_active, id_arch)
+    assert [n.id for n in snap.notes] == [id_active]
+
+    # Corrupt a note row while keeping file size and mtime unchanged
+    with sqlite3.connect(clone / index.INDEX_PATH) as conn:
+        conn.execute("UPDATE note SET title = 'Stale' WHERE id = ?", (id_active,))
+    assert index.refresh(clone) == []
+    assert index.read_check_snapshot(clone).notes[0].title == "Stale"
+
+    assert index.rebuild(clone) == []
+    assert index.read_check_snapshot(clone).notes[0].title == "Active"
+
+
+def test_read_check_snapshot_raises_on_sqlite_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clone = init_clone(tmp_path / "clone")
+
+    def fail_connect(*_a: object, **_kw: object) -> object:
+        raise sqlite3.DatabaseError("broken")
+
+    monkeypatch.setattr(sqlite3, "connect", fail_connect)
+    with pytest.raises(AoastError, match="search index failed: broken"):
+        index.read_check_snapshot(clone)
