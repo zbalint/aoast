@@ -16,27 +16,35 @@ def _config_path(root: Path) -> Path:
     return root / ".aoast" / "config.toml"
 
 
-def load(root: Path) -> dict[str, str]:
-    """Load `.aoast/config.toml` as a string-valued dict (`{}` if missing)."""
-    path = _config_path(root)
+def _read_toml(path: Path) -> dict[str, object] | None:
     try:
         raw = path.read_bytes()
     except FileNotFoundError:
-        return {}
+        return None
     except OSError as exc:
         raise AoastError(f"cannot read {path}: {exc}") from exc
-
     try:
-        data = tomllib.loads(raw.decode("utf-8"))
+        return tomllib.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
         raise AoastError(f"invalid config file {path}: {exc}") from exc
 
+
+def _require_strings(data: dict[str, object], path: Path) -> dict[str, str]:
     settings: dict[str, str] = {}
     for key, value in data.items():
         if not isinstance(value, str):
             raise AoastError(f"invalid config file {path}: {key!r} must be a string")
         settings[key] = value
     return settings
+
+
+def load(root: Path) -> dict[str, str]:
+    """Load `.aoast/config.toml` as a string-valued dict (`{}` if missing)."""
+    path = _config_path(root)
+    data = _read_toml(path)
+    if data is None:
+        return {}
+    return _require_strings(data, path)
 
 
 def _validate_timezone(value: str) -> ZoneInfo:

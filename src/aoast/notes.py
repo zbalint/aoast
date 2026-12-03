@@ -95,17 +95,24 @@ def render_note(note: Note) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _strip_trailing_newline(body: str) -> str:
+    return body[:-1] if body.endswith("\n") else body
+
+
+def _find_closing_fence(lines: list[str], source: str) -> int:
+    for idx in range(1, len(lines)):
+        if lines[idx] == "---":
+            return idx
+    raise AoastError(f"{source}: missing closing '---' front-matter delimiter")
+
+
 def _split_front_matter(text: str, source: str) -> tuple[list[str], str]:
     lines = text.split("\n")
     if not lines or lines[0] != "---":
         raise AoastError(f"{source}: missing opening '---' front-matter delimiter")
-    for idx in range(1, len(lines)):
-        if lines[idx] == "---":
-            body = "\n".join(lines[idx + 1 :])
-            if body.endswith("\n"):
-                body = body[:-1]
-            return lines[1:idx], body
-    raise AoastError(f"{source}: missing closing '---' front-matter delimiter")
+    end_idx = _find_closing_fence(lines, source)
+    body = _strip_trailing_newline("\n".join(lines[end_idx + 1 :]))
+    return lines[1:end_idx], body
 
 
 def _parse_kv_line(line: str, source: str) -> tuple[str, str]:
@@ -117,19 +124,20 @@ def _parse_kv_line(line: str, source: str) -> tuple[str, str]:
     raise AoastError(f"{source}: malformed front-matter line {line!r}")
 
 
+def _parse_tag_item(part: str, source: str) -> str:
+    tag = part.strip(" ")
+    if not _TAG_RE.fullmatch(tag):
+        raise AoastError(f"{source}: invalid tag {tag!r}")
+    return tag
+
+
 def _parse_tags(raw: str, source: str) -> tuple[str, ...]:
     if not (raw.startswith("[") and raw.endswith("]")):
         raise AoastError(f"{source}: malformed tags {raw!r}")
     inner = raw[1:-1]
     if inner == "":
         return ()
-    tags: list[str] = []
-    for part in inner.split(","):
-        tag = part.strip(" ")
-        if not _TAG_RE.fullmatch(tag):
-            raise AoastError(f"{source}: invalid tag {tag!r}")
-        tags.append(tag)
-    return tuple(tags)
+    return tuple(_parse_tag_item(part, source) for part in inner.split(","))
 
 
 def _parse_timestamp_field(raw: str, field: str, source: str) -> datetime:
@@ -139,15 +147,19 @@ def _parse_timestamp_field(raw: str, field: str, source: str) -> datetime:
         raise AoastError(f"{source}: invalid {field}: {exc}") from exc
 
 
+def _add_field(fields: dict[str, str], line: str, source: str) -> None:
+    key, value = _parse_kv_line(line, source)
+    if key not in _ALLOWED_KEYS:
+        raise AoastError(f"{source}: unknown front-matter key {key!r}")
+    if key in fields:
+        raise AoastError(f"{source}: duplicate front-matter key {key!r}")
+    fields[key] = value
+
+
 def _parse_fields(fm_lines: list[str], source: str) -> dict[str, str]:
     fields: dict[str, str] = {}
     for line in fm_lines:
-        key, value = _parse_kv_line(line, source)
-        if key not in _ALLOWED_KEYS:
-            raise AoastError(f"{source}: unknown front-matter key {key!r}")
-        if key in fields:
-            raise AoastError(f"{source}: duplicate front-matter key {key!r}")
-        fields[key] = value
+        _add_field(fields, line, source)
     missing = sorted(_REQUIRED_KEYS - fields.keys())
     if missing:
         raise AoastError(f"{source}: missing front-matter key(s): {', '.join(missing)}")
@@ -175,12 +187,16 @@ def parse_note(text: str, source: str) -> Note:
     )
 
 
+def _has_control_chars(text: str, categories: frozenset[str], allowed: str = "") -> bool:
+    return any(unicodedata.category(ch) in categories and ch not in allowed for ch in text)
+
+
 def _validate_title(title: str) -> None:
     if not title:
         raise AoastError("title must not be empty")
     if len(title) > _MAX_TITLE_LEN:
         raise AoastError(f"title must be at most {_MAX_TITLE_LEN} characters")
-    if any(unicodedata.category(ch) in {"Cc", "Zl", "Zp"} for ch in title):
+    if _has_control_chars(title, frozenset({"Cc", "Zl", "Zp"})):
         raise AoastError("title must not contain control or line-break characters")
 
 
@@ -196,12 +212,16 @@ def _validate_tags(tags: Sequence[str]) -> None:
         seen.add(tag)
 
 
-def _validate_body(body: str) -> None:
+def _validate_body_size(body: str) -> None:
     if not body:
         raise AoastError("body must not be empty")
     if len(body.encode("utf-8")) > _MAX_BODY_BYTES:
         raise AoastError(f"body must be at most {_MAX_BODY_BYTES} UTF-8 bytes")
-    if any(unicodedata.category(ch) == "Cc" and ch not in ("\n", "\t") for ch in body):
+
+
+def _validate_body(body: str) -> None:
+    _validate_body_size(body)
+    if _has_control_chars(body, frozenset({"Cc"}), "\n\t"):
         raise AoastError("body must not contain control characters other than newline and tab")
 
 

@@ -181,5 +181,5 @@ def test_memory_path_errors_for_symlink_and_regular_file(tmp_path: Path) -> None
     mem.write_text("not a dir", encoding="utf-8")
     with pytest.raises(AoastError, match="memory path is not a directory"):
         repo.list_note_ids(clone)
-    with pytest.raises(AoastError, match=f"cannot create {mem}"):
+    with pytest.raises(AoastError, match="memory path is not a directory"):
         repo.write_note_file(clone, _sample_note(_ID_A))
