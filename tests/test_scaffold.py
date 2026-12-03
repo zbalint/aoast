@@ -266,45 +266,31 @@ def test_accepts_ssh_origin_and_existing_license(tmp_path: Path) -> None:
     assert (repo / "LICENSE").read_text(encoding="utf-8") == "AGPL\n"
 
 
-def test_rollback_before_io_on_missing_parent(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    "write_before_fail",
+    [False, True],
+    ids=["before-io", "after-partial-write"],
+)
+def test_rollback_on_write_failure(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    write_before_fail: bool,
 ) -> None:
     repo = _make_repo(tmp_path / "repo")
     before = _snapshot_tree(repo)
     real_write = scaffold._write
     failed = False
 
-    def fail_first_missing_parent(path: Path, data: bytes, mode: int) -> None:
+    def fail_on_missing_parent(path: Path, data: bytes, mode: int) -> None:
         nonlocal failed
         if not failed and not path.parent.exists():
             failed = True
-            raise OSError("disk full")
+            if write_before_fail:
+                real_write(path, data, mode)
+            raise OSError("injected write failure")
         real_write(path, data, mode)
 
-    monkeypatch.setattr(scaffold, "_write", fail_first_missing_parent)
-    with pytest.raises(AoastError, match="rolled back"):
-        scaffold.init_repo(repo)
-    assert failed
-    assert _snapshot_tree(repo) == before
-
-
-def test_rollback_after_partial_write_and_dir_creation(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    repo = _make_repo(tmp_path / "repo")
-    before = _snapshot_tree(repo)
-    real_write = scaffold._write
-    failed = False
-
-    def write_then_fail(path: Path, data: bytes, mode: int) -> None:
-        nonlocal failed
-        if not failed and not path.parent.exists():
-            failed = True
-            real_write(path, data, mode)
-            raise OSError("io error after write")
-        real_write(path, data, mode)
-
-    monkeypatch.setattr(scaffold, "_write", write_then_fail)
+    monkeypatch.setattr(scaffold, "_write", fail_on_missing_parent)
     with pytest.raises(AoastError, match="rolled back"):
         scaffold.init_repo(repo)
     assert failed
@@ -344,33 +330,30 @@ def test_run_git_maps_timeout_and_missing_binary(
         gitsync.run_git(tmp_path, "status")
 
 
-def test_run_git_maps_non_utf8_stdout_to_aoast_error(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    ("returncode", "stdout", "stderr", "expected_match"),
+    [
+        (0, b"/srv/\xff.git\n", b"", "not valid UTF-8"),
+        (1, b"", b"fatal: bad path \xff\n", "fatal: bad path"),
+    ],
+    ids=["non-utf8-stdout", "non-utf8-stderr"],
+)
+def test_run_git_handles_non_utf8_output(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    returncode: int,
+    stdout: bytes,
+    stderr: bytes,
+    expected_match: str,
 ) -> None:
-    def return_bad_stdout(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[bytes]:
-        return subprocess.CompletedProcess(
-            args=["git", "remote", "get-url", "origin"],
-            returncode=0,
-            stdout=b"/srv/\xff.git\n",
-            stderr=b"",
-        )
-
-    monkeypatch.setattr(gitsync.subprocess, "run", return_bad_stdout)
-    with pytest.raises(AoastError, match="not valid UTF-8"):
-        gitsync.run_git(tmp_path, "remote", "get-url", "origin")
-
-
-def test_run_git_decodes_non_utf8_stderr_with_replace(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def return_bad_stderr(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[bytes]:
+    def fake_run(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[bytes]:
         return subprocess.CompletedProcess(
             args=["git", "status"],
-            returncode=1,
-            stdout=b"",
-            stderr=b"fatal: bad path \xff\n",
+            returncode=returncode,
+            stdout=stdout,
+            stderr=stderr,
         )
 
-    monkeypatch.setattr(gitsync.subprocess, "run", return_bad_stderr)
-    with pytest.raises(AoastError, match="fatal: bad path"):
+    monkeypatch.setattr(gitsync.subprocess, "run", fake_run)
+    with pytest.raises(AoastError, match=expected_match):
         gitsync.run_git(tmp_path, "status")

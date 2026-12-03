@@ -25,6 +25,16 @@ class InitResult:
     first_message: str
 
 
+@dataclass(frozen=True)
+class _WriteEntry:
+    """One planned file write in the initialized repository."""
+
+    rel_posix: str
+    data: bytes
+    mode: int
+    in_manifest: bool
+
+
 def _write(path: Path, data: bytes, mode: int) -> None:
     """Write bytes to `path`, creating missing parent directories and setting `mode`."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -32,8 +42,8 @@ def _write(path: Path, data: bytes, mode: int) -> None:
     path.chmod(mode)
 
 
-def _validate_origin(target: Path) -> str:
-    """Verify `target` is a git repository root with a safe `origin` URL."""
+def _require_repo_root(target: Path) -> None:
+    """Verify `target` is an existing directory at the root of a git repository."""
     if not target.is_dir():
         raise AoastError(f"not a directory: {target}")
 
@@ -45,20 +55,33 @@ def _validate_origin(target: Path) -> str:
     if Path(toplevel).resolve() != target.resolve():
         raise AoastError(f"not the root of a git repository: {target}")
 
+
+def _origin_url(target: Path) -> str:
+    """Read the `origin` remote URL or raise `AoastError`."""
     try:
-        origin_url = run_git(target, "remote", "get-url", "origin")
+        return run_git(target, "remote", "get-url", "origin")
     except AoastError as exc:
         raise AoastError(
             "repository has no usable 'origin' remote; clone the private repository instead of "
             f"using git init ({exc})"
         ) from exc
 
-    if "://" in origin_url:
-        scheme, rest = origin_url.split("://", 1)
-        authority = rest.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
-        if scheme.lower() in ("http", "https") and "@" in authority:
-            raise AoastError("origin remote URL must not contain credentials")
 
+def _reject_credentials(origin_url: str) -> None:
+    """Refuse `http` or `https` URLs that embed credentials in the authority."""
+    if "://" not in origin_url:
+        return
+    scheme, rest = origin_url.split("://", 1)
+    authority = rest.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
+    if scheme.lower() in ("http", "https") and "@" in authority:
+        raise AoastError("origin remote URL must not contain credentials")
+
+
+def _validate_origin(target: Path) -> str:
+    """Verify `target` is a git repository root with a safe `origin` URL."""
+    _require_repo_root(target)
+    origin_url = _origin_url(target)
+    _reject_credentials(origin_url)
     return origin_url
 
 
@@ -83,39 +106,46 @@ def _check_collisions(target: Path) -> None:
         )
 
 
+def _missing_dirs(root: Path, dest: Path) -> list[Path]:
+    """Return missing ancestor directories between `root` and `dest.parent`, outermost first."""
+    missing: list[Path] = []
+    cur = dest.parent
+    while cur != root and not cur.exists():
+        missing.append(cur)
+        cur = cur.parent
+    return list(reversed(missing))
+
+
 def _record_and_write(
     target_root: Path,
-    dest: Path,
-    data: bytes,
-    mode: int,
+    entry: _WriteEntry,
     recorded: list[tuple[Path, bool]],
 ) -> None:
     """Record missing ancestor directories and `dest`, then invoke `_write`."""
-    missing_dirs: list[Path] = []
-    cur = dest.parent
-    while cur != target_root and not cur.exists():
-        missing_dirs.append(cur)
-        cur = cur.parent
-    for directory in reversed(missing_dirs):
+    dest = target_root / entry.rel_posix
+    for directory in _missing_dirs(target_root, dest):
         recorded.append((directory, True))
     recorded.append((dest, False))
-    _write(dest, data, mode)
+    _write(dest, entry.data, entry.mode)
+
+
+def _remove_entry(path: Path, is_dir: bool) -> bool:
+    """Remove a recorded file or directory; return True if removal failed."""
+    if not os.path.lexists(path):
+        return False
+    try:
+        if is_dir:
+            path.rmdir()
+        else:
+            path.unlink()
+    except OSError:
+        return True
+    return False
 
 
 def _rollback(recorded: list[tuple[Path, bool]], cause: OSError) -> AoastError:
     """Remove recorded files and directories in reverse order and return an AoastError."""
-    failed: list[str] = []
-    for path, is_dir in reversed(recorded):
-        if not os.path.lexists(path):
-            continue
-        try:
-            if is_dir:
-                path.rmdir()
-            else:
-                path.unlink()
-        except OSError:
-            failed.append(str(path))
-
+    failed = [str(path) for path, is_dir in reversed(recorded) if _remove_entry(path, is_dir)]
     message = f"init failed and was rolled back: {cause}"
     if failed:
         message = f"{message}; could not remove: {', '.join(failed)}"
@@ -135,13 +165,8 @@ def _collect_package_files(package_dir: Path) -> list[tuple[Path, bytes]]:
     return files
 
 
-def _write_all(
-    target: Path,
-    origin_url: str,
-    repo_name: str,
-    recorded: list[tuple[Path, bool]],
-) -> InitResult:
-    """Read templates/package files, write layout, and emit manifest."""
+def _render_templates(origin_url: str, repo_name: str) -> tuple[str, list[_WriteEntry]]:
+    """Read template files, substitute placeholders, and return `(first_message, entries)`."""
     template_dir = PACKAGE_DIR / "template"
     first_message = (
         (template_dir / "first-message.txt")
@@ -155,37 +180,62 @@ def _write_all(
         .replace("@@CLONE_URL@@", origin_url)
         .replace("@@FIRST_MESSAGE@@", first_message.removesuffix("\n"))
     )
-    gitignore_bytes = (template_dir / "gitignore").read_bytes()
-    config_bytes = (template_dir / "config.toml").read_bytes()
-    launcher_bytes = (template_dir / "launcher").read_bytes()
-    pkg_files = _collect_package_files(PACKAGE_DIR)
-
-    manifest_files: dict[str, str] = {}
-    created: list[str] = []
-
-    static_entries = [
-        ("README.md", readme_text.encode("utf-8"), _FILE_MODE, False),
-        (".gitignore", gitignore_bytes, _FILE_MODE, False),
-        ("aoast", launcher_bytes, _LAUNCHER_MODE, True),
-        (".aoast/config.toml", config_bytes, _FILE_MODE, False),
+    entries = [
+        _WriteEntry("README.md", readme_text.encode("utf-8"), _FILE_MODE, False),
+        _WriteEntry(".gitignore", (template_dir / "gitignore").read_bytes(), _FILE_MODE, False),
+        _WriteEntry("aoast", (template_dir / "launcher").read_bytes(), _LAUNCHER_MODE, True),
+        _WriteEntry(
+            ".aoast/config.toml", (template_dir / "config.toml").read_bytes(), _FILE_MODE, False
+        ),
     ]
-    for rel_posix, data, mode, in_manifest in static_entries:
-        _record_and_write(target, target / rel_posix, data, mode, recorded)
-        created.append(rel_posix)
-        if in_manifest:
-            manifest_files[rel_posix] = hashlib.sha256(data).hexdigest()
+    return first_message, entries
 
-    for rel, data in pkg_files:
+
+def _plan_entries(origin_url: str, repo_name: str) -> tuple[str, list[_WriteEntry]]:
+    """Plan all template and package-copy writes before touching the target."""
+    first_message, entries = _render_templates(origin_url, repo_name)
+    for rel, data in _collect_package_files(PACKAGE_DIR):
         rel_posix = (Path(".aoast/tool/aoast") / rel).as_posix()
-        _record_and_write(target, target / rel_posix, data, _FILE_MODE, recorded)
-        created.append(rel_posix)
-        manifest_files[rel_posix] = hashlib.sha256(data).hexdigest()
+        entries.append(_WriteEntry(rel_posix, data, _FILE_MODE, True))
+    return first_message, entries
 
-    manifest_payload = {"files": manifest_files, "version": __version__}
-    manifest_bytes = (json.dumps(manifest_payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    _record_and_write(target, target / ".aoast/manifest.json", manifest_bytes, _FILE_MODE, recorded)
-    created.append(".aoast/manifest.json")
 
+def _write_entries(
+    target: Path,
+    entries: list[_WriteEntry],
+    recorded: list[tuple[Path, bool]],
+) -> tuple[list[str], dict[str, str]]:
+    """Write planned entries and collect created paths and manifest digests."""
+    created: list[str] = []
+    manifest_files: dict[str, str] = {}
+    for entry in entries:
+        _record_and_write(target, entry, recorded)
+        created.append(entry.rel_posix)
+        if entry.in_manifest:
+            manifest_files[entry.rel_posix] = hashlib.sha256(entry.data).hexdigest()
+    return created, manifest_files
+
+
+def _manifest_bytes(manifest_files: dict[str, str]) -> bytes:
+    """Serialize `.aoast/manifest.json` deterministically."""
+    payload = {"files": manifest_files, "version": __version__}
+    return (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
+def _write_all(
+    target: Path,
+    origin_url: str,
+    repo_name: str,
+    recorded: list[tuple[Path, bool]],
+) -> InitResult:
+    """Read templates/package files, write layout, and emit manifest."""
+    first_message, entries = _plan_entries(origin_url, repo_name)
+    created, manifest_files = _write_entries(target, entries, recorded)
+    manifest_entry = _WriteEntry(
+        ".aoast/manifest.json", _manifest_bytes(manifest_files), _FILE_MODE, False
+    )
+    _record_and_write(target, manifest_entry, recorded)
+    created.append(manifest_entry.rel_posix)
     return InitResult(created=tuple(sorted(created)), first_message=first_message)
 
 
