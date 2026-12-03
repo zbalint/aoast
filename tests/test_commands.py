@@ -60,9 +60,7 @@ def test_store_and_get_round_trip_tags_expiry_and_links(
     now = _CLOCK
     monkeypatch.setattr(timeutil, "utcnow", lambda: now)
 
-    res_a = commands.store_note(
-        clone, commands.NewNote(title="Target A", tags=(), body="target body")
-    )
+    res_a = commands.store_note(clone, commands.NewNote("Target A", (), "target body"))
     assert res_a.warnings == ()
 
     now = _CLOCK + timedelta(milliseconds=1)
@@ -78,13 +76,9 @@ def test_store_and_get_round_trip_tags_expiry_and_links(
     assert res_b.warnings == ("warning: [[deadbeef]] does not match exactly one note",)
     assert res_a.short != res_b.short
 
-    # Unreadable target: replace target A's file with a symlink
     target_path = clone / "memory" / f"{res_a.note.id}.md"
     now = _CLOCK + timedelta(milliseconds=2)
-    res_c = commands.store_note(
-        clone,
-        commands.NewNote(title="Target C", tags=(), body="c"),
-    )
+    res_c = commands.store_note(clone, commands.NewNote(title="Target C", tags=(), body="c"))
     target_c_path = clone / "memory" / f"{res_c.note.id}.md"
     target_c_path.unlink()
     target_c_path.symlink_to(tmp_path / "missing.md")
@@ -125,7 +119,6 @@ def test_store_and_get_round_trip_tags_expiry_and_links(
         f"see [[{res_a.short}]] and [[deadbeef]]\n"
     )
 
-    # Advance clock past expiry
     now = datetime(2026, 12, 10, 0, 0, 0, tzinfo=UTC)
     assert "expiry: 2026-12-10T00:00:00Z (expired)\n" in commands.get_note(clone, res_b.short).text
 

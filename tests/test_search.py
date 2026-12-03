@@ -13,17 +13,9 @@ _NOW = datetime(2026, 12, 3, 12, 0, 0, tzinfo=UTC)
 
 
 def _store(
-    clone: Path,
-    title: str,
-    body: str,
-    *,
-    tags: tuple[str, ...] = (),
-    expiry: str | None = None,
+    clone: Path, title: str, body: str, *, tags: tuple[str, ...] = ()
 ) -> commands.StoreResult:
-    return commands.store_note(
-        clone,
-        commands.NewNote(title=title, tags=tags, body=body, expiry_text=expiry),
-    )
+    return commands.store_note(clone, commands.NewNote(title=title, tags=tags, body=body))
 
 
 def test_bm25_ranking_title_beats_tag_beats_body_with_fillers(
@@ -62,12 +54,11 @@ def test_search_prefix_multiword_and_tag_expired_and_snippet_clip(
     now = _NOW + timedelta(seconds=1)
     n2 = _store(clone, "Two", "alphabet only", tags=("dev",))
     now = _NOW + timedelta(seconds=2)
-    n3 = _store(
+    n3 = commands.store_note(
         clone,
-        "Three",
-        "alphabet word",
-        tags=("ops",),
-        expiry="2026-12-03T12:00:05Z",
+        commands.NewNote(
+            title="Three", tags=("ops",), body="alphabet word", expiry_text="2026-12-03T12:00:05Z"
+        ),
     )
 
     assert index.refresh(clone) == []
