@@ -2,7 +2,7 @@
 
 ## 0. Status
 
-LOCKED. Context id: `aoast-sync-2026-12-03`. Location: main checkout `/home/zbalint/workspace/aoast`,
+LOCKED (amendment 1: publish refuses an unsafe path or commit message, Sonar S8705). Context id: `aoast-sync-2026-12-03`. Location: main checkout `/home/zbalint/workspace/aoast`,
 branch `develop`. Assignee tier: senior developer (new product code that runs git against a remote, file
 locking, failure handling). Public test seams: `aoast.cli.main(argv: Sequence[str] | None = None, *, root: Path | None = None) -> int`,
 `aoast.sync.pull(root) -> str | None`, `aoast.sync.publish(root, rel_paths, message) -> str | None`,
@@ -108,6 +108,11 @@ changes do not touch the user's edits; a refusal is a warning.
 ### 2.4 Publishing (`aoast.sync.publish(root: Path, rel_paths: Sequence[str], message: str) -> str | None`)
 
 `rel_paths` are repository-relative paths the command just wrote. Steps; the first failure is the reason:
+0. Refuse unsafe input before any git call: every path must `re.fullmatch` one or more `/`-separated components, each `\.?[A-Za-z0-9_][A-Za-z0-9_.-]*` (so `..`, a leading `-` or `/` never match) and the message must
+   `re.fullmatch` `[A-Za-z][^\x00-\x1f\x7f]*`; otherwise return `warning: saved locally but not pushed (commit: refusing an
+   unsafe path or commit message)` and run no git command. (Sonar rule S8705 flags tool arguments that reach `subprocess`
+   unvalidated; the real callers always pass `memory/<id>.md`, `.aoast/config.toml`, `Store ...` and `Set ...`, so the guard never
+   fires in normal use; it is the one place every commit argument is checked.)
 1. `git add -- <rel_paths>`.
 2. If `git status --porcelain -- <rel_paths>` prints nothing (the write changed nothing), skip the commit; otherwise
    `git <identity args> commit -m <message> -- <rel_paths>` (a pathspec commit: other staged files stay staged and
