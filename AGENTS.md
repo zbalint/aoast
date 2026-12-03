@@ -28,6 +28,7 @@ and keep one copy of anything shared.
 - Developers and testers leave changes uncommitted.
 - Only the architect commits accepted work.
 - Stop and report a material contradiction in a locked specification; do not invent a design decision.
+- Every spec that adds or changes a command adds an end-to-end scenario to `tests/test_e2e.py` that runs it through the launcher.
 
 ## Boundaries
 

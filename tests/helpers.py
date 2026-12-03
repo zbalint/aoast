@@ -1,9 +1,13 @@
 """Test helper that builds a git clone."""
 
+import os
 from pathlib import Path
 import subprocess
+import sys
 
 from aoast.scaffold import init_repo
+
+_SRC_DIR = str(Path(__file__).resolve().parents[1] / "src")
 
 
 def make_repo(path: Path, origin: str | None = "git@github.com:u/demo.git") -> Path:
@@ -14,11 +18,21 @@ def make_repo(path: Path, origin: str | None = "git@github.com:u/demo.git") -> P
     return path
 
 
-def init_clone(path: Path) -> Path:
+def init_clone(path: Path, *, via_subprocess: bool = False) -> Path:
     origin = path.parent / f"{path.name}.origin.git"
     subprocess.run(["git", "init", "--bare", "-q", "-b", "main", str(origin)], check=True)
     repo = make_repo(path, origin=str(origin))
-    init_repo(repo)
+    if via_subprocess:
+        env = {**os.environ, "PYTHONPATH": _SRC_DIR}
+        subprocess.run(
+            [sys.executable, "-m", "aoast", "init", str(repo)],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    else:
+        init_repo(repo)
     subprocess.run(["git", "branch", "-M", "main"], cwd=repo, check=True)
     subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
     subprocess.run(

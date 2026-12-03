@@ -20,7 +20,7 @@ a change.
 
 Tooling and CI exist from spec 2; `init`, `store`, `get`, `config`, git sync, the lock, and the printed guide exist, while
 `search`, `recent`, `edit`, `archive` and `check` do not yet. The repository gates include ruff,
-mypy, bandit, pip-audit, deptry, Sonar, CodeScene, Semgrep, and gitleaks. This page makes no claim
+mypy, bandit, pip-audit, deptry, Sonar, CodeScene, Semgrep, and gitleaks. The repository has end-to-end tests that drive the installed launcher against a local Git origin. This page makes no claim
 that any gate has produced a measured result.
 
 ## Written context
