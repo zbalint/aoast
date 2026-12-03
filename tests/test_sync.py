@@ -197,13 +197,40 @@ def test_publish_pathspec_identity_and_dash_subject(tmp_path: Path) -> None:
     note_file.parent.mkdir(parents=True, exist_ok=True)
     note_file.write_text("body\n", encoding="utf-8")
 
-    assert sync.publish(clone, ["memory/n1.md"], "--amend") is None
-    assert git(clone, "log", "-1", "--format=%s") == "--amend"
+    subject = "Store n1: --amend"
+    assert sync.publish(clone, ["memory/n1.md"], subject) is None
+    assert git(clone, "log", "-1", "--format=%s") == subject
     assert git(clone, "log", "-1", "--format=%an <%ae>") == "aoast <aoast@localhost>"
     assert git(clone, "status", "--short") == "A  staged.txt"
     assert git(clone, "rev-parse", "HEAD") == git(
         tmp_path / "clone.origin.git", "rev-parse", "refs/heads/main"
     )
+
+
+@pytest.mark.parametrize(
+    ("rel_path", "message"),
+    [
+        ("-p", "Store n1: x"),
+        ("../x", "Store n1: x"),
+        ("/etc/x", "Store n1: x"),
+        ("memory/n1.md", "--amend"),
+        ("memory/n1.md", "Store n1: x\ny"),
+        ("memory/n1.md", ""),
+    ],
+)
+def test_publish_refuses_unsafe_path_or_message_without_running_git(
+    tmp_path: Path, rel_path: str, message: str
+) -> None:
+    clone = init_clone(tmp_path / "clone")
+    head = git(clone, "rev-parse", "HEAD")
+
+    warning = sync.publish(clone, [rel_path], message)
+
+    assert warning == (
+        "warning: saved locally but not pushed (commit: refusing an unsafe path or commit message)"
+    )
+    assert git(clone, "rev-parse", "HEAD") == head
+    assert git(clone, "status", "--short") == ""
 
 
 def test_publish_keeps_configured_identity_and_skips_unchanged_commit(tmp_path: Path) -> None:

@@ -11,6 +11,9 @@ from aoast.gitsync import run_git
 _CONTROL_CATEGORIES = frozenset({"Cc", "Zl", "Zp"})
 _MAX_REASON_CHARS = 300
 _TRUNCATED_SUFFIX = "..."
+_SAFE_COMPONENT = r"\.?[A-Za-z0-9_][A-Za-z0-9_.-]*"
+_SAFE_PATH = re.compile(rf"{_SAFE_COMPONENT}(?:/{_SAFE_COMPONENT})*")
+_SAFE_MESSAGE = re.compile(r"[A-Za-z][^\x00-\x1f\x7f]*")
 _FALLBACK_IDENTITY = ["-c", "user.name=aoast", "-c", "user.email=aoast@localhost"]
 
 
@@ -85,6 +88,8 @@ def pull(root: Path) -> str | None:
 
 
 def _commit(root: Path, rel_paths: Sequence[str], message: str) -> str | None:
+    if not (_SAFE_MESSAGE.fullmatch(message) and all(_SAFE_PATH.fullmatch(p) for p in rel_paths)):
+        return _publish_warning("commit", "refusing an unsafe path or commit message")
     try:
         run_git(root, "add", "--", *rel_paths)
     except AoastError as exc:
