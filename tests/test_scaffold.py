@@ -330,30 +330,28 @@ def test_run_git_maps_timeout_and_missing_binary(
         gitsync.run_git(tmp_path, "status")
 
 
+def _completed(
+    returncode: int, stdout: bytes, stderr: bytes
+) -> "subprocess.CompletedProcess[bytes]":
+    return subprocess.CompletedProcess(
+        args=["git", "status"], returncode=returncode, stdout=stdout, stderr=stderr
+    )
+
+
 @pytest.mark.parametrize(
-    ("returncode", "stdout", "stderr", "expected_match"),
+    ("completed", "expected_match"),
     [
-        (0, b"/srv/\xff.git\n", b"", "not valid UTF-8"),
-        (1, b"", b"fatal: bad path \xff\n", "fatal: bad path"),
+        (_completed(0, b"/srv/\xff.git\n", b""), "not valid UTF-8"),
+        (_completed(1, b"", b"fatal: bad path \xff\n"), "fatal: bad path"),
     ],
     ids=["non-utf8-stdout", "non-utf8-stderr"],
 )
 def test_run_git_handles_non_utf8_output(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    returncode: int,
-    stdout: bytes,
-    stderr: bytes,
+    completed: "subprocess.CompletedProcess[bytes]",
     expected_match: str,
 ) -> None:
-    def fake_run(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[bytes]:
-        return subprocess.CompletedProcess(
-            args=["git", "status"],
-            returncode=returncode,
-            stdout=stdout,
-            stderr=stderr,
-        )
-
-    monkeypatch.setattr(gitsync.subprocess, "run", fake_run)
+    monkeypatch.setattr(gitsync.subprocess, "run", lambda *_a, **_k: completed)
     with pytest.raises(AoastError, match=expected_match):
         gitsync.run_git(tmp_path, "status")
