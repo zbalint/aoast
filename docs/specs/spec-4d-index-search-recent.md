@@ -2,7 +2,7 @@
 
 ## 0. Status
 
-**LOCKED.** Context id: `aoast-search-2026-12-03`. Location: main checkout, branch `develop`, base = HEAD at lock time.
+**LOCKED** (amendment 1: one listing per command, backlinks in SQL, atomic schema, test gaps). Context id: `aoast-search-2026-12-03`. Location: main checkout, branch `develop`, base = HEAD at lock time.
 
 **Scope.** Create `src/aoast/index.py`, `tests/test_index.py`, `tests/test_search.py`. Edit `src/aoast/cli.py`,
 `src/aoast/commands.py`, `src/aoast/guide.py`, `tests/test_e2e.py`, `tests/test_commands.py`, `tests/test_cli.py` and `tests/test_cli_sync.py` (only where
@@ -26,7 +26,7 @@ non-goal); scanning all files per query (fails the 5,000-note budget below); tru
 Constants: `INDEX_PATH = ".aoast/index.db"`, `SCHEMA_VERSION = 1` (stored with `PRAGMA user_version`), `MAX_LIMIT = 50`,
 `MAX_QUERY_WORDS = 20`, `MAX_QUERY_CHARS = 1000`, `SNIPPET_CHARS = 160`, `SAME_TITLE_MAX = 3`.
 
-Schema (created in one transaction): `note(id TEXT PRIMARY KEY, size INTEGER, mtime_ns INTEGER, title TEXT, title_key TEXT,
+Schema (created in one transaction, `BEGIN` .. `COMMIT` inside the script, with `rollback()` when it fails, so a failure leaves no table and `user_version` 0): `listed(id TEXT PRIMARY KEY, compact TEXT NOT NULL)` (every id that `repo.list_note_ids` returned at the last refresh, readable or not; `compact` is the id without hyphens, indexed), `note(id TEXT PRIMARY KEY, size INTEGER, mtime_ns INTEGER, title TEXT, title_key TEXT,
 tags TEXT, updated TEXT, expiry TEXT)`, `tag(note_id TEXT, tag TEXT)` indexed on `tag`, `link(src TEXT, target TEXT)`
 indexed on `target` (`target` = link text with hyphens removed), and `fts` = `fts5(title, tags, body, prefix='1 2 3')` whose
 `rowid` equals `note.rowid`. `updated` and `expiry` are the stored `YYYY-MM-DDTHH:MM:SSZ` strings, so string order is time order.
@@ -35,15 +35,15 @@ A note is identified by `id`; its file is `memory/<id>.md`.
 Data types: `Filter` (frozen dataclass: `limit: int`, `tag: str | None`, `include_expired: bool`, `now: datetime`) and `Hit`
 (frozen dataclass: `id`, `short`, `title`, `tags: tuple[str, ...]`, `updated: str`, `snippet: str`). A `Hit` is final, cleaned data:
 `title` went through `sync.clean_reason` at index time (every Cc, Zl, Zp character becomes a space, at most 300 characters; a title
-longer than 120 characters can only come from the remote), `short` is `notes.short_id` computed over `repo.list_note_ids(root)`
-(all listed files, readable or not, so a short id never disagrees with what `get` resolves), and `snippet` is cleaned and clipped
+longer than 120 characters can only come from the remote), `short` is `notes.short_id` computed over the `listed` table
+(all listed files, readable or not, so a short id never disagrees with what `get` resolves; the query functions never touch the filesystem), and `snippet` is cleaned and clipped
 (below). Functions (queries never refresh; the caller refreshes once per command):
 
 - `refresh(root: Path) -> list[str]`: bring the cache in line with `memory/` and return warnings. Steps: validate the index
   files first (any of `index.db`, `index.db-journal`, `-wal`, `-shm` that exists and is not a regular file, including a symlink,
   is unlinked, so a symlink planted by a peer never lets `sqlite3.connect` write outside `.aoast`); connect; read `user_version`;
   on a mismatch or on a fresh file (0) create the schema, which with the empty `note` table makes the next steps a full
-  build. List `repo.list_note_ids(root)` (this already ignores, silently, anything that is not a regular `.md` file with a
+  build. List `repo.list_note_ids(root)` once per command (the only listing; it also refreshes the `listed` table by deleting vanished and inserting new ids; it already ignores, silently, anything that is not a regular `.md` file with a
   canonical id name: FIFOs, symlinks, odd names), `os.lstat` each `memory/<id>.md` for `(size, st_mtime_ns)` (a
   `FileNotFoundError` means the note vanished: skip it), compare with the `note` rows, delete rows of notes no longer listed,
   and for new or changed notes call `repo.load_note(root, id)`. A listed note that fails `load_note` (over the size cap, bad
@@ -69,10 +69,11 @@ longer than 120 characters can only come from the remote), `short` is `notes.sho
   to one space, clipped to `SNIPPET_CHARS` (157 characters plus `...` when longer).
 - `recent(root, filt: Filter) -> list[Hit]`: `updated` descending then `id` descending; the snippet is the body cleaned and
   clipped the same way.
-- `backlinks(root, note_id: str) -> list[Hit]`: `SELECT DISTINCT src` from `link` where `target` is one of the hyphen-free
-  `note_id` cut to every length 8..32, then keep a source only when `repo.resolve_id(repo.list_note_ids(root), link_text)`
-  returns `note_id` for one of its links (ambiguous or missing targets never produce a backlink; same id set that `get`'s
-  `links:` lines use), excluding self-links; expired sources are included; ordered like `recent`.
+- `backlinks(root, note_id: str) -> list[Hit]`: entirely in SQL, no per-source Python loop and no body fetch. A prefix `P` (the hyphen-free
+  `note_id` cut to a length 8..32) resolves to `note_id` exactly when it is in the `listed` table as a prefix of no other id
+  (`compact >= P AND compact < P || 'g'` counts one row, using the index); `SELECT DISTINCT` the sources whose `link.target` is one
+  of those resolving prefixes (ambiguous or missing targets never produce a backlink; same id set that `get`'s `links:` lines use),
+  excluding self-links; expired sources are included; ordered like `recent`. Hits from `backlinks` carry an empty `snippet`.
 - `same_title(root, title: str) -> list[Hit]`: notes (expired included) whose `title_key` equals the key of `title`, at most
   `SAME_TITLE_MAX`, ordered like `recent`. The key is `unicodedata.normalize("NFKC", title).casefold()` with whitespace runs
   collapsed to one space and stripped; it is computed in `index.py`.
@@ -121,8 +122,9 @@ push any file into `memory/`). Paths and dispositions:
 ## 5. Performance (top priority, measured, not assumed)
 
 Budgets, measured by the tester on 5,000 generated notes (about 1 KB body each, 8 tags), scratch only, Python 3.14 here:
-cold full build under 5 s; refresh with nothing changed under 150 ms; the in-process query (`search`/`recent`, typical two-word or
-full-word queries) under 50 ms warm; one adversarial short-prefix query (`w`, one letter against a vocabulary where most words share
+cold full build under 5 s; refresh with nothing changed under 150 ms; the in-process query (`search`/`recent`/`backlinks`/`same_title`, typical two-word or
+full-word queries; with the single listing per command they touch no files) under 50 ms warm, and `backlinks` of a note linked from 4,999
+notes under 100 ms; one adversarial short-prefix query (`w`, one letter against a vocabulary where most words share
 it) is measured and reported but has no budget. `prefix='1 2 3'` is in the schema for that reason (the consultant measured 220 ms
 without it and 13 ms with it at 5,000 notes). `search` and `recent` end to end through the launcher (lock, fetch with no
 change, refresh, query) are dominated by `git fetch` and are reported separately. If a budget is missed, the tester reports the numbers; the architect decides (no silent
@@ -147,4 +149,11 @@ or lock or sync modules.
 4. CodeScene limits hold (`cs check` 10.00 on changed source files; complexity at most 8, at most 4 parameters, ruff C901 at 6 passes).
 5. Tester mutation pass (scratch copy): wrong bm25 weights, prefix `*` removed, AND turned into OR, expired filter removed, tag filter removed, backlink resolve check removed, title key without NFKC/casefold, stale detection ignoring size, stale detection ignoring mtime, deleted rows not removed, snippet clip removed, control-character collapse removed, wrong-version database accepted, limit bound removed, `sync.pull` removed from `search`, `prefix='1 2 3'` removed (only the performance measurement can show it; the tester confirms), the symlink-unlink removed, `INSERT OR REPLACE` instead of delete-then-insert, rebuild on any `sqlite3.Error`, title cleaning removed, shorts computed over indexed ids only. Each is killed by a named test.
 6. Performance section measured and reported by the tester.
-7. `rg -n "sqlite3" src` matches only `index.py` (and `errors`/typing imports, none expected).
+7. Amendment 1 additions: (a) a test injects a failing statement in the schema script and shows no table remains and a retry succeeds;
+   (b) a test makes `refresh` fail midway and shows the cache holds no partial rows (single transaction); (c) tests that kill these
+   survivors: tag matched as a prefix (note tag `abc`, filter `ab` finds nothing), result limit off by one (exactly `limit` hits), `same_title`
+   cap (four equal titles give three), `INSERT OR REPLACE` without delete-first (after an edit the old text is no longer found), refresh in autocommit;
+   (d) the operator-injection test asserts exact plain-word results, not only the result type; (e) durable tests for oversized query input and for no ESC
+   or CR byte in `recent`, `get` (`linked from:`) and the duplicate-title warning; (f) the query functions open no note file (a test removes `memory/`
+   after `refresh` and queries still work); (g) the tester repeats the section 5 measurement; the architecture page quotes only the tester's values.
+8. `rg -n "sqlite3" src` matches only `index.py` (and `errors`/typing imports, none expected).
