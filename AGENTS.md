@@ -5,12 +5,10 @@ for the design and [docs/specs/](docs/specs/) for locked specifications before m
 
 ## Commands
 
-Run these commands for the repository checks when spec 2 lands:
+Run these commands before reporting work done:
 
 - `./verify`
 - `scripts/prepush-fast.sh`
-
-They do not exist until spec 2 adds the tooling.
 
 ## Priorities
 
@@ -32,5 +30,4 @@ claim about either with a measurement or a test, not an assumption.
 - Never commit SALTMDB memory content, including titles, excerpts, or copied snippets.
 - The agent-facing tool is standard-library-only Python and makes no network call except Git.
 
-This file is for agents and people building `aoast`. The shipped runtime `AGENTS.md` is a separate
-file carried by the generated template for the always-on agent.
+The private repository the tool generates has no `AGENTS.md`; this file is for builders only.

@@ -1,32 +1,34 @@
-This page describes the planned Codex Dots bootstrap block and the assumptions that surround it.
+This page describes the Codex Dots bootstrap block and the assumptions that surround it.
 
 ## Scope
 
-Codex Dots is the first supported agent. Claude Duet, Muse, Grok Bot, and other always-on agents are
-out of scope for the first version.
-
-Dots has a global instruction that both the user and the agent can edit. It is assumed to be limited
-to about 5000 characters, shared with the user's own text. The `aoast` block is budgeted at 1500
-characters; these limits are assumptions, not verified platform facts.
+Codex Dots is the first target. Other always-on agents are not built or tested in the first
+version, and the design is not Dots-specific except for the bootstrap.
 
 ## The block
 
-The block contains:
+Dots keeps custom instructions in a Dots-specific setting, separate from ChatGPT's setting and
+from repository files. Dots can replace one marked section and keep the rest; saving is a
+whole-document update that the user approves. These facts are reported by Dots, not tested.
 
-- a pointer saying which repository to clone and to read its `AGENTS.md`;
-- a routing table mapping a trigger to a skill file.
+The block is short: clone or pull the private repository, then run `aoast`. The tool prints the
+rest. Putting “read this first” in each scheduled task that needs the repository is platform
+advice from Dots.
 
-Dots has no native skill loading, so the routing table replaces a skill description. The planned
-`aoa.py routing` command (name provisional) prints the block with a version stamp and character count
-and fails when the block is over budget. The agent may replace only the marked block.
+As reported by Dots and not tested, a cold wake gives Dots the scheduled task, its saved
+directions, and its standing guidance; a checkout is not necessarily attached or read. So the
+instruction says to clone or pull first.
+Clone and pull are the one use of raw git by the agent; every memory operation after that goes
+through the tool.
 
-The provider's builtin memory is expected to survive a VM wipe; only a short repository pointer belongs
-in that memory. Whether Dots' global instruction survives a wipe, whether Dots reads `AGENTS.md` and
-skill files on demand, whether it follows the routing table reliably, and whether it can edit only the
-marked block are open assumptions. See [assumptions](assumptions.md).
+As reported by Dots and not tested, writes outside the workspace need approval and the workspace
+does not, so the clone, the index, and the config live inside the repository directory and nowhere else in the home directory.
 
-## First handoff
+The built-in memory holds a short pointer to the repository. Whether it survives a VM wipe and
+what its capacity is are unknown.
 
-`aoast init` prints the first message the user gives the agent. The exact message text and the
-mechanism for delivering it are not decided yet. After the user connects GitHub, the agent is told to
-clone the private repository and use it; the private-repository design is in [architecture](architecture.md).
+The custom-instruction length limit is about 5000 characters; this is an unverified assumption. The exact bootstrap block text and the tool's printed guide are
+not decided yet.
+
+See [assumptions](assumptions.md) for the status of the Dots assumptions and
+[architecture](architecture.md) for the private-repository layout.

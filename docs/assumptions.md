@@ -1,15 +1,21 @@
-This page lists the design assumptions and a proposed way to check each one in a real Codex Dots test.
+This page lists the design assumptions and a real-Dots check for each one.
 
 | # | Assumption | Status | Real-Dots check |
 | --- | --- | --- | --- |
 | 1 | Python 3.12+ and SQLite FTS5 with BM25 are available on the agent VM | Verified on Codex Dots (Python 3.12.16, SQLite 3.53.1, BM25 score returned) | Run the Python version probe and an FTS5 table/query that returns a BM25 score on the target VM; compare the result with this verified baseline. |
-| 2 | The global instruction limit is about 5000 characters, shared with user text | Unverified, official docs do not state it | Fill the global instruction around the suspected boundary, measure acceptance and remaining user-text capacity, and record the observed limit. |
-| 3 | The global instruction survives a VM wipe | Unknown | Record the instruction, perform the platform's supported VM-wipe/restart test, and check whether the same instruction remains. |
-| 4 | Dots reads `AGENTS.md` and skill files on demand when told to | Unknown | Put a distinctive harmless rule in each file, point Dots at them, and ask it to demonstrate both rules in a fresh session. |
-| 5 | Dots follows a routing table in the global instruction reliably | Unknown | Run several fresh sessions with distinct routing triggers and record whether each trigger reaches the named skill file. |
-| 6 | Dots can edit only a marked block of her own global instruction | Unknown | Ask Dots to update a marked block while placing sentinel text outside it; compare the before and after instruction byte-for-byte outside the block. |
-| 7 | GitHub clone and push work from the platform | Taken as given | Connect a test GitHub account, clone a private repository from the platform, make a harmless documented change, and push it; credentials remain the platform's concern. |
-| 8 | Other platforms are out of scope for v1 | Decision | Check the v1 acceptance checklist and documentation for Codex Dots-only scope; do not treat another platform's behavior as a v1 requirement. |
+| 2 | `zoneinfo` (with the zone database) and `tomllib` work on the agent VM | Verified on Codex Dots (`ZoneInfo('Europe/Budapest')` resolved, `tomllib` imported) | Run a `zoneinfo` resolution for `Europe/Budapest` and import `tomllib` on the target VM. |
+| 3 | FTS5 is fast enough to rebuild at a cold start | Partly verified: on Dots, 5000 notes of 300 words built in about 91 ms and BM25 queries took 0.05 to 2.4 ms; reading the note files was not included and is unmeasured | Build and query the same sized note set on a cold start, measure note-file reading separately, and record both timings. |
+| 4 | A shell command of about 20 seconds completes and output beyond a budget is truncated | Verified on Dots (20 s completed; truncation at the return budget, default 10,000 tokens; hard runtime ceiling unknown) | Run a command that lasts about 20 seconds and emits output beyond the return budget; record completion and truncation. |
+| 5 | A cloned repository stays on the agent's VM between days | Partly verified: a public clone from the day before was still present; survival of a provider wipe or VM replacement is unknown | Clone a disposable repository, return on a later day, and check it; repeat after any supported provider wipe or VM replacement. |
+| 6 | Dots can clone, commit and push to the user's private repository from her VM | Unverified: a local commit works; clone and push to a private repository were not tested | With a disposable private repository, clone, make a harmless documented change, commit, and push from Dots. |
+| 7 | Dots can replace only a marked section of her custom instructions | Reported by Dots, not tested: she says she can replace one section and keep the rest; saving is a whole-document update that needs the user's approval | Put sentinel text outside a marked block, ask Dots to replace only the block, and compare the before and after text outside it. |
+| 8 | The custom-instruction length limit is about 5000 characters | Unverified, not published and not probed | Fill the custom instruction around the suspected boundary, measure acceptance and remaining user-text capacity, and record the observed limit. |
+| 9 | The custom instructions survive a VM wipe | Unknown | Record the instructions, perform the platform's supported VM-wipe test, and check whether they remain. A restart is not a wipe; if no wipe is available, record the result as inconclusive. |
+| 10 | Dots reads a repository file at the start of every conversation or wake on a standing instruction | Not reliable: Dots says it opens a file when told to but treats a standing instruction as no startup hook | Start fresh conversations and wakes with only a standing instruction, then record whether the named repository file is opened. |
+| 11 | The provider's built-in memory survives a VM wipe, and its capacity is enough for a pointer | Unknown | Store a short repository pointer, perform the supported VM-wipe test, and check survival and available capacity. |
+| 12 | Writes outside the workspace (the home directory) need the user's approval; writes inside the workspace do not | Reported by Dots, not tested | Attempt one write inside and one outside the workspace, recording approval prompts and outcomes. |
+| 13 | A cold wake gives Dots the scheduled task, its saved directions and her standing guidance, with no checkout necessarily attached | Reported by Dots, not tested | Trigger a cold wake with a scheduled task and saved directions, then record which context is present and whether a checkout is attached. |
+| 14 | Other platforms are not built or tested in v1 | Decision | A scope decision, not platform behavior, so no real-Dots test applies: review the documentation and specs for Codex Dots-only scope, and do not treat another platform's behavior as a v1 requirement. |
 
-The [bootstrap](bootstrap.md) page explains how these assumptions affect the 5000- and 1500-character
-budgets and the marked block. The [architecture](architecture.md) page describes the files being tested.
+The [bootstrap](bootstrap.md) page explains how these assumptions affect the instruction block.
+The [architecture](architecture.md) page describes the files being tested.

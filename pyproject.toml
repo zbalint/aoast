@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aoast"
 version = "0.0.0"
-description = "A Git-backed workspace generator for always-on agents: memories, tasks, projects, and skills."
+description = "A Git-backed memory tool for always-on agents."
 readme = "README.md"
 authors = [
     { name = "Bálint Zoltán Márton" }

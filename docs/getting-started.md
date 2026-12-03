@@ -1,38 +1,43 @@
-This page explains the planned setup flow from cloning `aoast` to giving the private repository to an always-on agent.
+This page explains the setup flow from cloning `aoast` to giving the private repository to an always-on agent.
 
 ## Before you start
 
 - Clone the `aoast` source repository on your machine.
-- Have a connected GitHub account on the agent platform. Credentials and re-authentication belong to that platform; `aoast` stores and designs nothing for them.
-- Create a private GitHub repository and clone it locally.
+- Have a connected GitHub account on the agent platform. Credentials and re-authentication belong
+  to that platform.
+- Create an empty private GitHub repository and clone it locally. Creating it empty avoids the
+  case where `init` finds an existing README; what `init` does with that README is not decided yet.
 
-The first supported agent is Codex Dots. Other always-on agents are out of scope for the first version.
+The first target is Codex Dots. Other always-on agents are not built or tested in the first
+version.
 
 ## Create the private repository
 
-1. Clone `aoast`.
-2. Create and clone the private GitHub repository that will hold the agent-facing workspace.
-3. Run the planned command inside the existing clone:
+1. Clone the `aoast` source repository.
+2. Create and clone the empty private GitHub repository that will hold the agent-facing workspace.
+3. Run `init` inside the existing clone:
 
    ```text
    aoast init <path-to-that-clone>
    ```
 
-4. Inspect the generated template, then commit and push it to the private repository.
+4. Commit and push the generated files.
 
-`init` checks that the target path is a Git repository. It refuses to overwrite unexpected files and
-makes no network call. The exact generated file list and the packaging or installation method are
-not decided yet.
+`init` checks that the target path is a git repository, refuses to overwrite unexpected files,
+and makes no network call. It copies the tool and the template into the private repository.
+The exact generated file list is not decided yet. See the [architecture](architecture.md) page
+for the planned layout.
 
-After `init`, the clone contains the template for the agent-facing Python tool, runtime `AGENTS.md`,
-skills, a manifest, and user data locations described in the [architecture](architecture.md). The
-exact first-message text is not decided yet, but `init` prints the first message the user gives the
-agent.
+`init` prints the first message the user gives the agent. The exact text is not decided yet; it
+includes the clone URL read from the local `origin` remote.
 
-## Connect the agent
+## Connect and switch agents
 
-On the agent platform, connect GitHub to the always-on agent. Tell it to clone the private repository
-and use it. The platform handles authentication and re-authentication.
+On the agent platform, connect GitHub to the always-on agent. Tell it to clone the private
+repository and use it. The platform handles authentication and re-authentication.
 
-The planned Codex Dots bootstrap is described in [bootstrap](bootstrap.md). The design assumptions
-that a real Dots test must check are listed in [assumptions](assumptions.md).
+To switch agents, give the new agent the same private repository and set that agent's built-in
+memory pointer. Nothing more is decided.
+
+The [bootstrap](bootstrap.md) page describes the first Codex Dots handoff, and
+[assumptions](assumptions.md) lists the design assumptions that a real Dots test must check.

@@ -18,9 +18,9 @@ a change.
 
 ## Checks
 
-The repository is design-only until the implementation specification lands. The static-analysis gates
-are planned in spec 2, not existing checks: ruff, mypy, bandit, Sonar, CodeScene, Semgrep, and gitleaks.
-This page makes no claim that any of those gates has produced a measured result.
+Tooling and CI exist from spec 2; the product code does not. The repository gates include ruff,
+mypy, bandit, pip-audit, deptry, Sonar, CodeScene, Semgrep, and gitleaks. This page makes no claim
+that any gate has produced a measured result.
 
 ## Written context
 
@@ -29,5 +29,5 @@ SALTMDB memory carries working decisions, constraints, and lessons across agent 
 working context, not repository source. Repository commits contain no SALTMDB memory content.
 
 The [architecture](architecture.md), [getting-started](getting-started.md), and [bootstrap](bootstrap.md)
-pages describe the product design. The builder rules in [`AGENTS.md`](../AGENTS.md) apply to this source
-repository; the runtime `AGENTS.md` is a separate file that the generated template will carry.
+pages describe the product design. The builder rules in [`AGENTS.md`](../AGENTS.md) apply to this
+source repository. The private repository the tool generates has no `AGENTS.md`.
