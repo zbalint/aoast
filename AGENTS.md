@@ -12,6 +12,12 @@ Run these commands for the repository checks when spec 2 lands:
 
 They do not exist until spec 2 adds the tooling.
 
+## Priorities
+
+Performance and accuracy are the top priorities for the tool. When a design or implementation
+choice trades them against convenience or feature count, choose performance and accuracy. Back a
+claim about either with a measurement or a test, not an assumption.
+
 ## Workflow
 
 - Work on `develop` or a feature branch.
