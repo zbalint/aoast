@@ -44,6 +44,7 @@ def test_parse_expiry_without_timezone_raises_constant(text: str) -> None:
         ("2026-06-01 10:00:00Z", None),
         ("20261231", _BUDAPEST),
         ("2026-1-1T1:1:1Z", None),
+        ("\u0662\u0660\u0662\u0666-01-01", _BUDAPEST),
         ("gibberish", _BUDAPEST),
     ],
 )

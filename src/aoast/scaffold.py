@@ -11,7 +11,8 @@ from aoast.errors import AoastError
 from aoast.gitsync import run_git
 from aoast.repo import PACKAGE_DIR
 
-_PROTECTED_PATHS = ("README.md", ".gitignore", "aoast", ".aoast")
+_README = "README.md"
+_PROTECTED_PATHS = (_README, ".gitignore", "aoast", ".aoast")
 _FILE_MODE = 0o644
 _LAUNCHER_MODE = 0o755
 
@@ -173,14 +174,14 @@ def _render_templates(origin_url: str, repo_name: str) -> tuple[str, list[_Write
         .replace("@@CLONE_URL@@", origin_url)
     )
     readme_text = (
-        (template_dir / "README.md")
+        (template_dir / _README)
         .read_text(encoding="utf-8")
         .replace("@@REPO_NAME@@", repo_name)
         .replace("@@CLONE_URL@@", origin_url)
         .replace("@@FIRST_MESSAGE@@", first_message.removesuffix("\n"))
     )
     entries = [
-        _WriteEntry("README.md", readme_text.encode("utf-8"), _FILE_MODE, False),
+        _WriteEntry(_README, readme_text.encode("utf-8"), _FILE_MODE, False),
         _WriteEntry(".gitignore", (template_dir / "gitignore").read_bytes(), _FILE_MODE, False),
         _WriteEntry("aoast", (template_dir / "launcher").read_bytes(), _LAUNCHER_MODE, True),
         _WriteEntry(

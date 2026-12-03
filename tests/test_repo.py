@@ -139,8 +139,9 @@ def test_write_note_file_refuses_symlink_memory_and_existing_tmp(tmp_path: Path)
     outside.mkdir()
     (clone / "memory").symlink_to(outside)
 
+    note = _sample_note(_ID_A)
     with pytest.raises(AoastError, match="memory directory must not be a symbolic link"):
-        repo.write_note_file(clone, _sample_note(_ID_A))
+        repo.write_note_file(clone, note)
     assert list(outside.iterdir()) == []
 
     (clone / "memory").unlink()
@@ -148,7 +149,7 @@ def test_write_note_file_refuses_symlink_memory_and_existing_tmp(tmp_path: Path)
     preexisting_tmp = clone / "memory" / f".{_ID_A}.md.tmp"
     preexisting_tmp.write_text("keep", encoding="utf-8")
     with pytest.raises(AoastError, match="cannot create temporary file"):
-        repo.write_note_file(clone, _sample_note(_ID_A))
+        repo.write_note_file(clone, note)
     assert preexisting_tmp.read_text(encoding="utf-8") == "keep"
 
 
@@ -181,5 +182,6 @@ def test_memory_path_errors_for_symlink_and_regular_file(tmp_path: Path) -> None
     mem.write_text("not a dir", encoding="utf-8")
     with pytest.raises(AoastError, match="memory path is not a directory"):
         repo.list_note_ids(clone)
+    note = _sample_note(_ID_A)
     with pytest.raises(AoastError, match="memory path is not a directory"):
-        repo.write_note_file(clone, _sample_note(_ID_A))
+        repo.write_note_file(clone, note)
