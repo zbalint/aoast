@@ -234,8 +234,9 @@ def test_refresh_and_queries_raise_without_deleting_on_readonly_or_other_sqlite_
     filt = index.Filter(limit=5, tag=None, include_expired=False, now=_NOW)
     with pytest.raises(AoastError, match="search index failed: boom"):
         index.recent(clone, filt)
+    missing_id = _make_id(1)
     with pytest.raises(AoastError, match="search index failed: boom"):
-        index.backlinks(clone, _make_id(1))
+        index.backlinks(clone, missing_id)
 
     # Rebuild fails on second attempt -> raises AoastError without infinite loop
     monkeypatch.undo()
