@@ -72,16 +72,18 @@ a full rebuild when the index is missing or `check` forces it (implemented in a 
 confirmed by a measurement at 5,000 notes). Without embeddings, retrieval depends on good titles,
 tags, and links.
 
-The tool pulls before reading or writing and commits and pushes every write (spec 4c). Agents never
-run raw git for memory. Concurrency uses a local lock, fast-forward-only pull, and one retry after a
-rejected push by pulling with rebase, aborting and reporting on conflict (spec 4c). A failed push is
-reported loudly, never hidden. Write-time rules reject an empty title or body, a title over 120
-characters, tags not matching lowercase `a-z0-9-`, more than 8 tags, a body over 20,000 UTF-8 bytes,
-an unparseable expiry, or an expiry in the past; they warn on a `[[id]]` that points nowhere (the
-duplicate-title warning waits for the index in spec 4d).
+`store`, `get`, and `config set` hold an exclusive lock on the `.aoast` directory, fetch `origin`,
+fast-forward when only behind, and rebase on divergence (aborting and reporting on conflict);
+agents never run raw git for memory. A failed sync never blocks the command: a read degrades to
+local data with a warning, and a write still saves and commits locally. A write commits only its
+written paths, then pushes and retries once (one pull then one push) on rejection; a failed push
+warns loudly and exits 0, and the next write retries. Write-time rules reject an empty title or
+body, a title over 120 characters, tags not matching lowercase `a-z0-9-`, more than 8 tags, a body
+over 20,000 UTF-8 bytes, an unparseable expiry, or an expiry in the past; they warn on a `[[id]]`
+that points nowhere (the duplicate-title warning waits for the index in spec 4d).
 
-`init`, `store`, `get` and `config` exist now; `search` and `recent` (4d), `edit`, `archive` and
-`check` (4e), git sync (4c), and `upgrade` (deferred) do not yet. The existing commands are
+`init`, `store`, `get`, `config` and git sync exist now; `search` and `recent` (4d), `edit`, `archive`
+and `check` (4e), and `upgrade` (deferred) do not yet. The existing commands are
 `init <path>`, `store "<title>" [--tag <tag>]... [--tags a,b] --body <text>|- [--expiry <when>]`,
 `get <id>`, `config`, and `config set <key> <value>`.
 Names are chosen to be self-explanatory; the intent is that every result names the next command.

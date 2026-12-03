@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from pathlib import Path
 import sys
 
-from aoast import commands, repo
+from aoast import commands, lock, repo, sync
 from aoast.errors import AoastError
 from aoast.guide import GUIDE
 from aoast.scaffold import init_repo
@@ -71,24 +71,54 @@ def _run_init(args: argparse.Namespace) -> int:
     return 0
 
 
-def _run_store(args: argparse.Namespace, root: Path) -> int:
-    request = commands.NewNote(
-        title=args.title,
-        tags=_collect_tags(args),
-        body=_read_body(args.body),
-        expiry_text=args.expiry,
-    )
-    result = commands.store_note(root, request)
-    sys.stdout.write(f"Stored {result.short}: {result.note.title}\n")
-    for warning in result.warnings:
+def _emit_warning(warning: str | None) -> None:
+    if warning is not None:
         sys.stderr.write(f"{warning}\n")
-    sys.stdout.write(f"Next: ./aoast get {result.short}\n")
+
+
+def _run_store(args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        request = commands.NewNote(
+            title=args.title,
+            tags=_collect_tags(args),
+            body=_read_body(args.body),
+            expiry_text=args.expiry,
+        )
+        result = commands.store_note(root, request)
+        sys.stdout.write(f"Stored {result.short}: {result.note.title}\n")
+        for warning in result.warnings:
+            sys.stderr.write(f"{warning}\n")
+        _emit_warning(
+            sync.publish(
+                root,
+                [f"memory/{result.note.id}.md"],
+                f"Store {result.short}: {result.note.title}",
+            )
+        )
+        sys.stdout.write(f"Next: ./aoast get {result.short}\n")
+    return 0
+
+
+def _run_get(args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        sys.stdout.write(commands.get_note(root, args.prefix))
     return 0
 
 
 def _run_config(args: argparse.Namespace, root: Path) -> int:
     if args.config_command == "set":
-        sys.stdout.write(commands.set_config(root, args.key, args.value))
+        with lock.hold(root):
+            _emit_warning(sync.pull(root))
+            sys.stdout.write(commands.set_config(root, args.key, args.value))
+            _emit_warning(
+                sync.publish(
+                    root,
+                    [".aoast/config.toml"],
+                    f"Set {args.key} to {args.value}",
+                )
+            )
     else:
         sys.stdout.write(commands.config_text(root))
     return 0
@@ -101,8 +131,7 @@ def _dispatch(args: argparse.Namespace, root: Path | None) -> int:
     if args.command == "store":
         return _run_store(args, resolved_root)
     if args.command == "get":
-        sys.stdout.write(commands.get_note(resolved_root, args.prefix))
-        return 0
+        return _run_get(args, resolved_root)
     return _run_config(args, resolved_root)
 
 

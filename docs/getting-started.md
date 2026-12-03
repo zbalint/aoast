@@ -55,6 +55,8 @@ From the private repository clone, the agent (or you) can run:
 ./aoast get <short-id>
 ```
 
+These commands sync with the remote by themselves, so never run raw git for memory. A `warning: saved locally but not pushed` line means the change is committed locally but not pushed yet, and the next `store` or `config set` pushes it.
+
 ## Connect and switch agents
 
 On the agent platform, connect GitHub to the always-on agent. Tell it to clone the private

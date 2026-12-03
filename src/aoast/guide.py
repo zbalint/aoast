@@ -10,5 +10,7 @@ GUIDE = (
     "\n"
     "Notes are Markdown files in memory/. Link a note to another with [[<id>]] in the body.\n"
     "Add --expiry <YYYY-MM-DD> to a note that is true only for a while (needs the time zone set).\n"
+    "store, get and config set sync with the remote by themselves: never run git for memory yourself.\n"
+    'The line "warning: saved locally but not pushed" means a note is saved but not pushed yet; the next store or config set pushes it.\n'
     "Search, edit and archive are not available in this version.\n"
 )

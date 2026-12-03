@@ -1,5 +1,6 @@
 """Local git command execution for aoast."""
 
+import os
 from pathlib import Path
 
 # Local git invocation only.
@@ -19,6 +20,8 @@ def _exec_git(cwd: Path, args: tuple[str, ...]) -> subprocess.CompletedProcess[b
             cwd=cwd,
             capture_output=True,
             check=False,
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+            stdin=subprocess.DEVNULL,
             timeout=GIT_TIMEOUT_SECONDS,
         )
     except FileNotFoundError as exc:
