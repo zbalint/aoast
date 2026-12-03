@@ -2,7 +2,7 @@
 
 ## 0. Status
 
-LOCKED. Context id: `aoast-notes-2026-12-03`. Location: main checkout `/home/zbalint/workspace/aoast`,
+LOCKED (amendment 1: tag order, link-warning multiplicity, one shared atomic-write function with reported cleanup failures). Context id: `aoast-notes-2026-12-03`. Location: main checkout `/home/zbalint/workspace/aoast`,
 branch `develop`. Assignee tier: senior developer (new product code, a hand-written file format, time
 handling, file safety). Public test seams: `aoast.cli.main(argv: Sequence[str] | None = None, *, root: Path | None = None) -> int`
 (the launcher calls `main()` with no arguments), `aoast.timeutil.utcnow()` and `aoast.repo.PACKAGE_DIR`; tests
@@ -141,7 +141,7 @@ the backlinks in `get` need the index (spec 4d).
 - `config.set_value(root, key, value) -> None`: `key` must be `timezone` (any other key is an `AoastError` that lists
   the valid keys, checked before the value); `value` must construct `zoneinfo.ZoneInfo(value)` (any `ValueError` or
   `ZoneInfoNotFoundError` is an `AoastError` saying it is not an IANA zone name, with `Europe/Budapest` as an
-  example). It rewrites the file atomically (a temporary file in `.aoast/`, flushed, then `os.replace`) as the line
+  example). It rewrites the file atomically through `repo.write_bytes_atomic` as the line
   `# aoast settings, owned by you.` and then one `<json.dumps(key)> = <json.dumps(value)>` line per key (keys sorted;
   other string keys already in the file are kept).
 - `config.timezone(root) -> ZoneInfo | None`: `None` when `timezone` is unset; the configured `ZoneInfo`; an
@@ -173,7 +173,7 @@ the backlinks in `get` need the index (spec 4d).
 ### 2.7 Commands
 
 `./aoast store "<title>" [--tag <tag>]... [--tags a,b] [--body <text>|-] [--expiry <when>]`
-- `--tag` may repeat and `--tags` is a comma list; both add to one list (order kept). `--body` is required: its value
+- `--tag` may repeat and `--tags` is a comma list; the list is every `--tag` in order, then the `--tags` items in order (not interleaved by command-line position). `--body` is required: its value
   is the body, or `-`, which reads standard input as `sys.stdin.buffer.read(65537)` (more than 65,536 bytes is the
   over-limit error, never a partial note) decoded strictly as UTF-8 (`UnicodeDecodeError` becomes an `AoastError`). A
   missing `--body` is an `AoastError` saying to give `--body <text>` or `--body -`.
@@ -182,10 +182,10 @@ the backlinks in `get` need the index (spec 4d).
   builds the `Note` (`created == updated`), and writes it with `repo.write_note_file(root, note)`: creates `memory/`
   when it is missing (a symbolic link in its place is an `AoastError`), opens a temporary file `.<id>.tmp` in `memory/`
   with `os.open(..., O_WRONLY | O_CREAT | O_EXCL, 0o644)` (`O_EXCL` fails on any existing path, a dangling link included), writes, flushes and `os.fsync`s, then
-  `os.replace`s it onto `<id>.md`; any failure removes the temporary file and raises `AoastError`; no partial note is
+  `os.replace`s it onto `<id>.md`; any failure removes the temporary file and raises `AoastError`, whose message also names a temporary file that could not be removed (a cleanup failure is never swallowed); the write-to-temp-then-replace code is one function in `repo.py` (`write_bytes_atomic(path, data)`, temporary name `.<final name>.tmp` in the same directory, opened with `O_EXCL`) that `config.set_value` uses too, so there is one copy; no partial note is
   ever visible under its final name. (A crash can leave a `.<id>.tmp`; `list_note_ids` ignores it.)
 - A `LINK_PATTERN` match in the body (`\[\[([0-9a-f-]+)\]\]`) whose text does not normalize (2.2) or does not match
-  exactly one existing note is a warning, not an error, with the exact text `warning: [[<text>]] does not match exactly
+  exactly one existing note is a warning, not an error (one warning per distinct link text, in order of first appearance), with the exact text `warning: [[<text>]] does not match exactly
   one note`. `StoreResult` is a frozen dataclass: `note: Note`, `short: str`, `warnings: tuple[str, ...]`.
 - `store_note` lists the ids once, before the write (`repo.list_note_ids`), and uses that list for the link warnings and,
   with the new id added, for `short_id`; the new note is never one of its own link targets.
