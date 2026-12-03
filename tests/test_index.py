@@ -231,8 +231,9 @@ def test_refresh_and_queries_raise_without_deleting_on_readonly_or_other_sqlite_
     monkeypatch.setattr(sqlite3, "connect", fail_connect)
     with pytest.raises(AoastError, match="search index failed: boom"):
         index.refresh(clone)
+    filt = index.Filter(limit=5, tag=None, include_expired=False, now=_NOW)
     with pytest.raises(AoastError, match="search index failed: boom"):
-        index.recent(clone, index.Filter(limit=5, tag=None, include_expired=False, now=_NOW))
+        index.recent(clone, filt)
     with pytest.raises(AoastError, match="search index failed: boom"):
         index.backlinks(clone, _make_id(1))
 

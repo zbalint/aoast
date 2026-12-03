@@ -243,11 +243,13 @@ def test_pulled_escape_and_cr_stripped_in_recent_get_and_duplicate_warning(
     )
     assert cli.main(["recent", "--limit", "1"], root=clone) == 0
     recent_esc = capsys.readouterr().out
-    assert "\x1b" not in recent_esc and "\r" not in recent_esc
+    assert "\x1b" not in recent_esc
+    assert "\r" not in recent_esc
 
     got_esc = commands.get_note(clone, target.short).text
     assert "linked from:" in got_esc
-    assert "\x1b" not in got_esc and "\r" not in got_esc
+    assert "\x1b" not in got_esc
+    assert "\r" not in got_esc
 
     dup_esc = _store(clone, "Bad [31mTitle", "dup")
     assert len(dup_esc.warnings) == 1
