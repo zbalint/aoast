@@ -197,7 +197,7 @@ The memory commands are not available in this version.
 | Module | One responsibility | Public names |
 | --- | --- | --- |
 | `errors.py` | the one error type shown to the user | `AoastError(Exception)` |
-| `gitsync.py` | running local git commands | `run_git(cwd: Path, *args: str) -> str` returns stdout stripped; on a non-zero exit, a missing `git` or a timeout (30 s, `subprocess.TimeoutExpired`) raises `AoastError` (carrying git's stderr text, or saying git is missing or timed out); argument list, never a shell |
+| `gitsync.py` | running local git commands | `run_git(cwd: Path, *args: str) -> str` returns stdout stripped; on a non-zero exit, a missing `git`, a timeout (30 s, `subprocess.TimeoutExpired`) or stdout that is not valid UTF-8 raises `AoastError` (carrying git's stderr text, or saying git is missing, timed out or printed output that is not valid UTF-8). The command runs in bytes mode (no `text=True`): stdout is decoded strictly as UTF-8 and stderr with `errors="replace"`, so no decoding error can escape as a traceback; argument list, never a shell |
 | `guide.py` | the printed agent guide | `GUIDE: str` |
 | `scaffold.py` | `init`: checks, plan, write, rollback, manifest | `PACKAGE_DIR`, `InitResult` (frozen dataclass: `created: tuple[str, ...]` sorted relative file paths, `first_message: str`), `init_repo(target: Path) -> InitResult`, `_write` |
 | `cli.py` | argument parsing and output | `main` |
@@ -252,9 +252,11 @@ tests, each named for its behaviour:
 - an `AoastError` prints `error: ...` to stderr and returns 1 (use the no-`origin` case).
 - an unknown command exits with status 2 (`SystemExit`).
 
-`tests/test_scaffold.py` also holds two `run_git` tests (`gitsync.py` uses `import subprocess` and calls
+`tests/test_scaffold.py` also holds four `run_git` tests (`gitsync.py` uses `import subprocess` and calls
 `subprocess.run`): patching `aoast.gitsync.subprocess.run` to raise `subprocess.TimeoutExpired` maps to
-`AoastError`, and patching it to raise `FileNotFoundError` maps to `AoastError`.
+`AoastError`, patching it to raise `FileNotFoundError` maps to `AoastError`, a patched `subprocess.run` returning a
+`CompletedProcess` with `returncode=0` and `stdout=b"/srv/\xff.git\n"` makes `run_git` raise `AoastError` (not
+`UnicodeDecodeError`), and one with a non-zero exit and non-UTF-8 bytes in stderr raises `AoastError`.
 
 Contract tests (they pass without a red phase because the behaviour is new in the same spec): none; every
 test above is new. The existing `tests/test_package.py` must stay green and unchanged.
@@ -329,7 +331,7 @@ Run from the main checkout after implementation (the venv already exists at `.ve
    file or the created directory; launcher mode left `0644`; launcher left out of the manifest; a manifest
    hash computed over the path instead of the bytes; `__pycache__` copied; a stray `*.pyc` copied; repo-name
    `.git` suffix not stripped; subdirectory accepted as a repository root; `first_message` not
-   substituted; an `https` origin with credentials accepted; `run_git` timeout not mapped.
+   substituted; an `https` origin with credentials accepted; `run_git` timeout not mapped; strict UTF-8 decoding of stdout removed (the `\xff` case).
 8. Docs: `rg -n "not decided yet" README.md docs/getting-started.md docs/bootstrap.md` finds nothing
    (the four sentences it matches today are all replaced by §4); `docs/architecture.md` still says
    `upgrade` is deferred, no longer says `recent` is "proposed and not confirmed", and contains the
@@ -357,3 +359,14 @@ Known flaky tests: none. Pre-existing failures: none expected (tree clean at `17
 | The owner accepted the planned items (`recent`, links, UTC, time zone, id prefix, `--expired`) | the owner's message of 2026-12-03 "We already discussed this"; recorded in the architect's decision memory of that date | owner's own word, read in this session |
 | `git remote get-url` applies `url.<base>.insteadOf` rewrites | git documentation, consultant knowledge; the tests set `GIT_CONFIG_GLOBAL`/`GIT_CONFIG_NOSYSTEM` so the claim need not hold | not probed, not relied on |
 | No other file in the repository mentions `init` behaviour beyond the §4 docs | `rg -n "init|not decided|product code"` over README, docs, AGENTS.md | probed |
+
+## 9. Amendment 1 (after the tester pass)
+
+The tester showed that a local `origin` whose path holds a byte that is not UTF-8 (`/srv/\xff.git`, a legal
+git remote) made `run_git` raise `UnicodeDecodeError` from text-mode decoding, so `init` ended in a traceback
+instead of an `AoastError` (section 2.7 and section 3 now cover it). The same pass found that
+`docs/getting-started.md` told the user to run `init` "inside the existing clone" while the command needs
+the source checkout as working directory, and that `docs/architecture.md` line 14 calls the manifest
+version a "template version" although it is `aoast.__version__`. Fix in `docs/getting-started.md` step 3:
+"From the `aoast` source checkout, run `init` and point it at the private clone:"; in `docs/architecture.md`
+line 14: "aoast version and a sha256 hash per aoast-owned file".
