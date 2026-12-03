@@ -21,7 +21,13 @@ def test_hold_acquires_and_releases_and_creates_no_file(tmp_path: Path) -> None:
     assert not (clone / ".aoast" / "lock").exists()
 
     with lock.hold(clone):
-        assert True
+        reacquired = True
+    assert reacquired
+
+
+def _fail_inside_lock(clone: Path) -> None:
+    with lock.hold(clone):
+        raise RuntimeError("boom")
 
 
 def test_hold_times_out_when_already_held(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -46,11 +52,11 @@ def test_hold_releases_when_body_raises(tmp_path: Path, monkeypatch: pytest.Monk
     monkeypatch.setattr(lock, "LOCK_POLL_SECONDS", 0.01)
 
     with pytest.raises(RuntimeError, match="boom"):
-        with lock.hold(clone):
-            raise RuntimeError("boom")
+        _fail_inside_lock(clone)
 
     with lock.hold(clone):
-        assert True
+        reacquired = True
+    assert reacquired
 
 
 def test_hold_refuses_symlink_aoast_dir(tmp_path: Path) -> None:
