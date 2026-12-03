@@ -3,7 +3,7 @@
 These conventions apply to anyone changing this source repository. Read [docs/architecture.md](docs/architecture.md)
 for the design and [docs/specs/](docs/specs/) for locked specifications before making a change.
 
-## Commands (added by spec 2)
+## Commands
 
 Run these commands for the repository checks when spec 2 lands:
 

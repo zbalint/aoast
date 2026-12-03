@@ -1,0 +1,19 @@
+rules:
+  - id: no-network-client
+    languages: [python]
+    severity: ERROR
+    message: aoast makes no network calls except Git as a subprocess; do not use Python network clients in src.
+    pattern-either:
+      - pattern: urllib.request.urlopen(...)
+      - pattern: urllib.request.urlretrieve(...)
+      - patterns:
+          - pattern: http.client.$C(...)
+          - metavariable-regex:
+              metavariable: $C
+              regex: ^(HTTP|HTTPS)Connection$
+      - pattern: socket.socket(...)
+      - pattern: socket.create_connection(...)
+      - pattern: requests.$F(...)
+      - pattern: httpx.$F(...)
+    metadata:
+      invariant: Product code makes no network calls except Git as a subprocess.

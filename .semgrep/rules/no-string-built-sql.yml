@@ -1,0 +1,21 @@
+rules:
+  - id: no-string-built-sql
+    languages: [python]
+    severity: ERROR
+    message: Use parameterized SQL queries instead of f-strings, %, .format(), or + string concatenation.
+    patterns:
+      - pattern: $CONN.$METHOD($SQL, ...)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(execute|executemany|executescript)$
+      - metavariable-pattern:
+          metavariable: $SQL
+          pattern-either:
+            - pattern: f"..."
+            - pattern: $S % ...
+            - pattern: $S.format(...)
+            - patterns:
+                - pattern: $A + $B
+                - pattern-not-inside: ... + ",".join(...) + ...
+    metadata:
+      invariant: SQL statements must use bound parameters rather than string formatting or concatenation.

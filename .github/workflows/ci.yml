@@ -1,0 +1,169 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, main, develop ]
+  pull_request:
+    branches: [ master, main, develop ]
+
+# Read access is granted per job, not here.
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.11.7"
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Sync dev environment
+        run: uv sync --locked --python 3.12 --extra dev
+
+      - name: Run Test Suite
+        run: uv run --no-sync coverage run -m pytest tests/
+
+      - name: Write Coverage Report
+        run: uv run --no-sync coverage xml
+
+      - name: SonarQube Scan
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  lint:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.11.7"
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Sync dev environment
+        run: uv sync --locked --python 3.12 --extra dev
+
+      - name: ruff check
+        run: uv run --no-sync ruff check .
+
+      - name: ruff format --check
+        run: uv run --no-sync ruff format --check .
+
+      - name: mypy
+        run: uv run --no-sync mypy src
+
+      - name: bandit
+        run: uv run --no-sync bandit -c pyproject.toml -r src -q
+
+      - name: pip-audit
+        run: uv run --no-sync pip-audit --skip-editable
+
+      - name: deptry
+        run: uv run --no-sync deptry src
+
+  # The same fast checks as scripts/prepush-fast.sh: secrets in history, workflow lint, workflow
+  # audit, repository-local Semgrep invariants and a blocking CodeScene delta gate. Versions are
+  # pinned; bump them on purpose.
+  hygiene:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      ACTIONLINT_VERSION: 1.7.12
+      ZIZMOR_VERSION: 1.30.1
+      SEMGREP_VERSION: 1.181.0
+      # CodeScene cs 1.0.58. It publishes no checksum, so the zip's SHA-256 is our own. To bump: read
+      # the build id from https://devtools.codescene.io/api/cli/cs?version=<new> and hash the zip.
+      CODESCENE_BUILD: b2580d71be8fbfd6a496d7a007062c0c81cd2b60
+      CODESCENE_ZIP_SHA256: e358b332230f06ac81f9ca119c787860e25d86176d344fc06be1dffe2affb352
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks and actionlint
+        run: |
+          bin="$HOME/.local/bin"
+          mkdir -p "$bin" "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          gl="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl --proto '=https' --tlsv1.2 -fsSLO "$gl/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl --proto '=https' --tlsv1.2 -fsSLO "$gl/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep "linux_x64.tar.gz" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum -c -
+          tar xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -C "$bin" gitleaks
+          al="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}"
+          curl --proto '=https' --tlsv1.2 -fsSLO "$al/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl --proto '=https' --tlsv1.2 -fsSLO "$al/actionlint_${ACTIONLINT_VERSION}_checksums.txt"
+          grep "linux_amd64.tar.gz" "actionlint_${ACTIONLINT_VERSION}_checksums.txt" | sha256sum -c -
+          tar xzf "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" -C "$bin" actionlint
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Install CodeScene CLI
+        run: |
+          bin="$HOME/.local/bin"
+          mkdir -p "$bin" "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          zip="cs-linux-amd64-${CODESCENE_BUILD}.zip"
+          curl --proto '=https' --tlsv1.2 -fsSLO "https://downloads.codescene.io/enterprise/cli/${zip}"
+          echo "${CODESCENE_ZIP_SHA256}  ${zip}" | sha256sum -c -
+          unzip -q "$zip" -d "$bin"
+          chmod +x "$bin/cs"
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Install zizmor
+        run: pipx install "zizmor==${ZIZMOR_VERSION}"
+
+      - name: Install semgrep
+        env:
+          SEMGREP_ENABLE_VERSION_CHECK: "0"
+          SEMGREP_SEND_METRICS: "off"
+        run: |
+          # pipx pins semgrep but not its transitive dependencies, as with zizmor.
+          pipx install "semgrep==${SEMGREP_VERSION}"
+
+      # The token is set on this step only, so every tool the script runs can see it. A pull request
+      # from a fork gets none, so the CodeScene gate fails by design.
+      - name: Fast hygiene checks
+        env:
+          CS_ACCESS_TOKEN: ${{ secrets.CS_ACCESS_TOKEN }}
+          CODESCENE_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: scripts/prepush-fast.sh

@@ -156,7 +156,7 @@ Run on the final tree in the main checkout, after `uv sync --python 3.12 --extra
    token, with all Semgrep rows run, a non-zero fixture count, and a CodeScene line reporting no
    introduced or degraded findings. Judge: the command. `cs delta` compares commits only, and the
    developer leaves the new files uncommitted, so this check is vacuous for them: the tester also
-   runs `cs check <file>` on each new `.py` and `.sh` file and expects no findings, and the architect
+   runs `cs check <file>` on each new `.py` file (the installed `cs` rejects `.sh` as an unsupported file type, so shell scripts get no `cs` check; the gates and the tester's reading cover them) and expects no findings, and the architect
    reruns this check after committing and before pushing (a post-commit check). If the host has no
    working `cs` login or token, the tester reports that and relies on check 3.
 3. Abuse cases for the CodeScene gate, run by the tester in a scratch copy made with `cp -a` of the

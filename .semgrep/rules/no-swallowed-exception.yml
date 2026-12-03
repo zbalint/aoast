@@ -1,0 +1,68 @@
+rules:
+  - id: no-swallowed-exception
+    languages: [python]
+    severity: ERROR
+    message: Do not swallow broad exceptions with only pass or continue; handle, log, or re-raise them.
+    pattern-either:
+      - pattern: |
+          try:
+              ...
+          except:
+              pass
+      - pattern: |
+          try:
+              ...
+          except:
+              continue
+      - pattern: |
+          try:
+              ...
+          except Exception:
+              pass
+      - pattern: |
+          try:
+              ...
+          except Exception:
+              continue
+      - pattern: |
+          try:
+              ...
+          except Exception as $E:
+              pass
+      - pattern: |
+          try:
+              ...
+          except Exception as $E:
+              continue
+      - pattern: |
+          try:
+              ...
+          except BaseException:
+              pass
+      - pattern: |
+          try:
+              ...
+          except BaseException:
+              continue
+      - pattern: |
+          try:
+              ...
+          except (..., Exception, ...):
+              pass
+      - pattern: |
+          try:
+              ...
+          except (..., Exception, ...):
+              continue
+      - pattern: |
+          try:
+              ...
+          except (..., Exception, ...) as $E:
+              pass
+      - pattern: |
+          try:
+              ...
+          except (..., Exception, ...) as $E:
+              continue
+    metadata:
+      invariant: Broad exception handlers must not silently swallow errors with pass or continue.
