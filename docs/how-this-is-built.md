@@ -18,8 +18,8 @@ a change.
 
 ## Checks
 
-Tooling and CI exist from spec 2; `init` and the placeholder printed guide exist, while the memory
-commands do not exist yet. The repository gates include ruff,
+Tooling and CI exist from spec 2; `init`, `store`, `get`, `config` and the printed guide exist, while
+search, edit, archive and sync do not yet. The repository gates include ruff,
 mypy, bandit, pip-audit, deptry, Sonar, CodeScene, Semgrep, and gitleaks. This page makes no claim
 that any gate has produced a measured result.
 

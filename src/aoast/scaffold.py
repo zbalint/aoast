@@ -9,8 +9,7 @@ from pathlib import Path
 from aoast import __version__
 from aoast.errors import AoastError
 from aoast.gitsync import run_git
-
-PACKAGE_DIR = Path(__file__).resolve().parent
+from aoast.repo import PACKAGE_DIR
 
 _PROTECTED_PATHS = ("README.md", ".gitignore", "aoast", ".aoast")
 _FILE_MODE = 0o644

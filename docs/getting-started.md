@@ -45,6 +45,16 @@ Clone <clone URL> into your workspace, or pull it if it is already there. Then r
 That repository is your long-term memory. Read and write it only through the aoast tool: never edit its files by hand or run git on it yourself, except to clone or pull. Also save a short note in your built-in memory: "My long-term memory is the Git repository <clone URL>. Before any work, clone or pull it and run ./aoast."
 ```
 
+## First steps
+
+From the private repository clone, the agent (or you) can run:
+
+```text
+./aoast config set timezone Europe/Budapest
+./aoast store "First note" --tags setup --body "Initial memory note."
+./aoast get <short-id>
+```
+
 ## Connect and switch agents
 
 On the agent platform, connect GitHub to the always-on agent. Tell it to clone the private

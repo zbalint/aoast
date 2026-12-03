@@ -29,7 +29,7 @@ what its capacity is are unknown.
 
 The custom-instruction length limit is about 5000 characters; this is an unverified assumption. The
 first message is fixed by the template (see [getting started](getting-started.md)); the printed guide
-text is decided in spec 4b.
+lists the commands that exist.
 
 See [assumptions](assumptions.md) for the status of the Dots assumptions and
 [architecture](architecture.md) for the private-repository layout.
