@@ -2,7 +2,7 @@
 
 `aoast` is a Git-backed memory tool for always-on agents, in one source repository.
 
-**Status:** `init`, `store`, `get`, `config` and git sync exist; `search`, `recent`, `edit`, `archive` and `check` do not yet.
+**Status:** `init`, `store`, `get`, `search`, `recent`, `config` and git sync exist; `edit`, `archive` and `check` do not yet.
 
 ## Flow
 

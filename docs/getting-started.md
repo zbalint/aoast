@@ -52,6 +52,8 @@ From the private repository clone, the agent (or you) can run:
 ```text
 ./aoast config set timezone Europe/Budapest
 ./aoast store "First note" --tags setup --body "Initial memory note."
+./aoast search "Initial"
+./aoast recent
 ./aoast get <short-id>
 ```
 

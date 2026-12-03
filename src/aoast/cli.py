@@ -30,6 +30,16 @@ def _build_parser() -> argparse.ArgumentParser:
     get_parser = subparsers.add_parser("get", help="show a note by id prefix")
     get_parser.add_argument("prefix", help="8 to 32 hex-digit id prefix")
 
+    search_parser = subparsers.add_parser("search", help="search notes by text")
+    search_parser.add_argument("query", help="search query")
+    search_parser.add_argument("--limit", type=int, default=5, help="maximum hits (1..50)")
+    search_parser.add_argument("--tag", default=None, help="filter by tag")
+    search_parser.add_argument("--expired", action="store_true", help="include expired notes")
+
+    recent_parser = subparsers.add_parser("recent", help="list recently updated notes")
+    recent_parser.add_argument("--limit", type=int, default=10, help="maximum hits (1..50)")
+    recent_parser.add_argument("--tag", default=None, help="filter by tag")
+
     config_parser = subparsers.add_parser("config", help="show or update settings")
     config_sub = config_parser.add_subparsers(dest="config_command")
     set_parser = config_sub.add_parser("set", help="set a configuration value")
@@ -100,10 +110,35 @@ def _run_store(args: argparse.Namespace, root: Path) -> int:
     return 0
 
 
+def _emit_output(output: commands.Output) -> None:
+    for warning in output.warnings:
+        sys.stderr.write(f"{warning}\n")
+    sys.stdout.write(output.text)
+
+
 def _run_get(args: argparse.Namespace, root: Path) -> int:
     with lock.hold(root):
         _emit_warning(sync.pull(root))
-        sys.stdout.write(commands.get_note(root, args.prefix))
+        _emit_output(commands.get_note(root, args.prefix))
+    return 0
+
+
+def _run_search(args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        options = commands.SearchOptions(
+            limit=args.limit,
+            tag=args.tag,
+            include_expired=args.expired,
+        )
+        _emit_output(commands.search_notes(root, args.query, options))
+    return 0
+
+
+def _run_recent(args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        _emit_output(commands.recent_notes(root, limit=args.limit, tag=args.tag))
     return 0
 
 
@@ -128,11 +163,14 @@ def _dispatch(args: argparse.Namespace, root: Path | None) -> int:
     if args.command == "init":
         return _run_init(args)
     resolved_root = root if root is not None else repo.find_root()
-    if args.command == "store":
-        return _run_store(args, resolved_root)
-    if args.command == "get":
-        return _run_get(args, resolved_root)
-    return _run_config(args, resolved_root)
+    handlers = {
+        "store": _run_store,
+        "get": _run_get,
+        "search": _run_search,
+        "recent": _run_recent,
+        "config": _run_config,
+    }
+    return handlers[args.command](args, resolved_root)
 
 
 def main(argv: Sequence[str] | None = None, *, root: Path | None = None) -> int:

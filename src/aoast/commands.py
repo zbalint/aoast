@@ -5,8 +5,27 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from aoast import config, notes, repo, timeutil
+from aoast import config, index, notes, repo, sync, timeutil
 from aoast.errors import AoastError
+
+_MAX_BACKLINKS = 10
+
+
+@dataclass(frozen=True)
+class Output:
+    """Command output text paired with stderr warnings."""
+
+    text: str
+    warnings: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class SearchOptions:
+    """Filter options for `search_notes`."""
+
+    limit: int = 5
+    tag: str | None = None
+    include_expired: bool = False
 
 
 @dataclass(frozen=True)
@@ -49,6 +68,17 @@ def _link_warnings(body: str, existing_ids: Sequence[str]) -> tuple[str, ...]:
     return tuple(warnings)
 
 
+def _duplicate_title_warnings(root: Path, title: str) -> list[str]:
+    warnings: list[str] = []
+    try:
+        warnings.extend(index.refresh(root))
+        for hit in index.same_title(root, title):
+            warnings.append(f'warning: a note titled "{hit.title}" already exists: {hit.short}')
+    except AoastError as exc:
+        warnings.append(f"warning: duplicate-title check skipped ({sync.clean_reason(str(exc))})")
+    return warnings
+
+
 def store_note(root: Path, request: NewNote) -> StoreResult:
     """Validate, write, and return a newly stored note."""
     now = timeutil.utcnow()
@@ -56,8 +86,9 @@ def store_note(root: Path, request: NewNote) -> StoreResult:
     body = request.body.rstrip()
     notes.validate_new(title, request.tags, body)
     expiry = _resolve_expiry(root, request.expiry_text, now)
+    warnings = _duplicate_title_warnings(root, title)
     existing_ids = repo.list_note_ids(root)
-    warnings = _link_warnings(body, existing_ids)
+    warnings.extend(_link_warnings(body, existing_ids))
 
     note_id = notes.new_id(now)
     stamp = timeutil.truncate_seconds(now)
@@ -72,7 +103,7 @@ def store_note(root: Path, request: NewNote) -> StoreResult:
     )
     repo.write_note_file(root, note)
     short = notes.short_id(note_id, [*existing_ids, note_id])
-    return StoreResult(note=note, short=short, warnings=warnings)
+    return StoreResult(note=note, short=short, warnings=tuple(warnings))
 
 
 def _format_link_line(root: Path, link_text: str, ids: Sequence[str]) -> str:
@@ -87,8 +118,23 @@ def _format_link_line(root: Path, link_text: str, ids: Sequence[str]) -> str:
     return f"links: {notes.short_id(target_id, ids)} {target.title}"
 
 
-def get_note(root: Path, prefix: str) -> str:
-    """Format a note and its resolved links for display."""
+def _backlink_lines(root: Path, note_id: str) -> tuple[list[str], list[str]]:
+    warnings: list[str] = []
+    try:
+        warnings.extend(index.refresh(root))
+        backlinks = index.backlinks(root, note_id)
+    except AoastError as exc:
+        warnings.append(f"warning: backlinks unavailable ({sync.clean_reason(str(exc))})")
+        return [], warnings
+
+    lines = [f"linked from: {hit.short} {hit.title}" for hit in backlinks[:_MAX_BACKLINKS]]
+    if len(backlinks) > _MAX_BACKLINKS:
+        lines.append(f"linked from: and {len(backlinks) - _MAX_BACKLINKS} more")
+    return lines, warnings
+
+
+def get_note(root: Path, prefix: str) -> Output:
+    """Format a note, its resolved links, and its backlinks for display."""
     ids = repo.list_note_ids(root)
     note_id = repo.resolve_id(ids, prefix)
     note = repo.load_note(root, note_id)
@@ -111,9 +157,58 @@ def get_note(root: Path, prefix: str) -> str:
     for link_text in seen_links:
         lines.append(_format_link_line(root, link_text, ids))
 
+    backlink_lines, warnings = _backlink_lines(root, note_id)
+    lines.extend(backlink_lines)
+
     lines.append("---")
     lines.append(note.body)
+    return Output(text="\n".join(lines) + "\n", warnings=tuple(warnings))
+
+
+def _format_hits(hits: Sequence[index.Hit], empty_next: str) -> str:
+    if not hits:
+        return f"No notes found.\nNext: {empty_next}\n"
+    lines: list[str] = []
+    for hit in hits:
+        tags_part = f"  [{', '.join(hit.tags)}]" if hit.tags else ""
+        lines.append(f"{hit.short}  {hit.title}{tags_part}  {hit.updated[:10]}")
+        if hit.snippet:
+            lines.append(f"    {hit.snippet}")
+    lines.append(f"Next: ./aoast get {hits[0].short}")
     return "\n".join(lines) + "\n"
+
+
+def search_notes(
+    root: Path,
+    query: str,
+    options: SearchOptions = SearchOptions(),
+) -> Output:
+    """Refresh the index and return formatted search hits."""
+    warnings = index.refresh(root)
+    filt = index.Filter(
+        limit=options.limit,
+        tag=options.tag,
+        include_expired=options.include_expired,
+        now=timeutil.utcnow(),
+    )
+    hits = index.search(root, query, filt)
+    return Output(text=_format_hits(hits, "./aoast recent"), warnings=tuple(warnings))
+
+
+def recent_notes(root: Path, *, limit: int = 10, tag: str | None = None) -> Output:
+    """Refresh the index and return formatted recently updated notes."""
+    warnings = index.refresh(root)
+    filt = index.Filter(
+        limit=limit,
+        tag=tag,
+        include_expired=False,
+        now=timeutil.utcnow(),
+    )
+    hits = index.recent(root, filt)
+    return Output(
+        text=_format_hits(hits, './aoast store "<title>" --body <text>'),
+        warnings=tuple(warnings),
+    )
 
 
 def config_text(root: Path) -> str:

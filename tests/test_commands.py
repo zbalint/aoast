@@ -100,17 +100,19 @@ def test_store_and_get_round_trip_tags_expiry_and_links(
         ),
     )
 
-    assert commands.get_note(clone, res_a.short) == (
+    assert commands.get_note(clone, res_a.short).text == (
         f"id: {res_a.note.id}\n"
         "title: Target A\n"
         "tags:\n"
         "created: 2026-12-03T10:00:00Z\n"
         "updated: 2026-12-03T10:00:00Z\n"
+        f"linked from: {res_d.short} Note D\n"
+        f"linked from: {res_b.short} Note B\n"
         "---\n"
         "target body\n"
     )
 
-    assert commands.get_note(clone, res_b.short) == (
+    assert commands.get_note(clone, res_b.short).text == (
         f"id: {res_b.note.id}\n"
         "title: Note B\n"
         "tags: alpha, beta\n"
@@ -125,14 +127,17 @@ def test_store_and_get_round_trip_tags_expiry_and_links(
 
     # Advance clock past expiry
     now = datetime(2026, 12, 10, 0, 0, 0, tzinfo=UTC)
-    assert "expiry: 2026-12-10T00:00:00Z (expired)\n" in commands.get_note(clone, res_b.short)
+    assert "expiry: 2026-12-10T00:00:00Z (expired)\n" in commands.get_note(clone, res_b.short).text
 
     # Note D: found, not found, ambiguous (not found), unreadable (symlink ignored by list_note_ids -> not found; test unreadable via bad file content)
     target_path.write_text("corrupt", encoding="utf-8")
     out_d = commands.get_note(clone, res_d.short)
-    assert f"links: {res_a.short} (unreadable)\n" in out_d
-    assert "links: deadbeef (not found)\n" in out_d
-    assert f"links: {res_a.note.id[:8]} (not found)\n" in out_d
+    assert f"links: {res_a.short} (unreadable)\n" in out_d.text
+    assert "links: deadbeef (not found)\n" in out_d.text
+    assert f"links: {res_a.note.id[:8]} (not found)\n" in out_d.text
+    assert out_d.warnings == (
+        f"warning: skipped unreadable note {res_a.note.id} ({clone / 'memory' / f'{res_a.note.id}.md'}: missing opening '---' front-matter delimiter)",
+    )
 
 
 def test_store_rejects_past_expiry_and_ignores_bad_zone_without_expiry(
@@ -171,7 +176,7 @@ def test_store_and_get_list_note_ids_once_each(
 
     monkeypatch.setattr(repo, "list_note_ids", counting_list)
     res1 = commands.store_note(clone, commands.NewNote(title="Target 1", tags=(), body="body 1"))
-    assert calls == 1
+    assert calls == 2
 
     res2 = commands.store_note(clone, commands.NewNote(title="Target 2", tags=(), body="body 2"))
     res3 = commands.store_note(
@@ -185,9 +190,17 @@ def test_store_and_get_list_note_ids_once_each(
 
     calls = 0
     out = commands.get_note(clone, res3.note.id)
+    assert calls == 2
+    assert "Target 1\n" in out.text
+    assert "Target 2\n" in out.text
+
+    calls = 0
+    commands.search_notes(clone, "Target")
     assert calls == 1
-    assert "Target 1\n" in out
-    assert "Target 2\n" in out
+
+    calls = 0
+    commands.recent_notes(clone)
+    assert calls == 1
 
 
 class _RecordingBuffer(io.BytesIO):

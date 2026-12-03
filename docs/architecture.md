@@ -48,8 +48,7 @@ Front matter fields are `id`, `title`, `tags`, `created`, `updated`, and an opti
 as `YYYY-MM-DDTHH:MM:SSZ` in UTC, with `tags: []` when empty). Stored times are UTC. There is one kind
 of note; tags do the grouping.
 
-A link between notes is `[[<id>]]` in the body. `get` shows what a note links to; backlinks (what
-links to it) wait for the index (spec 4d). A link to an archived or missing note is reported by
+A link between notes is `[[<id>]]` in the body. `get` shows what a note links to and what links to it (`linked from:`). A link to an archived or missing note is reported by
 `check` (spec 4e). There are no typed relations.
 
 Archiving moves a note to `memory/archive/`; it stays in git and leaves search. `get` still works
@@ -57,7 +56,7 @@ on an archived note and marks it archived (implemented in a later spec).
 
 An `expiry` is for a note the agent knows is true only for a set time. After it, the note leaves
 `search` and `recent` but stays where it is; `get` still returns it and marks it expired.
-`search --expired` includes expired notes (planned), and `check` reports them. The tool never
+`search --expired` includes expired notes, and `check` reports them. The tool never
 archives a note by itself.
 
 A bare date for an expiry means the end of that day in the configured time zone. The time zone
@@ -68,11 +67,16 @@ to set it; the tool never guesses.
 The tool builds a SQLite FTS5 index from the notes, ranked with BM25 with title and tags weighted
 above the body. The index is a gitignored cache, rebuilt when missing or stale, so a wiped VM or
 a fresh clone loses nothing. Staleness is detected from each note's size and modification time, with
-a full rebuild when the index is missing or `check` forces it (implemented in a later spec, to be
-confirmed by a measurement at 5,000 notes). Without embeddings, retrieval depends on good titles,
+a full rebuild when the index is missing or `check` forces it (`check` arrives in a later spec). Measured by
+the tester on 5,000 generated notes of about 1 KB with 8 tags each, on a local disk with Python 3.14
+(medians): the first full build takes about 1.0 s, a refresh with nothing changed about 110 ms, a two-word
+search about 3 ms, `recent` about 18 ms, and the backlinks of a note linked from 4,999 notes about 68 ms. A
+one-letter prefix query against a vocabulary where most words share the letter took about 21 ms with the
+prefix index (113 ms without it). These numbers exclude `git fetch`, which dominates a whole command (a
+`search` through the launcher took about 250 ms). Without embeddings, retrieval depends on good titles,
 tags, and links.
 
-`store`, `get`, and `config set` hold an exclusive lock on the `.aoast` directory, fetch `origin`,
+`store`, `get`, `search`, `recent`, and `config set` hold an exclusive lock on the `.aoast` directory, fetch `origin`,
 fast-forward when only behind, and rebase on divergence (aborting and reporting on conflict);
 agents never run raw git for memory. A failed sync never blocks the command: a read degrades to
 local data with a warning, and a write still saves and commits locally. A write commits only its
@@ -80,17 +84,18 @@ written paths, then pushes and retries once (one pull then one push) on rejectio
 warns loudly and exits 0, and the next write retries. Write-time rules reject an empty title or
 body, a title over 120 characters, tags not matching lowercase `a-z0-9-`, more than 8 tags, a body
 over 20,000 UTF-8 bytes, an unparseable expiry, or an expiry in the past; they warn on a `[[id]]`
-that points nowhere (the duplicate-title warning waits for the index in spec 4d).
+that points nowhere or a duplicate title.
 
-`init`, `store`, `get`, `config` and git sync exist now; `search` and `recent` (4d), `edit`, `archive`
+`init`, `store`, `get`, `search`, `recent`, `config` and git sync exist now; `edit`, `archive`
 and `check` (4e), and `upgrade` (deferred) do not yet. The existing commands are
 `init <path>`, `store "<title>" [--tag <tag>]... [--tags a,b] --body <text>|- [--expiry <when>]`,
-`get <id>`, `config`, and `config set <key> <value>`.
+`get <id>`, `search "<query>" [--limit N] [--tag TAG] [--expired]`, `recent [--limit N] [--tag TAG]`,
+`config`, and `config set <key> <value>`.
 Names are chosen to be self-explanatory; the intent is that every result names the next command.
 Results are short, because command output beyond a token budget is truncated on Dots.
 
 Tasks are not a separate feature: a task is a note tagged `task` (implemented in a later spec).
-Default result limits (implemented in a later spec) are 5 for `search` and 10 for `recent`,
+Default result limits are 5 for `search` and 10 for `recent`,
 changeable with `--limit`; each result shows id prefix, title, tags, updated date, and a snippet of
 about 160 characters.
 

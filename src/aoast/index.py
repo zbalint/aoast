@@ -1,0 +1,446 @@
+"""SQLite FTS5 search index cache and queries for aoast."""
+
+from bisect import bisect_left
+from collections.abc import Sequence
+from contextlib import closing
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+import re
+import sqlite3
+import stat
+import unicodedata
+
+from aoast import notes, repo, sync, timeutil
+from aoast.errors import AoastError
+
+INDEX_PATH = ".aoast/index.db"
+SCHEMA_VERSION = 1
+MAX_LIMIT = 50
+MAX_QUERY_WORDS = 20
+MAX_QUERY_CHARS = 1000
+SNIPPET_CHARS = 160
+SAME_TITLE_MAX = 3
+
+_INDEX_SUFFIXES = ("", "-journal", "-wal", "-shm")
+_CORRUPT_ERROR_CODES = frozenset({11, 26})
+_CONTROL_CATEGORIES = frozenset({"Cc", "Zl", "Zp"})
+_TAG_RE = re.compile(r"[a-z0-9-]{1,40}")
+_WORD_RE = re.compile(r"[^\W_]+")
+_BACKLINK_LENGTHS = range(8, 33)
+
+_SCHEMA_SQL = """
+BEGIN;
+CREATE TABLE listed (
+    id TEXT PRIMARY KEY,
+    compact TEXT NOT NULL
+);
+CREATE INDEX idx_listed_compact ON listed(compact);
+CREATE TABLE note (
+    id TEXT PRIMARY KEY,
+    size INTEGER NOT NULL,
+    mtime_ns INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    title_key TEXT NOT NULL,
+    tags TEXT NOT NULL,
+    updated TEXT NOT NULL,
+    expiry TEXT
+);
+CREATE INDEX idx_note_updated ON note(updated DESC, id DESC);
+CREATE TABLE tag (
+    note_id TEXT NOT NULL,
+    tag TEXT NOT NULL
+);
+CREATE INDEX idx_tag_tag ON tag(tag);
+CREATE TABLE link (
+    src TEXT NOT NULL,
+    target TEXT NOT NULL
+);
+CREATE INDEX idx_link_target ON link(target);
+CREATE VIRTUAL TABLE fts USING fts5(title, tags, body, prefix='1 2 3');
+PRAGMA user_version = 1;
+COMMIT;
+"""
+
+_SEARCH_SQL = """
+SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32)
+FROM fts
+JOIN note ON note.rowid = fts.rowid
+WHERE fts MATCH :match
+  AND (:tag IS NULL OR EXISTS (SELECT 1 FROM tag WHERE tag.note_id = note.id AND tag.tag = :tag))
+  AND (:cutoff IS NULL OR note.expiry IS NULL OR note.expiry > :cutoff)
+ORDER BY bm25(fts, 10.0, 5.0, 1.0) ASC, note.updated DESC, note.id ASC
+LIMIT :limit
+"""
+
+_RECENT_SQL = """
+SELECT note.id, note.title, note.tags, note.updated, fts.body
+FROM note
+JOIN fts ON fts.rowid = note.rowid
+WHERE (:tag IS NULL OR EXISTS (SELECT 1 FROM tag WHERE tag.note_id = note.id AND tag.tag = :tag))
+  AND (:cutoff IS NULL OR note.expiry IS NULL OR note.expiry > :cutoff)
+ORDER BY note.updated DESC, note.id DESC
+LIMIT :limit
+"""
+
+_BACKLINKS_SQL = """
+WITH prefixes(p) AS (
+    VALUES (?), (?), (?), (?), (?), (?), (?), (?), (?), (?),
+           (?), (?), (?), (?), (?), (?), (?), (?), (?), (?),
+           (?), (?), (?), (?), (?)
+),
+resolving(p) AS (
+    SELECT p FROM prefixes
+    WHERE EXISTS (
+        SELECT 1 FROM listed
+        WHERE listed.compact >= p AND listed.compact < p || 'g' AND listed.id = ?
+    )
+    AND NOT EXISTS (
+        SELECT 1 FROM listed
+        WHERE listed.compact >= p AND listed.compact < p || 'g' AND listed.id != ?
+    )
+)
+SELECT DISTINCT note.id, note.title, note.tags, note.updated, ''
+FROM link
+JOIN resolving ON link.target = resolving.p
+JOIN note ON note.id = link.src
+WHERE link.src != ?
+ORDER BY note.updated DESC, note.id DESC
+"""
+
+_SAME_TITLE_SQL = """
+SELECT note.id, note.title, note.tags, note.updated, fts.body
+FROM note
+JOIN fts ON fts.rowid = note.rowid
+WHERE note.title_key = ?
+ORDER BY note.updated DESC, note.id DESC
+LIMIT ?
+"""
+
+
+@dataclass(frozen=True)
+class Filter:
+    """Filter and limit parameters for index queries."""
+
+    limit: int
+    tag: str | None
+    include_expired: bool
+    now: datetime
+
+
+@dataclass(frozen=True)
+class Hit:
+    """Cleaned search or listing result."""
+
+    id: str
+    short: str
+    title: str
+    tags: tuple[str, ...]
+    updated: str
+    snippet: str
+
+
+@dataclass(frozen=True)
+class _NoteStat:
+    id: str
+    size: int
+    mtime_ns: int
+
+
+class _VersionMismatchError(Exception):
+    """Raised when the on-disk schema version does not match `SCHEMA_VERSION`."""
+
+
+def _db_path(root: Path) -> Path:
+    return root / INDEX_PATH
+
+
+def _unlink_non_regular_index_files(db_path: Path) -> None:
+    for suffix in _INDEX_SUFFIXES:
+        candidate = db_path.with_name(f"{db_path.name}{suffix}")
+        try:
+            st = candidate.lstat()
+        except FileNotFoundError:
+            continue
+        if not stat.S_ISREG(st.st_mode):
+            candidate.unlink()
+
+
+def _remove_index_files(db_path: Path) -> None:
+    for suffix in _INDEX_SUFFIXES:
+        db_path.with_name(f"{db_path.name}{suffix}").unlink(missing_ok=True)
+
+
+def _create_schema(conn: sqlite3.Connection) -> None:
+    try:
+        conn.executescript(_SCHEMA_SQL)
+    except sqlite3.Error as exc:
+        conn.rollback()
+        if isinstance(exc, sqlite3.OperationalError) and "no such module: fts5" in str(exc).lower():
+            raise AoastError("search index failed: this Python's SQLite has no FTS5") from exc
+        raise
+
+
+def _open_db(db_path: Path) -> sqlite3.Connection:
+    conn = sqlite3.connect(db_path)
+    try:
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+        if version == 0:
+            _create_schema(conn)
+        elif version != SCHEMA_VERSION:
+            raise _VersionMismatchError()
+    except Exception:
+        conn.close()
+        raise
+    return conn
+
+
+def _replace_controls(text: str) -> str:
+    return "".join(" " if unicodedata.category(ch) in _CONTROL_CATEGORIES else ch for ch in text)
+
+
+def _title_key(title: str) -> str:
+    normalized = unicodedata.normalize("NFKC", _replace_controls(title)).casefold()
+    return " ".join(normalized.split())
+
+
+def _clean_snippet(text: str) -> str:
+    collapsed = " ".join(_replace_controls(text).split())
+    if len(collapsed) <= SNIPPET_CHARS:
+        return collapsed
+    return collapsed[: SNIPPET_CHARS - 3] + "..."
+
+
+def _stat_notes(root: Path, note_ids: Sequence[str]) -> dict[str, _NoteStat]:
+    stats: dict[str, _NoteStat] = {}
+    memory_dir = root / "memory"
+    for note_id in note_ids:
+        try:
+            st = (memory_dir / f"{note_id}.md").lstat()
+        except FileNotFoundError:
+            continue
+        stats[note_id] = _NoteStat(id=note_id, size=st.st_size, mtime_ns=st.st_mtime_ns)
+    return stats
+
+
+def _sync_listed(conn: sqlite3.Connection, listed_ids: Sequence[str]) -> None:
+    listed_set = set(listed_ids)
+    db_listed = {row[0] for row in conn.execute("SELECT id FROM listed")}
+    removed = [(nid,) for nid in db_listed - listed_set]
+    if removed:
+        conn.executemany("DELETE FROM listed WHERE id = ?", removed)
+    added = [(nid, nid.replace("-", "")) for nid in listed_set - db_listed]
+    if added:
+        conn.executemany("INSERT INTO listed (id, compact) VALUES (?, ?)", added)
+
+
+def _delete_note_rows(conn: sqlite3.Connection, note_id: str, rowid: int) -> None:
+    conn.execute("DELETE FROM fts WHERE rowid = ?", (rowid,))
+    conn.execute("DELETE FROM note WHERE id = ?", (note_id,))
+    conn.execute("DELETE FROM tag WHERE note_id = ?", (note_id,))
+    conn.execute("DELETE FROM link WHERE src = ?", (note_id,))
+
+
+def _insert_note_rows(conn: sqlite3.Connection, note: notes.Note, meta: _NoteStat) -> None:
+    clean_title = sync.clean_reason(note.title)
+    expiry_text = timeutil.format_utc(note.expiry) if note.expiry is not None else None
+    cursor = conn.execute(
+        "INSERT INTO note (id, size, mtime_ns, title, title_key, tags, updated, expiry) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            note.id,
+            meta.size,
+            meta.mtime_ns,
+            clean_title,
+            _title_key(note.title),
+            ",".join(note.tags),
+            timeutil.format_utc(note.updated),
+            expiry_text,
+        ),
+    )
+    rowid = cursor.lastrowid
+    conn.execute(
+        "INSERT INTO fts (rowid, title, tags, body) VALUES (?, ?, ?, ?)",
+        (rowid, clean_title, " ".join(note.tags), note.body),
+    )
+    if note.tags:
+        conn.executemany(
+            "INSERT INTO tag (note_id, tag) VALUES (?, ?)",
+            [(note.id, tag) for tag in note.tags],
+        )
+    targets = dict.fromkeys(
+        m.group(1).replace("-", "") for m in notes.LINK_PATTERN.finditer(note.body)
+    )
+    if targets:
+        conn.executemany(
+            "INSERT INTO link (src, target) VALUES (?, ?)",
+            [(note.id, target) for target in targets],
+        )
+
+
+def _index_one_note(
+    conn: sqlite3.Connection, root: Path, meta: _NoteStat, old_rowid: int | None
+) -> str | None:
+    try:
+        note = repo.load_note(root, meta.id)
+    except AoastError as exc:
+        if old_rowid is not None:
+            _delete_note_rows(conn, meta.id, old_rowid)
+        return f"warning: skipped unreadable note {meta.id} ({sync.clean_reason(str(exc))})"
+    if old_rowid is not None:
+        _delete_note_rows(conn, meta.id, old_rowid)
+    _insert_note_rows(conn, note, meta)
+    return None
+
+
+def _delete_stale_rows(
+    conn: sqlite3.Connection,
+    db_rows: dict[str, tuple[int, int, int]],
+    disk_stats: dict[str, _NoteStat],
+) -> None:
+    for note_id, (rowid, _, _) in db_rows.items():
+        if note_id not in disk_stats:
+            _delete_note_rows(conn, note_id, rowid)
+
+
+def _sync_notes(conn: sqlite3.Connection, root: Path) -> list[str]:
+    listed_ids = repo.list_note_ids(root)
+    _sync_listed(conn, listed_ids)
+    disk_stats = _stat_notes(root, listed_ids)
+    db_rows = {
+        row[0]: (row[1], row[2], row[3])
+        for row in conn.execute("SELECT id, rowid, size, mtime_ns FROM note")
+    }
+    _delete_stale_rows(conn, db_rows, disk_stats)
+
+    warnings: list[str] = []
+    for note_id, meta in disk_stats.items():
+        existing = db_rows.get(note_id)
+        if existing is not None and (existing[1], existing[2]) == (meta.size, meta.mtime_ns):
+            continue
+        old_rowid = existing[0] if existing is not None else None
+        warning = _index_one_note(conn, root, meta, old_rowid)
+        if warning is not None:
+            warnings.append(warning)
+    return warnings
+
+
+def _run_refresh(db_path: Path, root: Path) -> list[str]:
+    with closing(_open_db(db_path)) as conn, conn:
+        return _sync_notes(conn, root)
+
+
+def _rebuild_once(db_path: Path, root: Path) -> list[str]:
+    _remove_index_files(db_path)
+    try:
+        return _run_refresh(db_path, root)
+    except (sqlite3.Error, _VersionMismatchError) as exc:
+        raise AoastError(f"search index failed: {exc}") from exc
+
+
+def refresh(root: Path) -> list[str]:
+    """Synchronize the index cache with `memory/` and return any skipped-note warnings."""
+    db_path = _db_path(root)
+    _unlink_non_regular_index_files(db_path)
+    try:
+        return _run_refresh(db_path, root)
+    except _VersionMismatchError:
+        return _rebuild_once(db_path, root)
+    except sqlite3.DatabaseError as exc:
+        if getattr(exc, "sqlite_errorcode", None) in _CORRUPT_ERROR_CODES:
+            return _rebuild_once(db_path, root)
+        raise AoastError(f"search index failed: {exc}") from exc
+    except sqlite3.Error as exc:
+        raise AoastError(f"search index failed: {exc}") from exc
+
+
+def _validate_filter(filt: Filter) -> None:
+    if not 1 <= filt.limit <= MAX_LIMIT:
+        raise AoastError(f"limit must be between 1 and {MAX_LIMIT}")
+    if filt.tag is not None and _TAG_RE.fullmatch(filt.tag) is None:
+        raise AoastError(
+            f"invalid tag {filt.tag!r}: expected 1 to 40 lowercase letters, digits, or hyphens"
+        )
+
+
+def _build_match_expr(text: str) -> str:
+    if len(text) > MAX_QUERY_CHARS:
+        raise AoastError(f"search takes at most {MAX_QUERY_CHARS} characters")
+    words = _WORD_RE.findall(text.lower())
+    if not words:
+        raise AoastError("search needs at least one word")
+    if len(words) > MAX_QUERY_WORDS:
+        raise AoastError(f"search takes at most {MAX_QUERY_WORDS} words")
+    return " ".join(f'"{word}"*' for word in words)
+
+
+def _short_from_sorted(note_id: str, sorted_ids: Sequence[str]) -> str:
+    idx = bisect_left(sorted_ids, note_id)
+    start = max(0, idx - 1)
+    end = min(len(sorted_ids), idx + 2)
+    return notes.short_id(note_id, sorted_ids[start:end])
+
+
+def _rows_to_hits(
+    rows: Sequence[tuple[str, str, str, str, str]], sorted_ids: Sequence[str]
+) -> list[Hit]:
+    hits: list[Hit] = []
+    for note_id, title, raw_tags, updated, raw_snippet in rows:
+        tags = tuple(raw_tags.split(",")) if raw_tags else ()
+        hits.append(
+            Hit(
+                id=note_id,
+                short=_short_from_sorted(note_id, sorted_ids),
+                title=title,
+                tags=tags,
+                updated=updated,
+                snippet=_clean_snippet(raw_snippet) if raw_snippet else "",
+            )
+        )
+    return hits
+
+
+def _query_rows(root: Path, sql: str, params: dict[str, object] | Sequence[object]) -> list[Hit]:
+    db_path = _db_path(root)
+    try:
+        with closing(sqlite3.connect(db_path)) as conn:
+            rows = conn.execute(sql, params).fetchall()
+            sorted_ids = [row[0] for row in conn.execute("SELECT id FROM listed ORDER BY id")]
+    except sqlite3.Error as exc:
+        raise AoastError(f"search index failed: {exc}") from exc
+    return _rows_to_hits(rows, sorted_ids)
+
+
+def search(root: Path, text: str, filt: Filter) -> list[Hit]:
+    """Search indexed notes using BM25 over title, tags, and body."""
+    _validate_filter(filt)
+    match_expr = _build_match_expr(text)
+    cutoff = None if filt.include_expired else timeutil.format_utc(filt.now)
+    return _query_rows(
+        root,
+        _SEARCH_SQL,
+        {"match": match_expr, "tag": filt.tag, "cutoff": cutoff, "limit": filt.limit},
+    )
+
+
+def recent(root: Path, filt: Filter) -> list[Hit]:
+    """Return the most recently updated indexed notes matching `filt`."""
+    _validate_filter(filt)
+    cutoff = None if filt.include_expired else timeutil.format_utc(filt.now)
+    return _query_rows(
+        root,
+        _RECENT_SQL,
+        {"tag": filt.tag, "cutoff": cutoff, "limit": filt.limit},
+    )
+
+
+def backlinks(root: Path, note_id: str) -> list[Hit]:
+    """Return indexed notes that unambiguously link to `note_id`, ordered like `recent`."""
+    compact = note_id.replace("-", "")
+    prefixes = [compact[:length] for length in _BACKLINK_LENGTHS]
+    return _query_rows(root, _BACKLINKS_SQL, (*prefixes, note_id, note_id, note_id))
+
+
+def same_title(root: Path, title: str) -> list[Hit]:
+    """Return up to `SAME_TITLE_MAX` indexed notes with the same normalized title."""
+    return _query_rows(root, _SAME_TITLE_SQL, (_title_key(title), SAME_TITLE_MAX))

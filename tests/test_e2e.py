@@ -188,3 +188,89 @@ def test_launcher_cwd_independence(workspace: tuple[Path, Path]) -> None:
     assert from_root.returncode == 0
     assert from_root.stdout == from_parent.stdout
     assert "title: Hello\n" in from_root.stdout
+
+
+def test_search_recent_backlinks_and_duplicate_warning_e2e(
+    workspace: tuple[Path, Path], tmp_path: Path
+) -> None:
+    origin, clone_a = workspace
+    clone_b = clone_origin(origin, tmp_path / "b")
+
+    res_a = run_aoast(
+        clone_a, "store", "Cobalt Architecture", "--body", "Cache design", "--tag", "arch"
+    )
+    assert res_a.returncode == 0
+    prefix_a = _short_id(res_a.stdout)
+
+    # Clone B pulls and finds A's note via search and recent
+    found = run_aoast(clone_b, "search", "Cobalt")
+    assert found.returncode == 0
+    assert found.stderr == ""
+    assert f"{prefix_a}  Cobalt Architecture  [arch]  " in found.stdout
+    assert f"Next: ./aoast get {prefix_a}\n" in found.stdout
+
+    recent = run_aoast(clone_b, "recent")
+    assert recent.returncode == 0
+    assert f"{prefix_a}  Cobalt Architecture" in recent.stdout
+
+    # Clone B stores a linking note and a duplicate-title note
+    linker = run_aoast(clone_b, "store", "Followup", "--body", f"See [[{prefix_a}]]")
+    assert linker.returncode == 0
+    prefix_linker = _short_id(linker.stdout)
+
+    got_a = run_aoast(clone_b, "get", prefix_a)
+    assert got_a.returncode == 0
+    assert f"linked from: {prefix_linker} Followup\n" in got_a.stdout
+
+    dup = run_aoast(clone_b, "store", "cobalt architecture", "--body", "Second copy")
+    assert dup.returncode == 0
+    assert f'warning: a note titled "Cobalt Architecture" already exists: {prefix_a}' in dup.stderr
+    assert dup.stdout.startswith("Stored ")
+
+
+def test_search_offline_rebuild_empty_and_pulled_escape_e2e(
+    workspace: tuple[Path, Path], tmp_path: Path
+) -> None:
+    origin, clone_a = workspace
+    clone_b = clone_origin(origin, tmp_path / "b")
+
+    res = run_aoast(clone_a, "store", "Local Signal", "--body", "Offline body")
+    assert res.returncode == 0
+    assert run_aoast(clone_b, "recent").returncode == 0
+
+    # Delete index.db -> search rebuilds and works
+    (clone_b / ".aoast" / "index.db").unlink()
+    rebuilt = run_aoast(clone_b, "search", "Signal")
+    assert rebuilt.returncode == 0
+    assert "Local Signal" in rebuilt.stdout
+
+    # Offline search exits 0 with sync warning and local results
+    origin_off = origin.with_name("origin.off")
+    origin.rename(origin_off)
+    offline = run_aoast(clone_b, "search", "Signal")
+    assert offline.returncode == 0
+    assert "warning: could not sync with origin" in offline.stderr
+    assert "Local Signal" in offline.stdout
+    origin_off.rename(origin)
+
+    # Empty query exits 1 with error:
+    empty = run_aoast(clone_b, "search", "")
+    assert empty.returncode == 1
+    assert empty.stderr.startswith("error:")
+
+    # Pulled note with ESC in title prints no ESC byte in search, recent, or duplicate warning
+    bad_id = "019" + "0" * 5 + "-0000-7000-8000-" + "0" * 11 + "9"
+    (clone_a / "memory").mkdir(parents=True, exist_ok=True)
+    (clone_a / "memory" / f"{bad_id}.md").write_text(
+        f"---\nid: {bad_id}\ntitle: Evil\x1b[31mTitle\ntags: []\n"
+        "created: 2026-12-03T10:00:00Z\nupdated: 2026-12-03T10:00:00Z\n---\nescaped body\n",
+        encoding="utf-8",
+    )
+    git(clone_a, "add", f"memory/{bad_id}.md")
+    git(clone_a, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "Push ESC title")
+    git(clone_a, "push", "origin", "HEAD")
+
+    pulled = run_aoast(clone_b, "search", "escaped")
+    assert pulled.returncode == 0
+    assert "\x1b" not in pulled.stdout
+    assert "Evil [31mTitle" in pulled.stdout
