@@ -16,6 +16,11 @@ Performance and accuracy are the top priorities for the tool. When a design or i
 choice trades them against convenience or feature count, choose performance and accuracy. Back a
 claim about either with a measurement or a test, not an assumption.
 
+## Code hygiene
+
+Leave no dead, unused, or unnecessary code in the repository. Remove code the moment nothing needs it,
+and keep one copy of anything shared.
+
 ## Workflow
 
 - Work on `develop` or a feature branch.

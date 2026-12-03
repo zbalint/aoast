@@ -12,7 +12,7 @@ Precondition: this spec is committed and the tree is clean before assignment.
 `src/aoast/gitsync.py`, `src/aoast/guide.py`, `src/aoast/scaffold.py`,
 `src/aoast/template/README.md`, `src/aoast/template/first-message.txt`,
 `src/aoast/template/gitignore`, `src/aoast/template/config.toml`, `src/aoast/template/launcher`,
-`tests/test_cli.py`, `tests/test_scaffold.py`. May edit: `README.md`, `docs/architecture.md`,
+`tests/test_cli.py`, `tests/test_scaffold.py`, `tests/conftest.py`, `tests/helpers.py`. May edit: `README.md`, `docs/architecture.md`,
 `docs/getting-started.md`, `docs/bootstrap.md`, `docs/how-this-is-built.md`. Does not touch:
 `src/aoast/__init__.py`, `tests/test_package.py`, `pyproject.toml`, `uv.lock`, `.gitignore`,
 `AGENTS.md`, `docs/assumptions.md`, `docs/specs/`, `scripts/`, `.github/`, `.semgrep/`,
@@ -104,11 +104,7 @@ A refusal writes nothing and leaves no directory behind.
 
 ### 2.4 Writing and rollback
 
-Before the first write, `init_repo` plans every destination and checks each one with
-`scaffold._check_contained(root: Path, dests: Iterable[Path]) -> None`: `dest.resolve()` must satisfy
-`is_relative_to(root.resolve())`, otherwise it raises `AoastError("refusing to write outside the repository: <path>")`
-and nothing has been written (this is the trust-boundary check for the `<path>` argument, one place all
-writes pass through). Files are then written one by one through `scaffold._write(path: Path, data: bytes, mode: int) -> None`
+Files are written one by one through `scaffold._write(path: Path, data: bytes, mode: int) -> None`
 (creates missing parent directories, writes the bytes, sets the mode). Before each `_write` call,
 `init_repo` records every missing ancestor directory (walking up to the first one that exists),
 outermost first, and then the target file, so a half-written file and a directory created by that call
@@ -241,10 +237,6 @@ tests, each named for its behaviour:
   named `aoast`, an empty derived name (an `origin` URL of `/`), and an `https://user:token@host/u/n.git`
   origin (the error text must not contain `token`); an `ssh://git@host/u/n.git` origin and a repository
   that already holds only a `LICENSE` are accepted.
-- containment: `_check_contained` raises `AoastError` for a destination outside the root (`../x`, an absolute
-  path elsewhere, a path that leaves the root through a symlinked directory) and accepts destinations inside
-  it; and an `init_repo` run whose planned destinations include an outside path (patch the planner) raises
-  `AoastError` and leaves the repository unchanged.
 - rollback, with failure injection keyed to the path, not to a call count: (a) `scaffold._write`
   patched to raise `OSError` on the first call whose target's parent directory does not exist yet
   (before any I/O); (b) a wrapper that calls the real `_write` on that same call and then raises (a
@@ -339,7 +331,7 @@ Run from the main checkout after implementation (the venv already exists at `.ve
    file or the created directory; launcher mode left `0644`; launcher left out of the manifest; a manifest
    hash computed over the path instead of the bytes; `__pycache__` copied; a stray `*.pyc` copied; repo-name
    `.git` suffix not stripped; subdirectory accepted as a repository root; `first_message` not
-   substituted; an `https` origin with credentials accepted; containment check removed; `run_git` timeout not mapped; strict UTF-8 decoding of stdout removed (the `\xff` case).
+   substituted; an `https` origin with credentials accepted; `run_git` timeout not mapped; strict UTF-8 decoding of stdout removed (the `\xff` case).
 8. Docs: `rg -n "not decided yet" README.md docs/getting-started.md docs/bootstrap.md` finds nothing
    (the four sentences it matches today are all replaced by §4); `docs/architecture.md` still says
    `upgrade` is deferred, no longer says `recent` is "proposed and not confirmed", and contains the
@@ -388,3 +380,13 @@ requires. Attack path: a destination that resolves outside the target repository
 constrained, by the `_check_contained` check in section 2.4 before any write, with the abuse-case tests in
 section 3. The sources of the relative paths (package file names, fixed template names) are not
 user-controlled, so the check is defence in depth and the Sonar finding's remedy.
+
+## 11. Amendment 3 (owner rule: no unnecessary code)
+
+The owner ruled on 2026-12-03 that no dead, unused or unnecessary code stays in the repository. The
+containment check of amendment 2 did not clear the Sonar finding and guards no reachable path (every
+destination is a fixed name or a package file name, and the four top-level names are covered by the
+collision check). The owner accepted the Sonar issue (the target may be anywhere on disk). Amendment 2's
+`_check_contained`, its call and its tests are removed, and sections 2.4, 3 and 7 above no longer mention
+it. The two test files shared one autouse fixture and one repository helper; both now live once in
+`tests/conftest.py` (the fixture) and `tests/helpers.py` (`make_repo`).

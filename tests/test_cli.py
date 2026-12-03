@@ -1,25 +1,12 @@
 from pathlib import Path
-import subprocess
 
 import pytest
+
+from helpers import make_repo
 
 from aoast import cli
 from aoast.guide import GUIDE
 from aoast.scaffold import PACKAGE_DIR
-
-
-@pytest.fixture(autouse=True)
-def _isolate_git_config(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
-    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
-
-
-def _make_repo(path: Path, origin: str | None = "git@github.com:u/demo.git") -> Path:
-    path.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["git", "init", "-q"], cwd=path, check=True)
-    if origin is not None:
-        subprocess.run(["git", "remote", "add", "origin", origin], cwd=path, check=True)
-    return path
 
 
 def test_cli_no_arguments_prints_guide(capsys: pytest.CaptureFixture[str]) -> None:
@@ -34,7 +21,7 @@ def test_cli_init_prints_summary_and_first_message(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     url = "git@github.com:u/demo.git"
-    repo = _make_repo(tmp_path / "repo", origin=url)
+    repo = make_repo(tmp_path / "repo", origin=url)
 
     code = cli.main(["init", str(repo)])
     captured = capsys.readouterr()
@@ -60,7 +47,7 @@ def test_cli_init_prints_summary_and_first_message(
 def test_cli_aoast_error_prints_to_stderr_and_returns_1(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    repo = _make_repo(tmp_path / "no-origin", origin=None)
+    repo = make_repo(tmp_path / "no-origin", origin=None)
 
     code = cli.main(["init", str(repo)])
     captured = capsys.readouterr()

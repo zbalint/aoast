@@ -1,6 +1,5 @@
 """Repository scaffolding, manifest generation, and rollback for `aoast init`."""
 
-from collections.abc import Iterable
 from dataclasses import dataclass
 import hashlib
 import json
@@ -34,14 +33,6 @@ class _WriteEntry:
     data: bytes
     mode: int
     in_manifest: bool
-
-
-def _check_contained(root: Path, dests: Iterable[Path]) -> None:
-    """Refuse any destination that resolves outside `root`."""
-    resolved_root = root.resolve()
-    for dest in dests:
-        if not dest.resolve().is_relative_to(resolved_root):
-            raise AoastError(f"refusing to write outside the repository: {dest}")
 
 
 def _write(path: Path, data: bytes, mode: int) -> None:
@@ -239,10 +230,6 @@ def _write_all(
 ) -> InitResult:
     """Read templates/package files, write layout, and emit manifest."""
     first_message, entries = _plan_entries(origin_url, repo_name)
-    planned_dests = [target / entry.rel_posix for entry in entries] + [
-        target / ".aoast/manifest.json"
-    ]
-    _check_contained(target, planned_dests)
     created, manifest_files = _write_entries(target, entries, recorded)
     manifest_entry = _WriteEntry(
         ".aoast/manifest.json", _manifest_bytes(manifest_files), _FILE_MODE, False

@@ -8,24 +8,12 @@ import sys
 
 import pytest
 
+from helpers import make_repo
+
 import aoast
 from aoast import gitsync, scaffold
 from aoast.errors import AoastError
 from aoast.guide import GUIDE
-
-
-@pytest.fixture(autouse=True)
-def _isolate_git_config(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
-    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
-
-
-def _make_repo(path: Path, origin: str | None = "git@github.com:u/demo.git") -> Path:
-    path.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["git", "init", "-q"], cwd=path, check=True)
-    if origin is not None:
-        subprocess.run(["git", "remote", "add", "origin", origin], cwd=path, check=True)
-    return path
 
 
 def _snapshot_tree(root: Path) -> list[tuple[str, str]]:
@@ -52,7 +40,7 @@ def _expected_package_files(pkg_dir: Path) -> dict[str, bytes]:
 
 
 def test_init_creates_expected_layout_and_modes(tmp_path: Path) -> None:
-    repo = _make_repo(tmp_path / "repo")
+    repo = make_repo(tmp_path / "repo")
     result = scaffold.init_repo(repo)
 
     expected_pkg = {
@@ -83,7 +71,7 @@ def test_init_creates_expected_layout_and_modes(tmp_path: Path) -> None:
 
 
 def test_manifest_lists_owned_files_with_matching_hashes(tmp_path: Path) -> None:
-    repo = _make_repo(tmp_path / "repo")
+    repo = make_repo(tmp_path / "repo")
     scaffold.init_repo(repo)
 
     manifest_raw = (repo / ".aoast/manifest.json").read_text(encoding="utf-8")
@@ -105,7 +93,7 @@ def test_manifest_lists_owned_files_with_matching_hashes(tmp_path: Path) -> None
 def test_package_copy_matches_real_package_and_skips_bytecode(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    real_repo = _make_repo(tmp_path / "real")
+    real_repo = make_repo(tmp_path / "real")
     scaffold.init_repo(real_repo)
     expected_real = _expected_package_files(scaffold.PACKAGE_DIR)
     copied_real = {
@@ -126,7 +114,7 @@ def test_package_copy_matches_real_package_and_skips_bytecode(
     (fake_pkg / "y.pyc").write_bytes(b"stray-pyc")
 
     monkeypatch.setattr(scaffold, "PACKAGE_DIR", fake_pkg)
-    syn_repo = _make_repo(tmp_path / "synthetic")
+    syn_repo = make_repo(tmp_path / "synthetic")
     scaffold.init_repo(syn_repo)
 
     copied_syn = {
@@ -149,7 +137,7 @@ def test_package_copy_matches_real_package_and_skips_bytecode(
 
 def test_readme_and_first_message_substitutions(tmp_path: Path) -> None:
     url = "git@github.com:u/my-memory.git"
-    repo = _make_repo(tmp_path / "repo", origin=url)
+    repo = make_repo(tmp_path / "repo", origin=url)
     result = scaffold.init_repo(repo)
 
     expected_msg = (
@@ -176,7 +164,7 @@ def test_readme_and_first_message_substitutions(tmp_path: Path) -> None:
     ],
 )
 def test_repo_name_derivation(tmp_path: Path, url: str, expected_name: str) -> None:
-    repo = _make_repo(tmp_path / "repo", origin=url)
+    repo = make_repo(tmp_path / "repo", origin=url)
     scaffold.init_repo(repo)
     readme = (repo / "README.md").read_text(encoding="utf-8")
     assert readme.startswith(f"# {expected_name}\n")
@@ -202,7 +190,7 @@ def test_refuses_non_git_dir_and_subdir(tmp_path: Path) -> None:
         scaffold.init_repo(plain_dir)
     assert _snapshot_tree(plain_dir) == before
 
-    repo = _make_repo(tmp_path / "repo")
+    repo = make_repo(tmp_path / "repo")
     sub = repo / "sub"
     sub.mkdir()
     before_repo = _snapshot_tree(repo)
@@ -212,19 +200,19 @@ def test_refuses_non_git_dir_and_subdir(tmp_path: Path) -> None:
 
 
 def test_refuses_missing_origin_empty_name_and_https_credentials(tmp_path: Path) -> None:
-    no_origin = _make_repo(tmp_path / "no-origin", origin=None)
+    no_origin = make_repo(tmp_path / "no-origin", origin=None)
     before = _snapshot_tree(no_origin)
     with pytest.raises(AoastError, match="origin"):
         scaffold.init_repo(no_origin)
     assert _snapshot_tree(no_origin) == before
 
-    slash_origin = _make_repo(tmp_path / "slash-origin", origin="/")
+    slash_origin = make_repo(tmp_path / "slash-origin", origin="/")
     before_slash = _snapshot_tree(slash_origin)
     with pytest.raises(AoastError, match="repository name"):
         scaffold.init_repo(slash_origin)
     assert _snapshot_tree(slash_origin) == before_slash
 
-    cred_origin = _make_repo(tmp_path / "cred-origin", origin="https://user:token@host/u/n.git")
+    cred_origin = make_repo(tmp_path / "cred-origin", origin="https://user:token@host/u/n.git")
     before_cred = _snapshot_tree(cred_origin)
     with pytest.raises(AoastError, match="credentials") as exc_info:
         scaffold.init_repo(cred_origin)
@@ -234,7 +222,7 @@ def test_refuses_missing_origin_empty_name_and_https_credentials(tmp_path: Path)
 
 @pytest.mark.parametrize("colliding", ["README.md", ".gitignore", "aoast", ".aoast"])
 def test_refuses_colliding_paths(tmp_path: Path, colliding: str) -> None:
-    repo = _make_repo(tmp_path / "repo")
+    repo = make_repo(tmp_path / "repo")
     target = repo / colliding
     if colliding == ".aoast":
         target.mkdir()
@@ -248,7 +236,7 @@ def test_refuses_colliding_paths(tmp_path: Path, colliding: str) -> None:
 
 
 def test_refuses_broken_symlink_named_aoast(tmp_path: Path) -> None:
-    repo = _make_repo(tmp_path / "repo")
+    repo = make_repo(tmp_path / "repo")
     os.symlink(tmp_path / "nonexistent-target", repo / "aoast")
     before = _snapshot_tree(repo)
 
@@ -258,56 +246,12 @@ def test_refuses_broken_symlink_named_aoast(tmp_path: Path) -> None:
 
 
 def test_accepts_ssh_origin_and_existing_license(tmp_path: Path) -> None:
-    repo = _make_repo(tmp_path / "repo", origin="ssh://git@host/u/n.git")
+    repo = make_repo(tmp_path / "repo", origin="ssh://git@host/u/n.git")
     (repo / "LICENSE").write_text("AGPL\n", encoding="utf-8")
 
     result = scaffold.init_repo(repo)
     assert "README.md" in result.created
     assert (repo / "LICENSE").read_text(encoding="utf-8") == "AGPL\n"
-
-
-def test_check_contained_accepts_inside_destinations(tmp_path: Path) -> None:
-    root = tmp_path / "repo"
-    root.mkdir()
-    scaffold._check_contained(
-        root,
-        [root / "README.md", root / ".aoast/tool/aoast/cli.py"],
-    )
-
-
-@pytest.mark.parametrize("kind", ["dotdot", "absolute", "symlink-escape"])
-def test_check_contained_rejects_outside_destinations(tmp_path: Path, kind: str) -> None:
-    root = tmp_path / "repo"
-    root.mkdir()
-    outside = tmp_path / "outside"
-    outside.mkdir()
-
-    if kind == "dotdot":
-        dest = root / "../x"
-    elif kind == "absolute":
-        dest = outside / "x"
-    else:
-        os.symlink(outside, root / "escape")
-        dest = root / "escape/x"
-
-    with pytest.raises(AoastError, match="refusing to write outside the repository"):
-        scaffold._check_contained(root, [root / "README.md", dest])
-
-
-def test_init_repo_refuses_outside_planned_destination(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    repo = _make_repo(tmp_path / "repo")
-    before = _snapshot_tree(repo)
-
-    def bad_plan(_origin_url: str, _repo_name: str) -> tuple[str, list[scaffold._WriteEntry]]:
-        return "msg\n", [scaffold._WriteEntry("../outside.txt", b"x", 0o644, False)]
-
-    monkeypatch.setattr(scaffold, "_plan_entries", bad_plan)
-    with pytest.raises(AoastError, match="refusing to write outside the repository"):
-        scaffold.init_repo(repo)
-    assert _snapshot_tree(repo) == before
-    assert not (tmp_path / "outside.txt").exists()
 
 
 @pytest.mark.parametrize(
@@ -320,7 +264,7 @@ def test_rollback_on_write_failure(
     monkeypatch: pytest.MonkeyPatch,
     write_before_fail: bool,
 ) -> None:
-    repo = _make_repo(tmp_path / "repo")
+    repo = make_repo(tmp_path / "repo")
     before = _snapshot_tree(repo)
     real_write = scaffold._write
     failed = False
@@ -342,7 +286,7 @@ def test_rollback_on_write_failure(
 
 
 def test_installed_copy_is_self_contained(tmp_path: Path) -> None:
-    repo = _make_repo(tmp_path / "repo")
+    repo = make_repo(tmp_path / "repo")
     scaffold.init_repo(repo)
 
     proc = subprocess.run(
