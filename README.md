@@ -2,12 +2,12 @@
 
 `aoast` is a Git-backed memory tool for always-on agents, in one source repository.
 
-**Status:** design only, no product code yet; the repository has tooling and CI.
+**Status:** `init` and the placeholder printed guide exist; the memory commands do not exist yet.
 
 ## Flow
 
-1. Clone the `aoast` source. Create an empty private GitHub repository, clone it, run
-   `aoast init <path-to-that-clone>`, then commit and push.
+1. Clone the `aoast` source (Python 3.12 or newer). Create an empty private GitHub repository, clone it, run
+   `PYTHONPATH=src python3 -m aoast init <path-to-that-clone>`, then commit and push.
 2. Connect GitHub to the agent platform. Tell the always-on agent to clone the private
    repository and use it.
 

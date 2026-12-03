@@ -1,0 +1,3 @@
+Clone @@CLONE_URL@@ into your workspace, or pull it if it is already there. Then run ./aoast inside the clone and follow what it prints.
+
+That repository is your long-term memory. Read and write it only through the aoast tool: never edit its files by hand or run git on it yourself, except to clone or pull. Also save a short note in your built-in memory: "My long-term memory is the Git repository @@CLONE_URL@@. Before any work, clone or pull it and run ./aoast."

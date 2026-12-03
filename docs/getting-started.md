@@ -5,31 +5,45 @@ This page explains the setup flow from cloning `aoast` to giving the private rep
 - Clone the `aoast` source repository on your machine.
 - Have a connected GitHub account on the agent platform. Credentials and re-authentication belong
   to that platform.
-- Create an empty private GitHub repository and clone it locally. Creating it empty avoids the
-  case where `init` finds an existing README; what `init` does with that README is not decided yet.
+- Create an empty private GitHub repository and clone it locally. Creating it empty avoids a
+  collision with `README.md`, which `init` refuses to overwrite.
 
 The first target is Codex Dots. Other always-on agents are not built or tested in the first
 version.
 
 ## Create the private repository
 
-1. Clone the `aoast` source repository.
+1. Clone the `aoast` source repository (requires Python 3.12 or newer).
 2. Create and clone the empty private GitHub repository that will hold the agent-facing workspace.
-3. Run `init` inside the existing clone:
+3. From the `aoast` source checkout, run `init` and point it at the private clone:
 
    ```text
-   aoast init <path-to-that-clone>
+   PYTHONPATH=src python3 -m aoast init <path-to-that-clone>
    ```
 
-4. Commit and push the generated files.
+4. Commit and push the generated files (`init` never runs `git add`, `git commit`, or `git push`).
 
-`init` checks that the target path is a git repository, refuses to overwrite unexpected files,
-and makes no network call. It copies the tool and the template into the private repository.
-The exact generated file list is not decided yet. See the [architecture](architecture.md) page
-for the planned layout.
+`init` writes:
 
-`init` prints the first message the user gives the agent. The exact text is not decided yet; it
-includes the clone URL read from the local `origin` remote.
+- `README.md` (user-owned after `init`)
+- `.gitignore` (user-owned after `init`)
+- `aoast` (executable launcher, `0755`, `aoast`-owned)
+- `.aoast/config.toml` (user-owned)
+- `.aoast/manifest.json` (`aoast`-owned)
+- `.aoast/tool/aoast/` (a self-contained copy of the `aoast` package, `aoast`-owned)
+
+`init` makes no network call and refuses (writing nothing) if the target is not a git repository root,
+has no `origin` remote, has an `http(s)` `origin` URL with credentials, yields an empty repository
+name, or already contains `README.md`, `.gitignore`, `aoast`, or `.aoast`.
+
+`init` prints the first message to give the agent, with `<clone URL>` filled in from the local
+`origin` remote:
+
+```text
+Clone <clone URL> into your workspace, or pull it if it is already there. Then run ./aoast inside the clone and follow what it prints.
+
+That repository is your long-term memory. Read and write it only through the aoast tool: never edit its files by hand or run git on it yourself, except to clone or pull. Also save a short note in your built-in memory: "My long-term memory is the Git repository <clone URL>. Before any work, clone or pull it and run ./aoast."
+```
 
 ## Connect and switch agents
 

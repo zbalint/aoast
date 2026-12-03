@@ -1,0 +1,6 @@
+.aoast/index.db
+.aoast/index.db-journal
+.aoast/index.db-shm
+.aoast/index.db-wal
+.aoast/lock
+__pycache__/

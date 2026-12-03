@@ -27,8 +27,9 @@ does not, so the clone, the index, and the config live inside the repository dir
 The built-in memory holds a short pointer to the repository. Whether it survives a VM wipe and
 what its capacity is are unknown.
 
-The custom-instruction length limit is about 5000 characters; this is an unverified assumption. The exact bootstrap block text and the tool's printed guide are
-not decided yet.
+The custom-instruction length limit is about 5000 characters; this is an unverified assumption. The
+first message is fixed by the template (see [getting started](getting-started.md)); the printed guide
+text is decided in spec 4b.
 
 See [assumptions](assumptions.md) for the status of the Dots assumptions and
 [architecture](architecture.md) for the private-repository layout.

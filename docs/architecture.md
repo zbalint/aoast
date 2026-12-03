@@ -5,35 +5,37 @@ This page describes the planned private-repository layout, ownership boundaries,
 The private repository is the agent-facing workspace generated from `aoast`. It contains the
 tool, a manifest, user configuration, and Markdown notes.
 
-The planned layout is:
+The layout is:
 
 ```text
 README.md              written once by init, then owned by the user
-.gitignore             written by init, ignores .aoast/index.db
-aoast                  the tool, aoast-owned (file layout not decided yet)
-.aoast/manifest.json   template version and a hash per aoast-owned file
+.gitignore             written by init, ignores .aoast/index.db* and .aoast/lock
+aoast                  the launcher, aoast-owned, mode 0755
+.aoast/manifest.json   aoast version and a sha256 hash per aoast-owned file
 .aoast/config.toml     settings, committed, owned by the user
-.aoast/index.db        gitignored FTS5 cache
-memory/                notes, one Markdown file each (flat apart from archive/)
+.aoast/tool/aoast/     copied aoast package, aoast-owned
+.aoast/index.db        gitignored FTS5 cache (created on first index build)
+memory/                notes, one Markdown file each (created on first store)
 memory/archive/        archived notes
 ```
 
 The private repository has no `AGENTS.md` and no skill files. The agent's guide is printed by
-running `aoast` with no arguments; its exact text is not decided yet. Because the guide ships
-inside the tool, an upgrade updates it.
+running `aoast` with no arguments; the text lives in `guide.py` (currently a placeholder, replaced by
+the full guide in a later spec). Because the guide ships inside the tool, an upgrade updates it.
 
-`aoast upgrade` may overwrite only aoast-owned files and rewrite the manifest. The README and
-config are never touched. No upgrade rewrites notes unless a data-format migration is added;
-whether migrations may rewrite notes is not decided yet. The manifest lets `upgrade` warn about
-a hand-edited owned file instead of overwriting it.
+`aoast upgrade` (deferred by the owner; not yet designed or implemented) may overwrite only
+aoast-owned files and rewrite the manifest. The README and config are never touched. No upgrade
+rewrites notes unless a data-format migration is added; whether migrations may rewrite notes is not
+decided yet. The manifest lets `upgrade` warn about a hand-edited owned file instead of overwriting it.
 
 The README explains the repository to its human reader: what it is, how memory works, where
 notes live, and how the user switches agents. `init` fills in the repository name and the first
 message.
 
 Switching agents means giving the new agent the same private repository and setting that
-agent's built-in-memory pointer. Nothing more is decided; moving or backing up the repository
-is ordinary git. Packaging and installation are not decided yet.
+agent's built-in-memory pointer. Moving or backing up the repository is ordinary git. Packaging and
+installation use the `aoast` launcher and the copied package under `.aoast/tool/aoast/` with no
+`pip install` and no third-party dependencies.
 
 ## Notes and search
 
@@ -47,8 +49,8 @@ A link between notes is `[[<id>]]` in the body. `get` shows what a note links to
 to it. A link to an archived or missing note is reported by `check`. There are no typed
 relations.
 
-Archiving moves a note to `memory/archive/`; it stays in git and leaves search. Whether `get`
-works on an archived note is not decided yet.
+Archiving moves a note to `memory/archive/`; it stays in git and leaves search. `get` still works
+on an archived note and marks it archived (implemented in a later spec).
 
 An `expiry` is for a note the agent knows is true only for a set time. After it, the note leaves
 `search` and `recent` but stays where it is; `get` still returns it and marks it expired.
@@ -62,22 +64,30 @@ to set it; the tool never guesses.
 
 The tool builds a SQLite FTS5 index from the notes, ranked with BM25 with title and tags weighted
 above the body. The index is a gitignored cache, rebuilt when missing or stale, so a wiped VM or
-a fresh clone loses nothing. How staleness is detected is not decided yet; the cost of reading
-the note files has not been measured. Without embeddings, retrieval depends on good titles, tags,
-and links.
+a fresh clone loses nothing. Staleness is detected from each note's size and modification time, with
+a full rebuild when the index is missing or `check` forces it (implemented in a later spec, to be
+confirmed by a measurement at 5,000 notes). Without embeddings, retrieval depends on good titles,
+tags, and links.
 
-The tool pulls before reading or writing and commits and pushes every write. Agents never run
-raw git for memory. A failed push is reported loudly, never hidden. Write-time checks are
-enforced by the tool; which checks is not decided yet.
+The tool pulls before reading or writing and commits and pushes every write (implemented in a later
+spec). Agents never run raw git for memory. Concurrency uses a local lock, fast-forward-only pull,
+and one retry after a rejected push by pulling with rebase, aborting and reporting on conflict
+(implemented in a later spec). A failed push is reported loudly, never hidden. Write-time rules
+(implemented in a later spec) reject an empty title or body, a title over 120 characters, tags not
+matching lowercase `a-z0-9-`, more than 8 tags, a body over 20 KB, an unparseable expiry, or an
+expiry in the past; they warn only on a `[[id]]` that points nowhere or a duplicate title.
 
-Commands (planned, agreed in outline) are `search "<query>"`, `get <id>`, `store "<title>" --tag a,b`
-(body from stdin or `--body`), `edit <id>`, `archive <id>`, `recent`, `check`, `config`, and
-the builder-side `init` and `upgrade`. `recent` is proposed and not confirmed.
+Commands (planned for a later spec; only `init` and the placeholder guide exist now) are
+`search "<query>"`, `get <id>`, `store "<title>" --tag a,b` (body from stdin or `--body`),
+`edit <id>`, `archive <id>`, `recent`, `check`, `config`, and the builder-side `init` and
+(deferred) `upgrade`. `recent` is part of the planned commands.
 Names are chosen to be self-explanatory; the intent is that every result names the next command.
 Results are short, because command output beyond a token budget is truncated on Dots.
 
-Tasks are not decided yet and are out of the first interface. Concurrent writers and the default
-result limit are not decided yet.
+Tasks are not a separate feature: a task is a note tagged `task` (implemented in a later spec).
+Default result limits (implemented in a later spec) are 5 for `search` and 10 for `recent`,
+changeable with `--limit`; each result shows id prefix, title, tags, updated date, and a snippet of
+about 160 characters.
 
 ## Design goals
 
