@@ -525,3 +525,16 @@ def test_staging_atomic_failure_oversized_blob_and_oversized_local_note(tmp_path
         f"uncommitted memory/{_ID_C}.md (not saved: not a valid note)"
         in maintain.check_repository(root, _STAMP).text
     )
+
+
+def test_remote_skipped_unit_blocks_archive_pair_in_waiting_and_plan(tmp_path: Path) -> None:
+    root = _plain_root(tmp_path)
+    staging = tmp_path / "staging"
+    b_a = _note_bytes(_ID_A, "A")
+    t_skip = _write_tree(
+        tmp_path / "t_skip.json", _COMMIT_1, [(f"memory/{_ID_A}.md", b_a, "120000", None)]
+    )
+    _pull_apply(root, t_skip, staging)
+    repo.write_note_bytes(root, _ID_A, b_a, archived=True)
+    assert bridge.waiting(root) == []
+    assert json.loads(bridge.plan(root))["changes"] == []

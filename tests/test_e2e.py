@@ -486,18 +486,25 @@ def test_check_pushes_offline_store_e2e(workspace: tuple[Path, Path], tmp_path: 
     assert "Checked 1 notes (0 archived).\nNo problems.\n" in chk2.stdout
 
 
+def _write_bootstrap_files(fb: FakeBridge, entries: list[dict[str, object]]) -> None:
+    for entry in entries:
+        path = str(entry["path"])
+        if scope.in_scope(path):
+            continue
+        dest = fb.workspace / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(fb.read_blob(str(entry["sha"])))
+        if entry["mode"] == "100755":
+            dest.chmod(0o755)
+
+
 def _bridge_pull(fb: FakeBridge, work: Path, *, bootstrap: bool = False) -> None:
     work.mkdir(parents=True, exist_ok=True)
     tree = fb.fetch_tree()
     if bootstrap:
-        for entry in tree["entries"]:
-            path = str(entry["path"])
-            if not scope.in_scope(path):
-                dest = fb.workspace / path
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_bytes(fb.read_blob(str(entry["sha"])))
-                if entry["mode"] == "100755":
-                    dest.chmod(0o755)
+        entries = tree["entries"]
+        assert isinstance(entries, list)
+        _write_bootstrap_files(fb, entries)
     tree_file = work / "tree.json"
     tree_file.write_text(json.dumps(tree), encoding="utf-8")
     need_res = run_aoast(fb.workspace, "sync", "need", str(tree_file))

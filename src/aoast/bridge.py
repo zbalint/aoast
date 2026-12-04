@@ -1,6 +1,6 @@
 """Bridge sync mode for hosts without git."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import hashlib
 import json
 import os
@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import stat
 import sys
+from typing import cast
 
 from aoast import repo, scope
 from aoast.errors import AoastError
@@ -77,49 +78,55 @@ def _is_hex40(value: object) -> bool:
     return isinstance(value, str) and _HEX40_RE.fullmatch(value) is not None
 
 
-def _is_non_bool_int(value: object) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool)
-
-
 def _unit_key(rel_path: str) -> str:
     note_id = scope.note_path_id(rel_path)
     return note_id if note_id is not None else rel_path
 
 
-def _open_regular_capped(path: Path, cap: int, label: str) -> bytes:
+def _open_nofollow(path: Path, label: str) -> int:
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        return os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except OSError as exc:
         raise AoastError(f"{label}: {exc}") from exc
+
+
+def _open_regular_capped(path: Path, cap: int, label: str) -> bytes:
+    fd = _open_nofollow(path, label)
     try:
-        st = os.fstat(fd)
-        if not stat.S_ISREG(st.st_mode):
-            raise AoastError(f"{label}: not a regular file")
         with os.fdopen(fd, "rb") as handle:
-            fd = -1
+            if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                raise AoastError(f"{label}: not a regular file")
             data = handle.read(cap + 1)
     except OSError as exc:
         raise AoastError(f"{label}: {exc}") from exc
-    finally:
-        if fd >= 0:
-            os.close(fd)
     if len(data) > cap:
         raise AoastError(f"{label}: exceeds {cap} bytes")
     return data
 
 
-def _load_json_file(path: Path, cap: int, label: str) -> object:
+def _load_json_dict(path: Path, cap: int, label: str, keys: frozenset[str]) -> dict[str, object]:
     raw = _open_regular_capped(path, cap, label)
     try:
-        return json.loads(raw.decode("utf-8"))
+        obj = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise AoastError(f"{label}: {exc}") from exc
+        raise AoastError(str(exc)) from exc
+    if not isinstance(obj, dict) or set(obj.keys()) != keys:
+        raise AoastError("unexpected top-level structure")
+    return obj
 
 
 def _state_error(reason: str) -> AoastError:
     return AoastError(
         f"invalid sync state {_STATE_REL}: {reason}; delete it and run the pull steps again"
     )
+
+
+def _validate_sha_value(val: object, key: str, label: str, *, allow_none: bool) -> str | None:
+    if val is None and allow_none:
+        return None
+    if _is_hex40(val):
+        return str(val)
+    raise _state_error(f"invalid sha in {label} for {key}")
 
 
 def _validate_sha_map(raw: object, label: str, *, allow_none: bool) -> dict[str, str | None]:
@@ -129,12 +136,7 @@ def _validate_sha_map(raw: object, label: str, *, allow_none: bool) -> dict[str,
     for key, val in raw.items():
         if not isinstance(key, str) or not scope.in_scope(key):
             raise _state_error(f"out-of-scope path in {label}: {key!r}")
-        if val is None and allow_none:
-            result[key] = None
-        elif _is_hex40(val):
-            result[key] = str(val)
-        else:
-            raise _state_error(f"invalid sha in {label} for {key}")
+        result[key] = _validate_sha_value(val, key, label, allow_none=allow_none)
     return result
 
 
@@ -151,34 +153,47 @@ def _validate_pending(raw: object) -> PendingPlan | None:
 
 
 def _validate_skipped(raw: object) -> list[str]:
-    if not isinstance(raw, list) or not all(isinstance(p, str) and scope.in_scope(p) for p in raw):
+    if not isinstance(raw, list):
         raise _state_error("invalid skipped list")
+    for item in raw:
+        if not isinstance(item, str):
+            raise _state_error("invalid skipped list")
+        if not scope.in_scope(item):
+            raise _state_error("invalid skipped list")
     return list(raw)
+
+
+def _validate_state_header(obj: dict[str, object]) -> str | None:
+    version = obj["version"]
+    if type(version) is not int or version != _STATE_VERSION:
+        raise _state_error("unsupported version")
+    commit = obj["commit"]
+    if commit is None:
+        return None
+    if not _is_hex40(commit):
+        raise _state_error("invalid commit")
+    return str(commit)
 
 
 def read_state(root: Path) -> SyncState:
     """Read and strictly validate `.aoast/sync-state.json` (empty state when missing)."""
     state_path = root / _STATE_REL
-    if not state_path.exists() and not state_path.is_symlink():
+    try:
+        state_path.lstat()
+    except FileNotFoundError:
         return SyncState(
             version=_STATE_VERSION, commit=None, entries={}, conflicts={}, skipped=[], pending=None
         )
     try:
-        obj = _load_json_file(state_path, _STATE_CAP_BYTES, _STATE_REL)
+        obj = _load_json_dict(state_path, _STATE_CAP_BYTES, _STATE_REL, _STATE_KEYS)
     except AoastError as exc:
         raise _state_error(str(exc).removeprefix(f"{_STATE_REL}: ")) from exc
-    if not isinstance(obj, dict) or set(obj.keys()) != _STATE_KEYS:
-        raise _state_error("unexpected top-level structure")
-    if obj["version"] != _STATE_VERSION or not _is_non_bool_int(obj["version"]):
-        raise _state_error("unsupported version")
-    commit = obj["commit"]
-    if commit is not None and not _is_hex40(commit):
-        raise _state_error("invalid commit")
+    commit = _validate_state_header(obj)
     entries_raw = _validate_sha_map(obj["entries"], "entries", allow_none=False)
     return SyncState(
         version=_STATE_VERSION,
-        commit=str(commit) if commit is not None else None,
-        entries={k: str(v) for k, v in entries_raw.items()},
+        commit=commit,
+        entries=cast(dict[str, str], entries_raw),
         conflicts=_validate_sha_map(obj["conflicts"], "conflicts", allow_none=True),
         skipped=_validate_skipped(obj["skipped"]),
         pending=_validate_pending(obj["pending"]),
@@ -186,21 +201,8 @@ def read_state(root: Path) -> SyncState:
 
 
 def _write_state(root: Path, state: SyncState) -> None:
-    pending_obj = (
-        None
-        if state.pending is None
-        else {"base": state.pending.base, "changes": state.pending.changes}
-    )
-    payload = {
-        "version": _STATE_VERSION,
-        "commit": state.commit,
-        "entries": state.entries,
-        "conflicts": state.conflicts,
-        "skipped": state.skipped,
-        "pending": pending_obj,
-    }
     repo.write_bytes_atomic(
-        root / _STATE_REL, (json.dumps(payload, indent=2) + "\n").encode("utf-8")
+        root / _STATE_REL, (json.dumps(asdict(state), indent=2) + "\n").encode("utf-8")
     )
 
 
@@ -208,19 +210,26 @@ def _tree_error(reason: str) -> AoastError:
     return AoastError(f"invalid tree file: {reason}")
 
 
+def _validate_entry_fields(entry: dict[str, object]) -> tuple[str, str, str, int]:
+    path, mode, sha, size = entry["path"], entry["mode"], entry["sha"], entry["size"]
+    if not isinstance(path, str):
+        raise _tree_error("path must be a string")
+    if not isinstance(mode, str):
+        raise _tree_error("mode must be a string")
+    if not _is_hex40(sha):
+        raise _tree_error(f"invalid sha for {path}")
+    return path, mode, str(sha), size if type(size) is int else -1
+
+
 def _validate_tree_entry(entry: object, seen: set[str]) -> tuple[str, str, str, int]:
     if not isinstance(entry, dict) or set(entry.keys()) != _ENTRY_KEYS:
         raise _tree_error("malformed entry")
-    path, mode, sha, size = entry["path"], entry["mode"], entry["sha"], entry["size"]
-    if not isinstance(path, str) or not isinstance(mode, str):
-        raise _tree_error("path and mode must be strings")
+    path, mode, sha, size = _validate_entry_fields(entry)
+    if size < 0:
+        raise _tree_error(f"invalid size for {path}")
     if path in seen:
         raise _tree_error(f"duplicate path {path}")
     seen.add(path)
-    if not _is_hex40(sha):
-        raise _tree_error(f"invalid sha for {path}")
-    if not _is_non_bool_int(size) or size < 0:
-        raise _tree_error(f"invalid size for {path}")
     return path, mode, sha, size
 
 
@@ -243,11 +252,9 @@ def _classify_tree_entries(entries: list[object]) -> tuple[dict[str, str], dict[
 
 def _load_tree(tree_file: Path) -> _TreeData:
     try:
-        obj = _load_json_file(tree_file, _TREE_CAP_BYTES, "invalid tree file")
+        obj = _load_json_dict(tree_file, _TREE_CAP_BYTES, "invalid tree file", _TREE_KEYS)
     except AoastError as exc:
         raise _tree_error(str(exc).removeprefix("invalid tree file: ")) from exc
-    if not isinstance(obj, dict) or set(obj.keys()) != _TREE_KEYS:
-        raise _tree_error("unexpected top-level structure")
     commit = obj["commit"]
     if not _is_hex40(commit):
         raise _tree_error("invalid commit")
@@ -270,15 +277,10 @@ def _require_real_dir(path: Path, label: str) -> bool:
 
 def _scan_one(path: Path, rel: str, shas: dict[str, str], skipped: list[str]) -> None:
     try:
-        st = path.lstat()
-    except FileNotFoundError:
-        return
-    if not stat.S_ISREG(st.st_mode) or st.st_size > _MAX_BLOB_BYTES:
-        skipped.append(rel)
-        return
-    try:
         data = _open_regular_capped(path, _MAX_BLOB_BYTES, rel)
-    except AoastError:
+    except AoastError as exc:
+        if isinstance(exc.__cause__, FileNotFoundError):
+            return
         skipped.append(rel)
         return
     shas[rel] = blob_sha(data)
@@ -308,14 +310,10 @@ def _local_changes(
     state: SyncState, local_shas: dict[str, str], local_skipped: list[str]
 ) -> list[str]:
     skipped_set = set(local_skipped)
-    candidates = set(local_shas) | set(state.entries) | skipped_set
-    changed = [
-        p
-        for p in candidates
-        if p not in state.conflicts
-        and (p in skipped_set or local_shas.get(p) != state.entries.get(p))
-    ]
-    return sorted(changed)
+    conflicts = set(state.conflicts)
+    candidates = (set(local_shas) | set(state.entries)) - conflicts
+    changed = {p for p in candidates if local_shas.get(p) != state.entries.get(p)}
+    return sorted(changed | (skipped_set - conflicts))
 
 
 def local_changes(root: Path) -> list[str]:
@@ -330,13 +328,10 @@ def _waiting(root: Path, state: SyncState, scan_res: tuple[dict[str, str], list[
     blocked_units = {
         _unit_key(p) for p in (*state.conflicts.keys(), *state.skipped, *local_skipped)
     }
-    local_skip_set = set(local_skipped)
     return [
         p
         for p in _local_changes(state, local_shas, local_skipped)
-        if p not in local_skip_set
-        and _unit_key(p) not in blocked_units
-        and scope.is_publishable(root, p)
+        if _unit_key(p) not in blocked_units and scope.is_publishable(root, p)
     ]
 
 
@@ -384,7 +379,7 @@ def _plan_apply(
 ) -> _ApplyPlan:
     excluded = set(tree.remote_skipped) | set(local_skipped)
     universe = (set(tree.remote_shas) | set(local_shas) | set(state.entries)) - excluded
-    new_pin = {p: s for p, s in state.entries.items() if p in excluded}
+    new_pin = {p: state.entries[p] for p in excluded & state.entries.keys()}
     plan_obj = _ApplyPlan(writes={}, deletes=set(), new_pin=new_pin, conflicts={})
     diffs: dict[str, tuple[str | None, str | None, str | None]] = {}
     for path in universe:
@@ -399,23 +394,17 @@ def _apply_unit_rule(
     diffs: dict[str, tuple[str | None, str | None, str | None]], plan_obj: _ApplyPlan
 ) -> None:
     conflict_units = {_unit_key(p) for p in plan_obj.conflicts}
-    if not conflict_units:
-        return
     for path, (r, l_sha, b) in diffs.items():
         if _unit_key(path) not in conflict_units or r == l_sha:
             continue
         plan_obj.writes.pop(path, None)
         plan_obj.deletes.discard(path)
-        if b is None:
-            plan_obj.new_pin.pop(path, None)
-        else:
-            plan_obj.new_pin[path] = b
+        plan_obj.new_pin.pop(path, None)
+        _pin_if_present(plan_obj.new_pin, path, b)
         plan_obj.conflicts[path] = r
 
 
 def _read_staging_blob(staging_dir: Path, path: str, sha: str) -> bytes:
-    if not _is_hex40(sha):
-        raise AoastError(f"staging blob {sha} for {path}: corrupt")
     blob_path = staging_dir / sha
     try:
         raw = _open_regular_capped(blob_path, _MAX_BLOB_BYTES, "corrupt")
@@ -434,24 +423,29 @@ def _require_note_id(path: str) -> str:
     return note_id
 
 
+def _write_one(root: Path, path: str, data: bytes) -> None:
+    if path == scope.CONFIG_REL:
+        repo.write_bytes_atomic(root / scope.CONFIG_REL, data)
+        return
+    repo.write_note_bytes(
+        root, _require_note_id(path), data, archived=path.startswith(scope.ARCHIVE_PREFIX)
+    )
+
+
+def _delete_one(root: Path, path: str) -> None:
+    if path != scope.CONFIG_REL:
+        repo.remove_note_file(
+            root, _require_note_id(path), archived=path.startswith(scope.ARCHIVE_PREFIX)
+        )
+        return
+    (root / scope.CONFIG_REL).unlink(missing_ok=True)
+
+
 def _write_or_delete(root: Path, blobs: dict[str, bytes], deletes: set[str]) -> None:
     for path in sorted(blobs):
-        data = blobs[path]
-        if path == scope.CONFIG_REL:
-            repo.write_bytes_atomic(root / scope.CONFIG_REL, data)
-        else:
-            repo.write_note_bytes(
-                root, _require_note_id(path), data, archived=path.startswith(scope.ARCHIVE_PREFIX)
-            )
+        _write_one(root, path, blobs[path])
     for path in sorted(deletes):
-        if path == scope.CONFIG_REL:
-            cfg = root / scope.CONFIG_REL
-            if cfg.exists():
-                os.unlink(cfg)
-        else:
-            repo.remove_note_file(
-                root, _require_note_id(path), archived=path.startswith(scope.ARCHIVE_PREFIX)
-            )
+        _delete_one(root, path)
 
 
 def apply(root: Path, tree_file: Path, staging_dir: Path) -> str:
@@ -509,6 +503,14 @@ def plan(root: Path) -> str:
     )
 
 
+def _apply_pending_changes(entries: dict[str, str], changes: dict[str, str | None]) -> None:
+    for path, sha in changes.items():
+        if sha is None:
+            entries.pop(path, None)
+        else:
+            entries[path] = sha
+
+
 def done(root: Path, commit: str) -> str:
     """Record a completed bridge push for `commit` and clear the pending plan."""
     if not _is_hex40(commit):
@@ -519,11 +521,7 @@ def done(root: Path, commit: str) -> str:
     if state.pending.base != state.commit:
         raise AoastError("stale plan: pull again and run ./aoast sync plan")
     count = len(state.pending.changes)
-    for path, sha in state.pending.changes.items():
-        if sha is None:
-            state.entries.pop(path, None)
-        else:
-            state.entries[path] = sha
+    _apply_pending_changes(state.entries, state.pending.changes)
     state.commit = commit
     state.pending = None
     _write_state(root, state)
@@ -536,14 +534,8 @@ def resolve(root: Path, path: str) -> str:
     if path not in state.conflicts:
         raise AoastError(f"no conflict on {path}")
     unit = _unit_key(path)
-    for conflict_path in list(state.conflicts):
-        if _unit_key(conflict_path) != unit:
-            continue
-        remote_sha = state.conflicts.pop(conflict_path)
-        if remote_sha is None:
-            state.entries.pop(conflict_path, None)
-        else:
-            state.entries[conflict_path] = remote_sha
+    resolved = {p: state.conflicts.pop(p) for p in list(state.conflicts) if _unit_key(p) == unit}
+    _apply_pending_changes(state.entries, resolved)
     _write_state(root, state)
     return (
         f"Resolved {path}: your version goes out with the next plan; "

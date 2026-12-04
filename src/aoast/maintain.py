@@ -258,36 +258,48 @@ def _bridge_sync_problems(root: Path, state: bridge.SyncState) -> list[_Problem]
         return [
             _Problem("unsynced", "", "unsynced: never synced with the remote", _BRIDGE_PULL_NEXT)
         ]
-    problems: list[_Problem] = []
     waiting_paths = bridge.waiting(root)
-    if waiting_paths:
-        problems.append(
+    problems = (
+        [
             _Problem(
                 "unsynced",
                 "",
                 f"unsynced: {len(waiting_paths)} changes waiting for the bridge ({_BRIDGE_DOCS_NEXT})",
                 _SYNC_PLAN_NEXT,
             )
+        ]
+        if waiting_paths
+        else []
+    )
+    problems.extend(
+        _Problem(
+            "conflict",
+            path,
+            f"conflict {path}: changed locally and on the remote (./aoast sync resolve {path} keeps your version)",
+            f"./aoast sync resolve {path}",
         )
-    for path in sorted(state.conflicts):
-        problems.append(
-            _Problem(
-                "conflict",
-                path,
-                f"conflict {path}: changed locally and on the remote (./aoast sync resolve {path} keeps your version)",
-                f"./aoast sync resolve {path}",
-            )
+        for path in sorted(state.conflicts)
+    )
+    problems.extend(
+        _Problem(
+            "held",
+            path,
+            f"held {path}: its remote entry is skipped (not a regular note file); an owner must fix it",
+            _BRIDGE_DOCS_NEXT,
         )
-    for path in sorted(state.skipped):
-        problems.append(
-            _Problem(
-                "held",
-                path,
-                f"held {path}: its remote entry is skipped (not a regular note file); an owner must fix it",
-                _BRIDGE_DOCS_NEXT,
-            )
-        )
+        for path in sorted(state.skipped)
+    )
     return problems
+
+
+def _uncommitted_problem(rel_path: str) -> _Problem:
+    clean = sync.clean_reason(rel_path)
+    return _Problem(
+        "uncommitted",
+        clean,
+        f"uncommitted {clean} (not saved: not a valid note)",
+        _CHECK_COMMAND,
+    )
 
 
 def _check_bridge(root: Path) -> tuple[list[_Problem], list[_Problem]]:
@@ -302,18 +314,11 @@ def _check_bridge(root: Path) -> tuple[list[_Problem], list[_Problem]]:
                 _BRIDGE_PULL_NEXT,
             )
         ]
-    uncommitted: list[_Problem] = []
-    for rel_path in bridge.local_changes(root):
-        if not scope.is_publishable(root, rel_path):
-            clean = sync.clean_reason(rel_path)
-            uncommitted.append(
-                _Problem(
-                    "uncommitted",
-                    clean,
-                    f"uncommitted {clean} (not saved: not a valid note)",
-                    _CHECK_COMMAND,
-                )
-            )
+    uncommitted = [
+        _uncommitted_problem(p)
+        for p in bridge.local_changes(root)
+        if not scope.is_publishable(root, p)
+    ]
     return uncommitted, _bridge_sync_problems(root, state)
 
 
