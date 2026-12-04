@@ -10,12 +10,14 @@ import stat
 # Local git ls-files -z invocation only.
 import subprocess  # nosec B404
 
-from aoast import commands, config, gitsync, index, notes, repo, sync, timeutil
+from aoast import bridge, commands, gitsync, index, notes, repo, scope, sync, timeutil
 from aoast.errors import AoastError
 
 _MAX_PROBLEMS = 50
 _CHECK_COMMAND = "./aoast check"
-_CONFIG_REL = ".aoast/config.toml"
+_SYNC_PLAN_NEXT = "./aoast sync plan"
+_BRIDGE_PULL_NEXT = "run the pull steps in docs/bridge-protocol.md"
+_BRIDGE_DOCS_NEXT = "see docs/bridge-protocol.md"
 _SKIP_PREFIX = "warning: skipped unreadable note "
 
 
@@ -45,7 +47,7 @@ def _exec_ls_files_z(root: Path) -> subprocess.CompletedProcess[bytes]:
         "--exclude-standard",
         "--",
         "memory",
-        _CONFIG_REL,
+        scope.CONFIG_REL,
     ]
     try:
         # Fixed git binary with argument list, no shell.
@@ -72,47 +74,6 @@ def _git_ls_files_z(root: Path) -> list[bytes]:
     return [entry for entry in result.stdout.split(b"\x00") if entry]
 
 
-def _parse_candidate_note_id(rel_path: str) -> str | None:
-    prefix = "memory/archive/" if rel_path.startswith("memory/archive/") else "memory/"
-    name = rel_path.removeprefix(prefix)
-    if "/" in name or not name.endswith(".md"):
-        return None
-    stem = name[:-3]
-    return stem if notes.is_canonical_id(stem) else None
-
-
-def _validate_note_file(path: Path, note_id: str) -> bool:
-    try:
-        path.lstat()
-    except FileNotFoundError:
-        return True
-    try:
-        repo.load_note_at(path, note_id)
-    except AoastError:
-        return False
-    return True
-
-
-def _is_valid_config_candidate(root: Path) -> bool:
-    cfg_path = root / _CONFIG_REL
-    if cfg_path.is_symlink():
-        return False
-    try:
-        config.load(root)
-    except AoastError:
-        return False
-    return True
-
-
-def _is_publishable_candidate(root: Path, rel_path: str) -> bool:
-    if rel_path == _CONFIG_REL:
-        return _is_valid_config_candidate(root)
-    note_id = _parse_candidate_note_id(rel_path)
-    if note_id is None:
-        return False
-    return _validate_note_file(root / rel_path, note_id)
-
-
 def _classify_pending(root: Path) -> tuple[list[str], list[_Problem]]:
     valid_paths: list[str] = []
     uncommitted: list[_Problem] = []
@@ -130,7 +91,7 @@ def _classify_pending(root: Path) -> tuple[list[str], list[_Problem]]:
                 )
             )
             continue
-        if _is_publishable_candidate(root, rel_path):
+        if scope.is_publishable(root, rel_path):
             valid_paths.append(rel_path)
         else:
             clean = sync.clean_reason(rel_path)
@@ -263,29 +224,97 @@ def _ahead_behind(root: Path) -> tuple[int, int] | None:
     return ahead, behind
 
 
-def _sync_problem(root: Path) -> tuple[str | None, _Problem | None]:
+def _sync_problem(root: Path) -> tuple[str | None, list[_Problem]]:
     counts = _ahead_behind(root)
     if counts is None or counts[0] <= 0:
-        return None, None
+        return None, []
     ahead, behind = counts
     if behind > 0:
-        return None, _Problem(
-            "diverged",
-            "",
-            f"diverged: {ahead} local commits not pushed, "
-            f"{behind} upstream commits not merged (sync conflict; see the guide)",
-            _CHECK_COMMAND,
-        )
+        return None, [
+            _Problem(
+                "diverged",
+                "",
+                f"diverged: {ahead} local commits not pushed, "
+                f"{behind} upstream commits not merged (sync conflict; see the guide)",
+                _CHECK_COMMAND,
+            )
+        ]
     push_warn = sync.push_pending(root)
     if push_warn is None:
-        return None, None
-    return push_warn, _Problem(
-        "unpushed",
-        "",
-        f"unpushed: {ahead} local commits not pushed "
-        "(push failed; run check again when the remote is reachable)",
-        _CHECK_COMMAND,
-    )
+        return None, []
+    return push_warn, [
+        _Problem(
+            "unpushed",
+            "",
+            f"unpushed: {ahead} local commits not pushed "
+            "(push failed; run check again when the remote is reachable)",
+            _CHECK_COMMAND,
+        )
+    ]
+
+
+def _bridge_sync_problems(root: Path, state: bridge.SyncState) -> list[_Problem]:
+    if state.commit is None:
+        return [
+            _Problem("unsynced", "", "unsynced: never synced with the remote", _BRIDGE_PULL_NEXT)
+        ]
+    problems: list[_Problem] = []
+    waiting_paths = bridge.waiting(root)
+    if waiting_paths:
+        problems.append(
+            _Problem(
+                "unsynced",
+                "",
+                f"unsynced: {len(waiting_paths)} changes waiting for the bridge ({_BRIDGE_DOCS_NEXT})",
+                _SYNC_PLAN_NEXT,
+            )
+        )
+    for path in sorted(state.conflicts):
+        problems.append(
+            _Problem(
+                "conflict",
+                path,
+                f"conflict {path}: changed locally and on the remote (./aoast sync resolve {path} keeps your version)",
+                f"./aoast sync resolve {path}",
+            )
+        )
+    for path in sorted(state.skipped):
+        problems.append(
+            _Problem(
+                "held",
+                path,
+                f"held {path}: its remote entry is skipped (not a regular note file); an owner must fix it",
+                _BRIDGE_DOCS_NEXT,
+            )
+        )
+    return problems
+
+
+def _check_bridge(root: Path) -> tuple[list[_Problem], list[_Problem]]:
+    try:
+        state = bridge.read_state(root)
+    except AoastError:
+        return [], [
+            _Problem(
+                "unsynced",
+                "",
+                "unsynced: invalid sync state (delete .aoast/sync-state.json and run the pull steps again)",
+                _BRIDGE_PULL_NEXT,
+            )
+        ]
+    uncommitted: list[_Problem] = []
+    for rel_path in bridge.local_changes(root):
+        if not scope.is_publishable(root, rel_path):
+            clean = sync.clean_reason(rel_path)
+            uncommitted.append(
+                _Problem(
+                    "uncommitted",
+                    clean,
+                    f"uncommitted {clean} (not saved: not a valid note)",
+                    _CHECK_COMMAND,
+                )
+            )
+    return uncommitted, _bridge_sync_problems(root, state)
 
 
 def _format_report(total_notes: int, archived_count: int, problems: list[_Problem]) -> str:
@@ -302,9 +331,7 @@ def _format_report(total_notes: int, archived_count: int, problems: list[_Proble
     return "\n".join(lines) + "\n"
 
 
-def check_repository(root: Path, now: datetime) -> commands.Output:
-    """Publish valid pending changes, pull, rebuild the index, and report problems."""
-    warnings: list[str] = []
+def _sync_git(root: Path, warnings: list[str]) -> tuple[list[_Problem], list[_Problem]]:
     valid_paths, uncommitted = _classify_pending(root)
     if valid_paths:
         publish_warn = sync.publish(root, valid_paths, "Check: save pending changes")
@@ -313,9 +340,19 @@ def check_repository(root: Path, now: datetime) -> commands.Output:
     pull_warn = sync.pull(root)
     if pull_warn is not None:
         warnings.append(pull_warn)
-    push_warn, sync_problem = _sync_problem(root)
+    push_warn, sync_problems = _sync_problem(root)
     if push_warn is not None:
         warnings.append(push_warn)
+    return uncommitted, sync_problems
+
+
+def check_repository(root: Path, now: datetime) -> commands.Output:
+    """Publish valid pending changes, pull, rebuild the index, and report problems."""
+    warnings: list[str] = []
+    if bridge.is_bridge(root):
+        uncommitted, sync_problems = _check_bridge(root)
+    else:
+        uncommitted, sync_problems = _sync_git(root, warnings)
 
     rebuild_warnings = index.rebuild(root)
     snapshot = index.read_check_snapshot(root)
@@ -323,13 +360,11 @@ def check_repository(root: Path, now: datetime) -> commands.Output:
     archive_ids = _list_archive_ids(root)
     archived_only = set(archive_ids) - active_ids
 
-    problems = [*uncommitted]
+    problems = [*uncommitted, *sync_problems]
     problems.extend(_parse_rebuild_warning(w) for w in rebuild_warnings)
     problems.extend(_archive_problems(root, snapshot.listed_ids, active_ids, archive_ids))
     problems.extend(_expired_problems(snapshot, now))
     problems.extend(_broken_link_problems(snapshot, archived_only))
-    if sync_problem is not None:
-        problems.append(sync_problem)
 
     text = _format_report(len(snapshot.listed_ids), len(archived_only), problems)
     return commands.Output(text=text, warnings=tuple(warnings))

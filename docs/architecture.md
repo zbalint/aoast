@@ -108,5 +108,5 @@ and split into several files when needed; code quality, reliability, maintainabi
 code are requirements. The tool is standard-library-only Python 3.12 or newer and makes no
 network call except git.
 
-See [getting started](getting-started.md), [bootstrap](bootstrap.md), and
-[assumptions](assumptions.md).
+See [getting started](getting-started.md), [bootstrap](bootstrap.md),
+[bridge protocol](bridge-protocol.md), and [assumptions](assumptions.md).

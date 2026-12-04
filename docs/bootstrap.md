@@ -11,15 +11,12 @@ Dots keeps custom instructions in a Dots-specific setting, separate from ChatGPT
 from repository files. Dots can replace one marked section and keep the rest; saving is a
 whole-document update that the user approves. These facts are reported by Dots, not tested.
 
-The block is short: clone or pull the private repository, then run `aoast`. The tool prints the
-rest. Putting “read this first” in each scheduled task that needs the repository is platform
-advice from Dots.
+The block is short: on a host with git, clone or pull the private repository, then run `aoast`; on a host without git (such as Codex Dots), run the bridge sync steps in [bridge protocol](bridge-protocol.md) instead of cloning or pulling. The tool prints the rest. Putting “read this first” in each scheduled task that needs the repository is platform advice from Dots.
 
 As reported by Dots and not tested, a cold wake gives Dots the scheduled task, its saved
 directions, and its standing guidance; a checkout is not necessarily attached or read. So the
-instruction says to clone or pull first.
-Clone and pull are the one use of raw git by the agent; every memory operation after that goes
-through the tool.
+instruction says to sync the workspace first (pull or bridge pull).
+On git hosts, clone and pull are the one use of raw git by the agent; on hosts without git, the bridge runs the connector calls and `aoast sync` subcommands; every memory operation after that goes through the tool.
 
 As reported by Dots and not tested, writes outside the workspace need approval and the workspace
 does not, so the clone, the index, and the config live inside the repository directory and nowhere else in the home directory.

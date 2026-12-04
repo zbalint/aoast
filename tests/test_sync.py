@@ -382,3 +382,25 @@ def test_hold_blocks_second_hold_even_when_pull_tracks_aoast_lock(
         ):
             with lock.hold(clone_a):
                 pass
+
+
+def test_bridge_mode_pull_and_publish_run_no_git(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from aoast import gitsync
+
+    plain = tmp_path / "plain"
+    (plain / ".aoast").mkdir(parents=True)
+
+    def fail_git(*_a: object, **_kw: object) -> object:
+        raise AssertionError("git must not run in bridge mode")
+
+    monkeypatch.setattr(sync, "run_git", fail_git)
+    monkeypatch.setattr(gitsync, "run_git", fail_git)
+    monkeypatch.setattr(subprocess, "run", fail_git)
+
+    assert sync.pull(plain) is None
+    assert (
+        sync.publish(plain, ["memory/x.md"], "Store x")
+        == "warning: saved locally, not synced yet (bridge mode: the bridge must run ./aoast sync plan)"
+    )

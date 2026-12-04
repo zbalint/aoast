@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 import sys
 
-from aoast import commands, lock, maintain, repo, sync, timeutil
+from aoast import bridge, commands, lock, maintain, repo, sync, timeutil
 from aoast.errors import AoastError
 from aoast.guide import GUIDE
 from aoast.scaffold import init_repo
@@ -87,6 +87,23 @@ def _add_config_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentP
     set_parser.add_argument("value", help="setting value")
 
 
+def _add_sync_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    sync_parser = subparsers.add_parser("sync", help="bridge sync commands for hosts without git")
+    sync_sub = sync_parser.add_subparsers(dest="sync_command", required=True)
+    need_p = sync_sub.add_parser("need", help="list blob shas needed from remote tree")
+    need_p.add_argument("tree_file", help="path to remote tree JSON file")
+    apply_p = sync_sub.add_parser("apply", help="apply staged remote changes")
+    apply_p.add_argument("tree_file", help="path to remote tree JSON file")
+    apply_p.add_argument("staging_dir", help="path to directory of staged blobs")
+    sync_sub.add_parser("plan", help="generate push plan for waiting local changes")
+    done_p = sync_sub.add_parser("done", help="record completed push commit")
+    done_p.add_argument("commit", help="40-hex commit sha")
+    resolve_p = sync_sub.add_parser(
+        "resolve", help="resolve a conflicted path keeping local version"
+    )
+    resolve_p.add_argument("path", help="repository-relative path in conflict")
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="aoast")
     subparsers = parser.add_subparsers(dest="command")
@@ -101,6 +118,7 @@ def _build_parser() -> argparse.ArgumentParser:
         _add_recent_parser,
         _add_check_parser,
         _add_config_parser,
+        _add_sync_parser,
     ):
         builder(subparsers)
     return parser
@@ -285,6 +303,25 @@ def _run_config(args: argparse.Namespace, root: Path) -> int:
     return 0
 
 
+def _run_sync(args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        if not bridge.is_bridge(root):
+            raise AoastError("sync commands are for hosts without git; this clone syncs by itself")
+        sub = args.sync_command
+        if sub == "need":
+            out = bridge.need(root, Path(args.tree_file))
+        elif sub == "apply":
+            out = bridge.apply(root, Path(args.tree_file), Path(args.staging_dir))
+        elif sub == "plan":
+            out = bridge.plan(root)
+        elif sub == "done":
+            out = bridge.done(root, args.commit)
+        else:
+            out = bridge.resolve(root, args.path)
+        sys.stdout.write(out if out.endswith("\n") else f"{out}\n")
+    return 0
+
+
 def _dispatch(args: argparse.Namespace, root: Path | None) -> int:
     if args.command == "init":
         return _run_init(args)
@@ -299,6 +336,7 @@ def _dispatch(args: argparse.Namespace, root: Path | None) -> int:
         "recent": _run_recent,
         "check": _run_check,
         "config": _run_config,
+        "sync": _run_sync,
     }
     return handlers[args.command](args, resolved_root)
 

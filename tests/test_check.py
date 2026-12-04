@@ -433,3 +433,66 @@ def test_check_diverged_does_not_push(
         "(sync conflict; see the guide)\n" in out.text
     )
     assert "\nNext: ./aoast check\n" in out.text
+
+
+def test_check_bridge_mode_never_runs_git_and_reports_problems(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    from helpers import make_repo
+
+    # Enclosing git repo to prove bridge mode checks root/.git, not enclosing git
+    outer = make_repo(tmp_path / "outer")
+    plain = outer / "plain"
+    (plain / ".aoast").mkdir(parents=True)
+
+    def fail_git(*_a: object, **_kw: object) -> object:
+        raise AssertionError("git must not run in bridge mode")
+
+    monkeypatch.setattr(gitsync, "run_git", fail_git)
+    monkeypatch.setattr(subprocess, "run", fail_git)
+
+    # Never synced yet
+    out_never = maintain.check_repository(plain, _NOW)
+    assert "unsynced: never synced with the remote\n" in out_never.text
+    assert "\nNext: run the pull steps in docs/bridge-protocol.md\n" in out_never.text
+
+    # Invalid state file -> unsynced line, check does not fail
+    state_path = plain / ".aoast" / "sync-state.json"
+    state_path.write_text("{bad json", encoding="utf-8")
+    out_invalid = maintain.check_repository(plain, _NOW)
+    assert (
+        "unsynced: invalid sync state (delete .aoast/sync-state.json and run the pull steps again)\n"
+        in out_invalid.text
+    )
+    assert "\nNext: run the pull steps in docs/bridge-protocol.md\n" in out_invalid.text
+
+    # Waiting + conflict + held + uncommitted
+    nid_wait = _make_id(10)
+    nid_conf = _make_id(11)
+    nid_held = _make_id(12)
+    nid_bad = _make_id(13)
+    _write_raw(plain, nid_wait, "Waiting")
+    (plain / "memory" / f"{nid_bad}.md").write_text("bad note", encoding="utf-8")
+    state_path.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "commit": "a" * 40,
+                "entries": {},
+                "conflicts": {f"memory/{nid_conf}.md": "b" * 40},
+                "skipped": [f"memory/{nid_held}.md"],
+                "pending": None,
+            }
+        ),
+        encoding="utf-8",
+    )
+    out_all = maintain.check_repository(plain, _NOW)
+    assert f"conflict memory/{nid_conf}.md: changed locally and on the remote" in out_all.text
+    assert f"held memory/{nid_held}.md: its remote entry is skipped" in out_all.text
+    assert f"uncommitted memory/{nid_bad}.md (not saved: not a valid note)" in out_all.text
+    assert (
+        "unsynced: 1 changes waiting for the bridge (see docs/bridge-protocol.md)" in out_all.text
+    )
+    assert f"\nNext: ./aoast sync resolve memory/{nid_conf}.md\n" in out_all.text

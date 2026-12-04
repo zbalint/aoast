@@ -365,3 +365,47 @@ def test_fifo_and_dir_in_archive_and_locate_note_skips_fifo(tmp_path: Path) -> N
     os.mkfifo(fifo_only)
     with pytest.raises(AoastError, match="not a regular file"):
         repo.load_note(clone, _ID_B)
+
+
+def test_write_note_bytes_and_remove_note_file(tmp_path: Path) -> None:
+    clone = init_clone(tmp_path / "clone")
+    raw_a = notes.render_note(_sample_note(_ID_A)).encode("utf-8")
+    raw_b = notes.render_note(_sample_note(_ID_B)).encode("utf-8")
+
+    repo.write_note_bytes(clone, _ID_A, raw_a)
+    assert (clone / "memory" / f"{_ID_A}.md").read_bytes() == raw_a
+    repo.write_note_bytes(clone, _ID_B, raw_b, archived=True)
+    assert (clone / "memory" / "archive" / f"{_ID_B}.md").read_bytes() == raw_b
+
+    repo.remove_note_file(clone, _ID_A)
+    assert not (clone / "memory" / f"{_ID_A}.md").exists()
+    repo.remove_note_file(clone, _ID_B, archived=True)
+    assert not (clone / "memory" / "archive" / f"{_ID_B}.md").exists()
+
+    with pytest.raises(AoastError, match="missing source note"):
+        repo.remove_note_file(clone, _ID_A)
+
+
+def test_write_and_remove_note_refuse_symlinked_dirs(tmp_path: Path) -> None:
+    clone = init_clone(tmp_path / "clone")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (clone / "memory").symlink_to(outside)
+
+    with pytest.raises(AoastError, match="memory directory must not be a symbolic link"):
+        repo.write_note_bytes(clone, _ID_A, b"x", archived=True)
+    with pytest.raises(AoastError, match="memory directory must not be a symbolic link"):
+        repo.remove_note_file(clone, _ID_A, archived=True)
+
+    (clone / "memory").unlink()
+    (clone / "memory").mkdir()
+    (clone / "memory" / "archive").symlink_to(outside)
+    with pytest.raises(AoastError, match="archive directory must not be a symbolic link"):
+        repo.write_note_bytes(clone, _ID_A, b"x", archived=True)
+    with pytest.raises(AoastError, match="archive directory must not be a symbolic link"):
+        repo.remove_note_file(clone, _ID_A, archived=True)
+
+    (clone / "memory" / "archive").unlink()
+    (clone / "memory" / f"{_ID_A}.md").symlink_to(tmp_path / "target.md")
+    with pytest.raises(AoastError, match="source note is not a regular file"):
+        repo.remove_note_file(clone, _ID_A)

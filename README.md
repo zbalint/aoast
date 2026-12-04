@@ -25,5 +25,6 @@ first version.
 - [Getting started](docs/getting-started.md): the setup flow and `init` behavior.
 - [Architecture](docs/architecture.md): the private repository, memory, and search design.
 - [Bootstrap](docs/bootstrap.md): the Codex Dots instruction block.
+- [Bridge protocol](docs/bridge-protocol.md): sync protocol for hosts without git.
 - [Assumptions](docs/assumptions.md): assumptions and real-Dots checks.
 - [How this is built](docs/how-this-is-built.md): the builder process and gates.

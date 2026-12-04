@@ -1,10 +1,14 @@
 """End-to-end tests driving the installed `./aoast` launcher out of process."""
 
+import json
 from pathlib import Path
 import subprocess
 
+from bridge_fake import FakeBridge
 from helpers import clone_origin, git, init_clone
 import pytest
+
+from aoast import scope
 
 
 def run_aoast(clone: Path, *args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -480,3 +484,83 @@ def test_check_pushes_offline_store_e2e(workspace: tuple[Path, Path], tmp_path: 
     chk2 = run_aoast(clone_a, "check")
     assert chk2.returncode == 0
     assert "Checked 1 notes (0 archived).\nNo problems.\n" in chk2.stdout
+
+
+def _bridge_pull(fb: FakeBridge, work: Path, *, bootstrap: bool = False) -> None:
+    work.mkdir(parents=True, exist_ok=True)
+    tree = fb.fetch_tree()
+    if bootstrap:
+        for entry in tree["entries"]:
+            path = str(entry["path"])
+            if not scope.in_scope(path):
+                dest = fb.workspace / path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(fb.read_blob(str(entry["sha"])))
+                if entry["mode"] == "100755":
+                    dest.chmod(0o755)
+    tree_file = work / "tree.json"
+    tree_file.write_text(json.dumps(tree), encoding="utf-8")
+    need_res = run_aoast(fb.workspace, "sync", "need", str(tree_file))
+    assert need_res.returncode == 0, need_res.stderr
+    staging = work / "staging"
+    staging.mkdir(parents=True, exist_ok=True)
+    for sha in json.loads(need_res.stdout)["fetch"]:
+        (staging / sha).write_bytes(fb.read_blob(sha))
+    apply_res = run_aoast(fb.workspace, "sync", "apply", str(tree_file), str(staging))
+    assert apply_res.returncode == 0, apply_res.stderr
+
+
+def _bridge_push(fb: FakeBridge) -> str:
+    plan_res = run_aoast(fb.workspace, "sync", "plan")
+    assert plan_res.returncode == 0, plan_res.stderr
+    commit = fb.push(json.loads(plan_res.stdout))
+    done_res = run_aoast(fb.workspace, "sync", "done", commit)
+    assert done_res.returncode == 0, done_res.stderr
+    return commit
+
+
+def test_bridge_store_to_fresh_restore_e2e(workspace: tuple[Path, Path], tmp_path: Path) -> None:
+    origin, clone = workspace
+    # Git-mode clone refuses sync commands
+    refused = run_aoast(clone, "sync", "plan")
+    assert refused.returncode == 1
+    assert "sync commands are for hosts without git" in refused.stderr
+
+    plain_a = tmp_path / "plain_a"
+    plain_a.mkdir()
+    fb_a = FakeBridge(origin, plain_a)
+    _bridge_pull(fb_a, tmp_path / "work_a", bootstrap=True)
+
+    s1 = run_aoast(plain_a, "store", "Bridge Note", "--tags", "dots", "--body", "Alpha body")
+    assert s1.returncode == 0
+    assert "bridge mode: the bridge must run ./aoast sync plan" in s1.stderr
+    p1 = _short_id(s1.stdout)
+
+    s2 = run_aoast(plain_a, "store", "To Archive", "--body", "Beta body")
+    assert s2.returncode == 0
+    p2 = _short_id(s2.stdout)
+    assert run_aoast(plain_a, "archive", p2).returncode == 0
+    _bridge_push(fb_a)
+    assert json.loads(run_aoast(plain_a, "sync", "plan").stdout)["changes"] == []
+
+    plain_b = tmp_path / "plain_b"
+    plain_b.mkdir()
+    _bridge_pull(FakeBridge(origin, plain_b), tmp_path / "work_b", bootstrap=True)
+    found = run_aoast(plain_b, "search", "Alpha")
+    assert found.returncode == 0 and p1 in found.stdout
+    got_arch = run_aoast(plain_b, "get", p2)
+    assert got_arch.returncode == 0 and "archived" in got_arch.stdout
+
+    # Stale-head push rejected, leaving remote unchanged; fresh pull + plan succeeds
+    assert run_aoast(clone, "store", "From Git", "--body", "Remote advance").returncode == 0
+    remote_head = git(origin, "rev-parse", "main")
+    s3 = run_aoast(plain_a, "store", "From Bridge", "--body", "Gamma body")
+    assert s3.returncode == 0
+    stale_plan = json.loads(run_aoast(plain_a, "sync", "plan").stdout)
+    with pytest.raises(RuntimeError):
+        fb_a.push(stale_plan)
+    assert git(origin, "rev-parse", "main") == remote_head
+
+    _bridge_pull(fb_a, tmp_path / "work_a2")
+    _bridge_push(fb_a)
+    assert run_aoast(clone, "search", "Gamma").returncode == 0

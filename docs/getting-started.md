@@ -67,5 +67,6 @@ repository and use it. The platform handles authentication and re-authentication
 To switch agents, give the new agent the same private repository and set that agent's built-in
 memory pointer. Nothing more is decided.
 
-The [bootstrap](bootstrap.md) page describes the first Codex Dots handoff, and
+The [bootstrap](bootstrap.md) page describes the first Codex Dots handoff,
+[bridge protocol](bridge-protocol.md) describes syncing on hosts without git, and
 [assumptions](assumptions.md) lists the design assumptions that a real Dots test must check.

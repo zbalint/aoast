@@ -5,8 +5,13 @@ from pathlib import Path
 import re
 import unicodedata
 
+from aoast import bridge
 from aoast.errors import AoastError
 from aoast.gitsync import run_git
+
+_BRIDGE_PUBLISH_WARNING = (
+    "warning: saved locally, not synced yet (bridge mode: the bridge must run ./aoast sync plan)"
+)
 
 _CONTROL_CATEGORIES = frozenset({"Cc", "Zl", "Zp"})
 _MAX_REASON_CHARS = 300
@@ -70,6 +75,8 @@ def _merge_remote(root: Path, branch: str, remote_ref: str) -> None:
 
 def pull(root: Path) -> str | None:
     """Fetch origin and fast-forward or rebase onto the current branch's remote ref."""
+    if bridge.is_bridge(root):
+        return None
     try:
         branch = run_git(root, "symbolic-ref", "--short", "-q", "HEAD")
     except AoastError:
@@ -123,6 +130,8 @@ def push_pending(root: Path) -> str | None:
 
 def publish(root: Path, rel_paths: Sequence[str], message: str) -> str | None:
     """Stage and commit `rel_paths`, then push to origin with one pull-and-retry."""
+    if bridge.is_bridge(root):
+        return _BRIDGE_PUBLISH_WARNING
     commit_warning = _commit(root, rel_paths, message)
     if commit_warning is not None:
         return commit_warning

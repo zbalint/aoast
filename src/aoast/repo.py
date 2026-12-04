@@ -184,13 +184,42 @@ def write_bytes_atomic(path: Path, data: bytes) -> None:
         raise _remove_temp(tmp_path, path, exc) from exc
 
 
+def write_note_bytes(root: Path, note_id: str, data: bytes, *, archived: bool = False) -> None:
+    """Atomically write `data` to `memory/<note_id>.md` or `memory/archive/<note_id>.md`."""
+    memory_dir, mem_exists = _memory_dir_state(root)
+    if not mem_exists:
+        memory_dir.mkdir(exist_ok=True)
+    target_dir = memory_dir
+    if archived:
+        archive_dir, arch_exists = _archive_dir_state(root)
+        if not arch_exists:
+            archive_dir.mkdir(exist_ok=True)
+        target_dir = archive_dir
+    write_bytes_atomic(target_dir / f"{note_id}.md", data)
+
+
 def write_note_file(root: Path, note: notes.Note) -> None:
     """Atomically write `note` to `memory/<note.id>.md`."""
-    memory_dir, exists = _memory_dir_state(root)
-    if not exists:
-        memory_dir.mkdir(exist_ok=True)
-    final_path = memory_dir / f"{note.id}.md"
-    write_bytes_atomic(final_path, notes.render_note(note).encode("utf-8"))
+    write_note_bytes(root, note.id, notes.render_note(note).encode("utf-8"))
+
+
+def remove_note_file(root: Path, note_id: str, *, archived: bool = False) -> None:
+    """Remove `memory/<note_id>.md` or `memory/archive/<note_id>.md` with dir and file guards."""
+    memory_dir, mem_exists = _memory_dir_state(root)
+    if not mem_exists:
+        raise AoastError(f"missing source note: {memory_dir / f'{note_id}.md'}")
+    target_dir = memory_dir
+    if archived:
+        archive_dir, arch_exists = _archive_dir_state(root)
+        if not arch_exists:
+            raise AoastError(f"missing source note: {archive_dir / f'{note_id}.md'}")
+        target_dir = archive_dir
+    target = target_dir / f"{note_id}.md"
+    _require_regular_source(target)
+    try:
+        os.unlink(target)
+    except OSError as exc:
+        raise AoastError(f"cannot remove {target}: {exc}") from exc
 
 
 def _require_regular_source(src: Path) -> None:

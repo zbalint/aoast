@@ -18,4 +18,5 @@ GUIDE = (
     "store, edit, archive, unarchive, get, search, recent, check and config set sync with the remote by themselves: never run git for memory yourself.\n"
     'The line "warning: saved locally but not pushed" (or "unpushed" in check) means a note is saved locally; the next write command or check pushes it.\n'
     'If "warning: could not sync with origin (rebase ... failed)" is followed by "diverged" in check, two agents edited the same note and an owner must resolve it.\n'
+    "Hosts without git: the bridge runs the sync steps in docs/bridge-protocol.md after each write, and check shows only the local view and what is waiting.\n"
 )
