@@ -64,15 +64,15 @@ is a setting in `.aoast/config.toml`, set once by the agent through the tool
 (`aoast config set timezone <IANA name>`). If it is unset, a bare date is an error that says how
 to set it; the tool never guesses.
 
-The tool builds a SQLite FTS5 index from the notes, ranked with BM25 with title and tags weighted
-above the body. The index is a gitignored cache, rebuilt when missing or stale, so a wiped VM or
+The tool builds a SQLite FTS5 index from the notes using `tokenize='porter unicode61'`, ranked with BM25 with title and tags weighted
+above the body. Search drops 140 common English stopwords and single-letter tokens (keeping distinct input words when nothing else remains) and runs an AND prefix query; when that returns no hits and at least three distinct stems remain, a partial-match fallback returns notes matching at least two stems under `No exact match; partial matches (each contains at least 2 of your words):` (candidates capped at 1,000 before ranking). On an offline single-author corpus of 163 notes, natural-language questions (101 queries) improved from recall@5 0.000 (0/101) to 0.941 (recall@1 0.792, MRR 0.853); pooled across all 141 answerable queries (including 40 keyword phrases reusing note vocabulary, 24/40 before and 40/40 after), recall@5 rose from 0.170 to 0.957 (no-answer false-match rate 0.145 on 55 queries, typo recall@5 0.900 on 30 queries). The index is a gitignored cache, rebuilt when missing or stale, so a wiped VM or
 a fresh clone loses nothing. Staleness is detected from each note's size and modification time, with
 a full rebuild when the index is missing or `check` forces it. Measured by
 the tester on 5,000 generated notes of about 1 KB with 8 tags each, on a local disk with Python 3.14
 (medians): the first full build takes about 1.0 s, a refresh with nothing changed about 110 ms, a two-word
 search about 3 ms, `recent` about 18 ms, and the backlinks of a note linked from 4,999 notes about 68 ms. A
 one-letter prefix query against a vocabulary where most words share the letter took about 21 ms with the
-prefix index (113 ms without it). These numbers exclude `git fetch`, which dominates a whole command (a
+prefix index (113 ms without it). With Porter stemming and the partial-match fallback at 5,000 notes (also excluding `git fetch`), the first index build took about 1.3 s (1.04x before Porter), a 20-word partial query about 44 ms, a selective exact search about 3 ms, and a common-word AND search about 12 ms. These numbers exclude `git fetch`, which dominates a whole command (a
 `search` through the launcher took about 250 ms). Without embeddings, retrieval depends on good titles,
 tags, and links.
 

@@ -573,3 +573,36 @@ def test_bridge_store_to_fresh_restore_e2e(workspace: tuple[Path, Path], tmp_pat
     _bridge_pull(fb_a, tmp_path / "work_a2")
     _bridge_push(fb_a)
     assert run_aoast(clone, "search", "Gamma").returncode == 0
+
+
+def test_search_paraphrased_partial_and_empty_e2e(workspace: tuple[Path, Path]) -> None:
+    _origin, clone = workspace
+    s1 = run_aoast(
+        clone,
+        "store",
+        "Rate limits are enforced by the daemon",
+        "--body",
+        "The daemon caps how many messages an agent may send per minute.",
+    )
+    assert s1.returncode == 0
+    p1 = _short_id(s1.stdout)
+    s2 = run_aoast(
+        clone,
+        "store",
+        "Teams are private unless visibility is granted",
+        "--body",
+        "Default team visibility.",
+    )
+    assert s2.returncode == 0
+
+    found = run_aoast(clone, "search", "which process enforces caps on sending rates?")
+    assert found.returncode == 0
+    assert found.stdout.startswith(
+        "No exact match; partial matches (each contains at least 2 of your words):\n"
+    )
+    lines = [line for line in found.stdout.splitlines() if line and not line.startswith(" ")]
+    assert p1 in lines[1]
+
+    empty = run_aoast(clone, "search", "how do I prune an apple tree in winter?")
+    assert empty.returncode == 0
+    assert empty.stdout.startswith("No notes found.\n")

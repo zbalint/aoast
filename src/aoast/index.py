@@ -1,24 +1,24 @@
 """SQLite FTS5 search index cache and queries for aoast."""
 
 from bisect import bisect_left
+from collections import Counter
 from collections.abc import Sequence
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime
+import json
 from pathlib import Path
 import re
 import sqlite3
 import stat
 import unicodedata
 
-from aoast import notes, repo, sync, timeutil
+from aoast import notes, queryterms, repo, sync, timeutil
 from aoast.errors import AoastError
 
 INDEX_PATH = ".aoast/index.db"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 MAX_LIMIT = 50
-MAX_QUERY_WORDS = 20
-MAX_QUERY_CHARS = 1000
 SNIPPET_CHARS = 160
 SAME_TITLE_MAX = 3
 
@@ -26,8 +26,10 @@ _INDEX_SUFFIXES = ("", "-journal", "-wal", "-shm")
 _CORRUPT_ERROR_CODES = frozenset({11, 26})
 _CONTROL_CATEGORIES = frozenset({"Cc", "Zl", "Zp"})
 _TAG_RE = re.compile(r"[a-z0-9-]{1,40}")
-_WORD_RE = re.compile(r"[^\W_]+")
 _BACKLINK_LENGTHS = range(8, 33)
+_PARTIAL_CANDIDATE_CAP = 1000
+_MIN_PARTIAL_MATCHES = 2
+_MIN_PARTIAL_WORDS = 3
 
 _SCHEMA_SQL = """
 BEGIN;
@@ -57,8 +59,8 @@ CREATE TABLE link (
     target TEXT NOT NULL
 );
 CREATE INDEX idx_link_target ON link(target);
-CREATE VIRTUAL TABLE fts USING fts5(title, tags, body, prefix='1 2 3');
-PRAGMA user_version = 1;
+CREATE VIRTUAL TABLE fts USING fts5(title, tags, body, tokenize='porter unicode61', prefix='1 2 3');
+PRAGMA user_version = 2;
 COMMIT;
 """
 
@@ -67,6 +69,18 @@ SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '..
 FROM fts
 JOIN note ON note.rowid = fts.rowid
 WHERE fts MATCH :match
+  AND (:tag IS NULL OR EXISTS (SELECT 1 FROM tag WHERE tag.note_id = note.id AND tag.tag = :tag))
+  AND (:cutoff IS NULL OR note.expiry IS NULL OR note.expiry > :cutoff)
+ORDER BY bm25(fts, 10.0, 5.0, 1.0) ASC, note.updated DESC, note.id ASC
+LIMIT :limit
+"""
+
+_PARTIAL_SEARCH_SQL = """
+SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32)
+FROM fts
+JOIN note ON note.rowid = fts.rowid
+WHERE fts MATCH :match
+  AND note.rowid IN (SELECT value FROM json_each(:ids))
   AND (:tag IS NULL OR EXISTS (SELECT 1 FROM tag WHERE tag.note_id = note.id AND tag.tag = :tag))
   AND (:cutoff IS NULL OR note.expiry IS NULL OR note.expiry > :cutoff)
 ORDER BY bm25(fts, 10.0, 5.0, 1.0) ASC, note.updated DESC, note.id ASC
@@ -389,15 +403,8 @@ def _validate_filter(filt: Filter) -> None:
         )
 
 
-def _build_match_expr(text: str) -> str:
-    if len(text) > MAX_QUERY_CHARS:
-        raise AoastError(f"search takes at most {MAX_QUERY_CHARS} characters")
-    words = _WORD_RE.findall(text.lower())
-    if not words:
-        raise AoastError("search needs at least one word")
-    if len(words) > MAX_QUERY_WORDS:
-        raise AoastError(f"search takes at most {MAX_QUERY_WORDS} words")
-    return " ".join(f'"{word}"*' for word in words)
+def _match_expr(words: Sequence[str], joiner: str) -> str:
+    return joiner.join(f'"{word}"*' for word in words)
 
 
 def _short_from_sorted(note_id: str, sorted_ids: Sequence[str]) -> str:
@@ -440,12 +447,64 @@ def _query_rows(root: Path, sql: str, params: dict[str, object] | Sequence[objec
 def search(root: Path, text: str, filt: Filter) -> list[Hit]:
     """Search indexed notes using BM25 over title, tags, and body."""
     _validate_filter(filt)
-    match_expr = _build_match_expr(text)
+    words = queryterms.content_words(queryterms.parse_query(text))
     cutoff = None if filt.include_expired else timeutil.format_utc(filt.now)
     return _query_rows(
         root,
         _SEARCH_SQL,
-        {"match": match_expr, "tag": filt.tag, "cutoff": cutoff, "limit": filt.limit},
+        {"match": _match_expr(words, " "), "tag": filt.tag, "cutoff": cutoff, "limit": filt.limit},
+    )
+
+
+def _partial_words(text: str) -> list[str]:
+    parsed = queryterms.parse_query(text)
+    if not any(len(w) > 1 and w not in queryterms.STOPWORDS for w in parsed):
+        return []
+    return queryterms.distinct_stems(queryterms.content_words(parsed))
+
+
+def _partial_rowids(conn: sqlite3.Connection, words: Sequence[str]) -> list[int]:
+    counts: Counter[int] = Counter()
+    for word in words:
+        rows = conn.execute("SELECT rowid FROM fts WHERE fts MATCH ?", (f'"{word}"*',))
+        counts.update(row[0] for row in rows)
+    qualified = [(rowid, count) for rowid, count in counts.items() if count >= _MIN_PARTIAL_MATCHES]
+    if len(qualified) > _PARTIAL_CANDIDATE_CAP:
+        # shortcut: 1,000-candidate cap before tag/expiry filtering; raise it, or join tag/expiry into lookups, if a store passes tens of thousands of notes
+        qualified.sort(key=lambda item: (-item[1], item[0]))
+        qualified = qualified[:_PARTIAL_CANDIDATE_CAP]
+    return [rowid for rowid, _ in qualified]
+
+
+def _lookup_partial_rowids(root: Path, words: Sequence[str]) -> list[int]:
+    db_path = _db_path(root)
+    try:
+        with closing(sqlite3.connect(db_path)) as conn:
+            return _partial_rowids(conn, words)
+    except sqlite3.Error as exc:
+        raise AoastError(f"search index failed: {exc}") from exc
+
+
+def search_partial(root: Path, text: str, filt: Filter) -> list[Hit]:
+    """Fallback partial-match search requiring at least 2 distinct content-word stems."""
+    _validate_filter(filt)
+    words = _partial_words(text)
+    if len(words) < _MIN_PARTIAL_WORDS:
+        return []
+    rowids = _lookup_partial_rowids(root, words)
+    if not rowids:
+        return []
+    cutoff = None if filt.include_expired else timeutil.format_utc(filt.now)
+    return _query_rows(
+        root,
+        _PARTIAL_SEARCH_SQL,
+        {
+            "match": _match_expr(words, " OR "),
+            "ids": json.dumps(rowids),
+            "tag": filt.tag,
+            "cutoff": cutoff,
+            "limit": filt.limit,
+        },
     )
 
 

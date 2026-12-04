@@ -19,4 +19,5 @@ GUIDE = (
     'The line "warning: saved locally but not pushed" (or "unpushed" in check) means a note is saved locally; the next write command or check pushes it.\n'
     'If "warning: could not sync with origin (rebase ... failed)" is followed by "diverged" in check, two agents edited the same note and an owner must resolve it.\n'
     "Hosts without git: the bridge runs the sync steps in docs/bridge-protocol.md after each write, and check shows only the local view and what is waiting.\n"
+    'search ignores common words and single letters, stems words, and when nothing matches all words shows notes that contain at least 2 of them under "No exact match"; phrase a query with the distinctive words of the note (names, nouns).\n'
 )

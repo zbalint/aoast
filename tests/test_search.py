@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+import sqlite3
 
 from helpers import init_clone
 import pytest
@@ -254,3 +255,100 @@ def test_pulled_escape_and_cr_stripped_in_recent_get_and_duplicate_warning(
     dup_esc = _store(clone, "Bad [31mTitle", "dup")
     assert len(dup_esc.warnings) == 1
     assert all("\x1b" not in w and "\r" not in w for w in dup_esc.warnings)
+
+
+def test_stopwords_porter_and_partial_fallback_rules(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clone = init_clone(tmp_path / "clone")
+    now = _NOW
+    monkeypatch.setattr(timeutil, "utcnow", lambda: now)
+
+    n_needle = _store(clone, "Needle", "hidden needle in haystack")
+    n_run = _store(clone, "Sprint", "athletes run daily", tags=("fit",))
+    commands.store_note(
+        clone,
+        commands.NewNote(
+            title="Old Sprint", tags=("fit",), body="run fast", expiry_text="2026-12-03T12:00:05Z"
+        ),
+    )
+    n_server = _store(clone, "Server only", "server config")
+    n_two = _store(clone, "Network Port", "daemon binds port cleanly", tags=("ops",))
+    n_one = _store(clone, "Network only", "daemon only", tags=("ops",))
+    assert index.refresh(clone) == []
+
+    later = _NOW + timedelta(seconds=10)
+    filt = index.Filter(limit=10, tag=None, include_expired=False, now=later)
+    assert [h.id for h in index.search(clone, "what is the needle", filt)] == [n_needle.note.id]
+    assert [h.id for h in index.search(clone, "running", filt)] == [n_run.note.id]
+
+    # Partial fallback: 2 of 3 hits, 1 of 3 misses, <3 content words returns []
+    assert [h.id for h in index.search_partial(clone, "daemon port socket", filt)] == [
+        n_two.note.id
+    ]
+    assert n_one.note.id not in [
+        h.id for h in index.search_partial(clone, "daemon port socket", filt)
+    ]
+    assert index.search_partial(clone, "daemon port", filt) == []
+    assert index.search_partial(clone, "what is this about", filt) == []
+    assert index.search_partial(clone, "what's the server's port", filt) == []
+    assert n_server.note.id not in [
+        h.id for h in index.search(clone, "what's the server's port", filt)
+    ]
+
+    # Tag + expiry filters on partial search and marker line with --tag
+    wrong_tag = index.Filter(limit=10, tag="fit", include_expired=False, now=_NOW)
+    assert index.search_partial(clone, "daemon port socket", wrong_tag) == []
+    out = commands.search_notes(clone, "daemon port socket", commands.SearchOptions(tag="ops"))
+    assert out.text.startswith(
+        "No exact match; partial matches (each contains at least 2 of your words):\n"
+    )
+    assert n_two.short in out.text
+
+
+def test_partial_cap_and_bound_json_ids(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    clone = init_clone(tmp_path / "clone")
+    now = _NOW
+    monkeypatch.setattr(timeutil, "utcnow", lambda: now)
+
+    _store(clone, "Low one", "alpha beta", tags=("ops",))
+    _store(clone, "Low two", "alpha beta", tags=("ops",))
+    n_high = _store(clone, "High match", "alpha beta gamma", tags=("ops",))
+    assert index.refresh(clone) == []
+
+    monkeypatch.setattr(index, "_PARTIAL_CANDIDATE_CAP", 1)
+    filt = index.Filter(limit=10, tag="ops", include_expired=False, now=_NOW)
+    hits = index.search_partial(clone, "alpha beta gamma", filt)
+    assert [h.id for h in hits] == [n_high.note.id]
+
+    # Verify rowid list reaches SQL only as one bound JSON parameter
+    seen_params: list[tuple[str, object]] = []
+    real_connect = sqlite3.connect
+
+    class _SpyConn(sqlite3.Connection):
+        def execute(self, sql: str, parameters: object = ()) -> sqlite3.Cursor:  # type: ignore[override]
+            seen_params.append((sql, parameters))
+            return super().execute(sql, parameters)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(sqlite3, "connect", lambda path: real_connect(path, factory=_SpyConn))
+    index.search_partial(clone, "alpha beta gamma", filt)
+    partial_calls = [(s, p) for s, p in seen_params if "json_each(:ids)" in s]
+    assert len(partial_calls) == 1
+    sql_text, params = partial_calls[0]
+    assert isinstance(params, dict) and isinstance(params["ids"], str)
+    assert str(n_high.note.id) not in sql_text
+
+
+def test_partial_distinct_stems_and_stopword_guard_integration(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clone = init_clone(tmp_path / "clone")
+    now = _NOW
+    monkeypatch.setattr(timeutil, "utcnow", lambda: now)
+
+    _store(clone, "Sample", "network what is")
+    assert index.refresh(clone) == []
+
+    filt = index.Filter(limit=10, tag=None, include_expired=False, now=_NOW)
+    assert index.search_partial(clone, "net network run", filt) == []
+    assert index.search_partial(clone, "what is this about", filt) == []

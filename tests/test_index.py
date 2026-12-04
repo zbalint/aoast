@@ -477,3 +477,27 @@ def test_read_check_snapshot_raises_on_sqlite_error(
     monkeypatch.setattr(sqlite3, "connect", fail_connect)
     with pytest.raises(AoastError, match="search index failed: broken"):
         index.read_check_snapshot(clone)
+
+
+def test_schema_version_2_porter_and_v1_rebuild(tmp_path: Path) -> None:
+    clone = init_clone(tmp_path / "clone")
+    nid = _make_id(1)
+    _write_raw_note(clone, nid, "Runner", "dogs run fast")
+    assert index.refresh(clone) == []
+    db_path = clone / index.INDEX_PATH
+    with sqlite3.connect(db_path) as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
+        row = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'fts'"
+        ).fetchone()
+        assert row is not None
+        assert "porter unicode61" in row[0]
+
+    # Simulate an old version-1 cache and verify rebuild
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("PRAGMA user_version = 1")
+    assert index.refresh(clone) == []
+    with sqlite3.connect(db_path) as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
+    filt = index.Filter(limit=5, tag=None, include_expired=False, now=_NOW)
+    assert [h.id for h in index.search(clone, "running", filt)] == [nid]

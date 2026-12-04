@@ -16,6 +16,7 @@ This page lists the design assumptions and a real-Dots check for each one.
 | 12 | Writes outside the workspace (the home directory) need the user's approval; writes inside the workspace do not | Reported by Dots, not tested | Attempt one write inside and one outside the workspace, recording approval prompts and outcomes. |
 | 13 | A cold wake gives Dots the scheduled task, its saved directions and her standing guidance, with no checkout necessarily attached | Reported by Dots, not tested | Trigger a cold wake with a scheduled task and saved directions, then record which context is present and whether a checkout is attached. |
 | 14 | Other platforms are not built or tested in v1 | Decision | A scope decision, not platform behavior, so no real-Dots test applies: review the documentation and specs for Codex Dots-only scope, and do not treat another platform's behavior as a v1 requirement. |
+| 15 | Search stopword removal and Porter stemming suit English-only notes | Single-author benchmark (163 notes; natural questions recall@5 0.941 vs 0.000 before, pooled recall@5 0.957 vs 0.170, false-match 0.145) | Stopword list is English-only (140 words); SQLite `porter` stems unevenly (`organization` matches `organic`, `deploying` matches `deploy` but not `deployment`). Measure again on multi-author or non-English corpora. |
 
 The [bootstrap](bootstrap.md) page explains how these assumptions affect the instruction block.
 The [architecture](architecture.md) page describes the files being tested.

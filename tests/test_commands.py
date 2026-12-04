@@ -341,3 +341,22 @@ def test_cli_get_ignores_symlink_in_memory(
 
     assert cli.main(["get", "019ae4f1"], root=clone) == 1
     assert "no note starts with 019ae4f1" in capsys.readouterr().err
+
+
+def test_search_notes_partial_marker_only_for_partial_hits(tmp_path: Path) -> None:
+    clone = init_clone(tmp_path / "clone")
+    commands.store_note(clone, commands.NewNote(title="Exact", tags=(), body="alpha beta"))
+
+    exact_out = commands.search_notes(clone, "alpha beta")
+    assert "No exact match" not in exact_out.text
+    assert "Exact" in exact_out.text
+
+    empty_out = commands.search_notes(clone, "alpha missing")
+    assert "No exact match" not in empty_out.text
+    assert empty_out.text.startswith("No notes found.\n")
+
+    partial_out = commands.search_notes(clone, "alpha beta missing")
+    assert partial_out.text.startswith(
+        "No exact match; partial matches (each contains at least 2 of your words):\n"
+    )
+    assert "Exact" in partial_out.text

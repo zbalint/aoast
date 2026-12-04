@@ -270,10 +270,13 @@ def get_note(root: Path, prefix: str) -> Output:
     return Output(text="\n".join(lines) + "\n", warnings=tuple(warnings))
 
 
-def _format_hits(hits: Sequence[index.Hit], empty_next: str) -> str:
+_PARTIAL_HEADER = "No exact match; partial matches (each contains at least 2 of your words):"
+
+
+def _format_hits(hits: Sequence[index.Hit], empty_next: str, header: str | None = None) -> str:
     if not hits:
         return f"No notes found.\nNext: {empty_next}\n"
-    lines: list[str] = []
+    lines: list[str] = [header] if header is not None else []
     for hit in hits:
         tags_part = f"  [{', '.join(hit.tags)}]" if hit.tags else ""
         lines.append(f"{hit.short}  {hit.title}{tags_part}  {hit.updated[:10]}")
@@ -297,7 +300,13 @@ def search_notes(
         now=timeutil.utcnow(),
     )
     hits = index.search(root, query, filt)
-    return Output(text=_format_hits(hits, "./aoast recent"), warnings=tuple(warnings))
+    if hits:
+        return Output(text=_format_hits(hits, "./aoast recent"), warnings=tuple(warnings))
+    partial_hits = index.search_partial(root, query, filt)
+    return Output(
+        text=_format_hits(partial_hits, "./aoast recent", _PARTIAL_HEADER),
+        warnings=tuple(warnings),
+    )
 
 
 def recent_notes(root: Path, *, limit: int = 10, tag: str | None = None) -> Output:
