@@ -14,6 +14,7 @@ from aoast import commands, config, gitsync, index, notes, repo, sync, timeutil
 from aoast.errors import AoastError
 
 _MAX_PROBLEMS = 50
+_CHECK_COMMAND = "./aoast check"
 _CONFIG_REL = ".aoast/config.toml"
 _SKIP_PREFIX = "warning: skipped unreadable note "
 
@@ -125,7 +126,7 @@ def _classify_pending(root: Path) -> tuple[list[str], list[_Problem]]:
                     "uncommitted",
                     bad,
                     f"uncommitted {bad} (not saved: not a valid note)",
-                    "./aoast check",
+                    _CHECK_COMMAND,
                 )
             )
             continue
@@ -138,7 +139,7 @@ def _classify_pending(root: Path) -> tuple[list[str], list[_Problem]]:
                     "uncommitted",
                     clean,
                     f"uncommitted {clean} (not saved: not a valid note)",
-                    "./aoast check",
+                    _CHECK_COMMAND,
                 )
             )
     return valid_paths, uncommitted
@@ -264,7 +265,7 @@ def _diverged_problem(root: Path) -> _Problem | None:
         "diverged",
         "",
         f"diverged: {ahead} local commits not pushed (sync conflict; see the guide)",
-        "./aoast check",
+        _CHECK_COMMAND,
     )
 
 

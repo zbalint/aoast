@@ -13,6 +13,7 @@ from aoast.guide import GUIDE
 from aoast.scaffold import init_repo
 
 _MAX_STDIN_BYTES = 65_536
+_PREFIX_HELP = "8 to 32 hex-digit id prefix"
 
 
 def _add_init_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -31,7 +32,7 @@ def _add_store_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPa
 
 def _add_edit_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     edit_parser = subparsers.add_parser("edit", help="edit an existing active note")
-    edit_parser.add_argument("prefix", help="8 to 32 hex-digit id prefix")
+    edit_parser.add_argument("prefix", help=_PREFIX_HELP)
     edit_parser.add_argument("--title", default=None, help="new note title")
     body_group = edit_parser.add_mutually_exclusive_group()
     body_group.add_argument("--body", default=None, help="replace body, or - to read from stdin")
@@ -45,19 +46,19 @@ def _add_edit_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPar
 
 def _add_get_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     get_parser = subparsers.add_parser("get", help="show a note by id prefix")
-    get_parser.add_argument("prefix", help="8 to 32 hex-digit id prefix")
+    get_parser.add_argument("prefix", help=_PREFIX_HELP)
 
 
 def _add_archive_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     archive_parser = subparsers.add_parser("archive", help="move a note to memory/archive/")
-    archive_parser.add_argument("prefix", help="8 to 32 hex-digit id prefix")
+    archive_parser.add_argument("prefix", help=_PREFIX_HELP)
 
 
 def _add_unarchive_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     unarchive_parser = subparsers.add_parser(
         "unarchive", help="restore an archived note to memory/"
     )
-    unarchive_parser.add_argument("prefix", help="8 to 32 hex-digit id prefix")
+    unarchive_parser.add_argument("prefix", help=_PREFIX_HELP)
 
 
 def _add_search_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
