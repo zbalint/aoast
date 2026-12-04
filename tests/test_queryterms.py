@@ -33,12 +33,14 @@ def test_parse_query_validation_and_normalization() -> None:
     ]
     assert queryterms.parse_query("Keep keep") == ["keep", "keep"]
 
+    too_long = "a" * 1001
+    too_many = " ".join(["word"] * 21)
     with pytest.raises(AoastError, match="search needs at least one word"):
         queryterms.parse_query("   ___  ")
     with pytest.raises(AoastError, match="search takes at most 1000 characters"):
-        queryterms.parse_query("a" * 1001)
+        queryterms.parse_query(too_long)
     with pytest.raises(AoastError, match="search takes at most 20 words"):
-        queryterms.parse_query(" ".join(["word"] * 21))
+        queryterms.parse_query(too_many)
 
 
 def test_content_words_and_distinct_stems() -> None:

@@ -335,7 +335,8 @@ def test_partial_cap_and_bound_json_ids(tmp_path: Path, monkeypatch: pytest.Monk
     partial_calls = [(s, p) for s, p in seen_params if "json_each(:ids)" in s]
     assert len(partial_calls) == 1
     sql_text, params = partial_calls[0]
-    assert isinstance(params, dict) and isinstance(params["ids"], str)
+    assert isinstance(params, dict)
+    assert isinstance(params["ids"], str)
     assert str(n_high.note.id) not in sql_text
 
 
