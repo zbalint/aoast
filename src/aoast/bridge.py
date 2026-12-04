@@ -153,13 +153,14 @@ def _validate_pending(raw: object) -> PendingPlan | None:
 
 
 def _validate_skipped(raw: object) -> list[str]:
+    msg = "invalid skipped list"
     if not isinstance(raw, list):
-        raise _state_error("invalid skipped list")
+        raise _state_error(msg)
     for item in raw:
         if not isinstance(item, str):
-            raise _state_error("invalid skipped list")
+            raise _state_error(msg)
         if not scope.in_scope(item):
-            raise _state_error("invalid skipped list")
+            raise _state_error(msg)
     return list(raw)
 
 
@@ -534,7 +535,8 @@ def resolve(root: Path, path: str) -> str:
     if path not in state.conflicts:
         raise AoastError(f"no conflict on {path}")
     unit = _unit_key(path)
-    resolved = {p: state.conflicts.pop(p) for p in list(state.conflicts) if _unit_key(p) == unit}
+    unit_paths = [p for p in state.conflicts if _unit_key(p) == unit]
+    resolved = {p: state.conflicts.pop(p) for p in unit_paths}
     _apply_pending_changes(state.entries, resolved)
     _write_state(root, state)
     return (

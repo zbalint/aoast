@@ -554,9 +554,11 @@ def test_bridge_store_to_fresh_restore_e2e(workspace: tuple[Path, Path], tmp_pat
     plain_b.mkdir()
     _bridge_pull(FakeBridge(origin, plain_b), tmp_path / "work_b", bootstrap=True)
     found = run_aoast(plain_b, "search", "Alpha")
-    assert found.returncode == 0 and p1 in found.stdout
+    assert found.returncode == 0
+    assert p1 in found.stdout
     got_arch = run_aoast(plain_b, "get", p2)
-    assert got_arch.returncode == 0 and "archived" in got_arch.stdout
+    assert got_arch.returncode == 0
+    assert "archived" in got_arch.stdout
 
     # Stale-head push rejected, leaving remote unchanged; fresh pull + plan succeeds
     assert run_aoast(clone, "store", "From Git", "--body", "Remote advance").returncode == 0
