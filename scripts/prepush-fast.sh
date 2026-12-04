@@ -138,14 +138,11 @@ resolve_codescene_base() {
     exit 1
   fi
 
-  if candidate="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)" \
-    && git rev-parse --verify --quiet "${candidate}^{commit}" >/dev/null; then
+  # The base is the released baseline, never the upstream or the previous push: a finding that was
+  # introduced and pushed must keep failing until it is fixed, so it cannot hide in the base.
+  if git rev-parse --verify --quiet "origin/master^{commit}" >/dev/null \
+    && candidate="$(git merge-base HEAD origin/master)"; then
     printf '%s\n' "$candidate"
-    return
-  fi
-
-  if git rev-parse --verify --quiet "origin/develop^{commit}" >/dev/null; then
-    printf '%s\n' "origin/develop"
     return
   fi
 
@@ -153,8 +150,8 @@ resolve_codescene_base() {
 }
 
 # CodeScene code health gate: fails on introduced or degraded findings, or on tool/output errors.
-# CODESCENE_BASE overrides the base (CI sets it); locally the base resolves from upstream,
-# origin/develop, or the repository's initial commit.
+# CODESCENE_BASE overrides the base; otherwise the base is the merge-base with origin/master
+# (the released baseline), or the repository's initial commit when origin/master is missing.
 base="$(resolve_codescene_base)"
 status=0
 # The timeout keeps a stalled licence or network call from cancelling the CI job.

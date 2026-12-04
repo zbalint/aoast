@@ -102,14 +102,13 @@ suite with a non-zero test count) with one behavioural change: the CodeScene ste
 - Any failure of `cs delta` itself, or of reading its output (no token, bad base, timeout), is
   also exit 1 with a clear message. There is no "skipped" outcome. A missing `cs` or `jq` is exit 2
   as before.
-- Base resolution: if `$CODESCENE_BASE` is set and all zeros, use the repository's initial commit
-  directly (a first-push CI event has an all-zero `before`, and CI's checkout tracks
-  `origin/<branch>`, so falling through to the upstream would give an empty delta). If
-  `$CODESCENE_BASE` is set and not all zeros, use it. If it is unset, try the current upstream, then
-  `origin/develop`, then the initial commit. Use a candidate only if
-  `git rev-parse --verify --quiet <candidate>^{commit}` succeeds. The initial commit is
-  `git rev-list --max-parents=0 HEAD`; if that prints other than exactly one commit, exit 1. The
-  fallback exists because `develop` has never been pushed.
+- Base resolution (amendment 1): if `$CODESCENE_BASE` is set and all zeros, use the repository's initial
+  commit directly; if it is set and not all zeros, use it. If it is unset, the base is
+  `git merge-base HEAD origin/master` (the released baseline) when `origin/master` resolves, otherwise
+  the initial commit (`git rev-list --max-parents=0 HEAD`; if that prints other than exactly one
+  commit, exit 1). The upstream, `origin/develop` and the previous push are never the base: a finding
+  that was introduced and pushed must keep failing until it is fixed, so it cannot hide in the base.
+  CI does not set `CODESCENE_BASE`; its checkout has `fetch-depth: 0`, so `origin/master` exists.
 - CI runs this same script.
 
 ## 6. scripts/prepush-sonar.sh and sonar-project.properties
@@ -129,7 +128,7 @@ CodeScene CLI at SALTMDB's pinned versions and checksum, then runs `scripts/prep
 at Python 3.12. Triggers: push and pull request on `master`, `main` and `develop`. Workflow
 `permissions: {}`, per-job `contents: read`, `persist-credentials: false`, concurrency group per
 ref, `fetch-depth: 0` for `test` and `hygiene`. Secrets used: `SONAR_TOKEN`, `CS_ACCESS_TOKEN`.
-`CODESCENE_BASE` is set as in SALTMDB. A pull request without the secrets fails `hygiene`
+`CODESCENE_BASE` is not set in CI (amendment 1). A pull request without the secrets fails `hygiene`
 (CodeScene) by design. `dependabot.yml`: github-actions and uv ecosystems targeting `develop`, as
 SALTMDB.
 

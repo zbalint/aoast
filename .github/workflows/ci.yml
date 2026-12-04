@@ -165,5 +165,4 @@ jobs:
       - name: Fast hygiene checks
         env:
           CS_ACCESS_TOKEN: ${{ secrets.CS_ACCESS_TOKEN }}
-          CODESCENE_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: scripts/prepush-fast.sh
