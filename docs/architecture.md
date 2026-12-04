@@ -49,10 +49,10 @@ as `YYYY-MM-DDTHH:MM:SSZ` in UTC, with `tags: []` when empty). Stored times are 
 of note; tags do the grouping.
 
 A link between notes is `[[<id>]]` in the body. `get` shows what a note links to and what links to it (`linked from:`). A link to an archived or missing note is reported by
-`check` (spec 4e). There are no typed relations.
+`check`. There are no typed relations.
 
 Archiving moves a note to `memory/archive/`; it stays in git and leaves search. `get` still works
-on an archived note and marks it archived (implemented in a later spec).
+on an archived note and marks it archived, and `unarchive` restores it to `memory/`.
 
 An `expiry` is for a note the agent knows is true only for a set time. After it, the note leaves
 `search` and `recent` but stays where it is; `get` still returns it and marks it expired.
@@ -67,7 +67,7 @@ to set it; the tool never guesses.
 The tool builds a SQLite FTS5 index from the notes, ranked with BM25 with title and tags weighted
 above the body. The index is a gitignored cache, rebuilt when missing or stale, so a wiped VM or
 a fresh clone loses nothing. Staleness is detected from each note's size and modification time, with
-a full rebuild when the index is missing or `check` forces it (`check` arrives in a later spec). Measured by
+a full rebuild when the index is missing or `check` forces it. Measured by
 the tester on 5,000 generated notes of about 1 KB with 8 tags each, on a local disk with Python 3.14
 (medians): the first full build takes about 1.0 s, a refresh with nothing changed about 110 ms, a two-word
 search about 3 ms, `recent` about 18 ms, and the backlinks of a note linked from 4,999 notes about 68 ms. A
@@ -76,7 +76,7 @@ prefix index (113 ms without it). These numbers exclude `git fetch`, which domin
 `search` through the launcher took about 250 ms). Without embeddings, retrieval depends on good titles,
 tags, and links.
 
-`store`, `get`, `search`, `recent`, and `config set` hold an exclusive lock on the `.aoast` directory, fetch `origin`,
+`store`, `edit`, `archive`, `unarchive`, `get`, `search`, `recent`, `check`, and `config set` hold an exclusive lock on the `.aoast` directory, fetch `origin`,
 fast-forward when only behind, and rebase on divergence (aborting and reporting on conflict);
 agents never run raw git for memory. A failed sync never blocks the command: a read degrades to
 local data with a warning, and a write still saves and commits locally. A write commits only its
@@ -86,11 +86,11 @@ body, a title over 120 characters, tags not matching lowercase `a-z0-9-`, more t
 over 20,000 UTF-8 bytes, an unparseable expiry, or an expiry in the past; they warn on a `[[id]]`
 that points nowhere or a duplicate title.
 
-`init`, `store`, `get`, `search`, `recent`, `config` and git sync exist now; `edit`, `archive`
-and `check` (4e), and `upgrade` (deferred) do not yet. The existing commands are
+`init`, `store`, `edit`, `get`, `archive`, `unarchive`, `search`, `recent`, `check`, `config` and git sync exist now; `upgrade` is deferred. The existing commands are
 `init <path>`, `store "<title>" [--tag <tag>]... [--tags a,b] --body <text>|- [--expiry <when>]`,
-`get <id>`, `search "<query>" [--limit N] [--tag TAG] [--expired]`, `recent [--limit N] [--tag TAG]`,
-`config`, and `config set <key> <value>`.
+`edit <id> [--title T] [--body TEXT|-] [--append TEXT|-] [--tag T]... [--tags a,b] [--expiry WHEN|none]`,
+`get <id>`, `archive <id>`, `unarchive <id>`, `search "<query>" [--limit N] [--tag TAG] [--expired]`, `recent [--limit N] [--tag TAG]`,
+`check`, `config`, and `config set <key> <value>`.
 Names are chosen to be self-explanatory; the intent is that every result names the next command.
 Results are short, because command output beyond a token budget is truncated on Dots.
 

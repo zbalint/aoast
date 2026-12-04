@@ -40,11 +40,22 @@ class NewNote:
 
 @dataclass(frozen=True)
 class StoreResult:
-    """Outcome of `store_note`."""
+    """Outcome of `store_note`, `edit_note`, or `archive_note`."""
 
     note: notes.Note
     short: str
     warnings: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class EditRequest:
+    """Input parameters for `edit_note`."""
+
+    title: str | None = None
+    body: str | None = None
+    append: str | None = None
+    tags: tuple[str, ...] | None = None
+    expiry_text: str | None = None
 
 
 def _resolve_expiry(root: Path, expiry_text: str | None, now: datetime) -> datetime | None:
@@ -68,12 +79,15 @@ def _link_warnings(body: str, existing_ids: Sequence[str]) -> tuple[str, ...]:
     return tuple(warnings)
 
 
-def _duplicate_title_warnings(root: Path, title: str) -> list[str]:
+def _duplicate_title_warnings(
+    root: Path, title: str, *, exclude_id: str | None = None
+) -> list[str]:
     warnings: list[str] = []
     try:
         warnings.extend(index.refresh(root))
         for hit in index.same_title(root, title):
-            warnings.append(f'warning: a note titled "{hit.title}" already exists: {hit.short}')
+            if hit.id != exclude_id:
+                warnings.append(f'warning: a note titled "{hit.title}" already exists: {hit.short}')
     except AoastError as exc:
         warnings.append(f"warning: duplicate-title check skipped ({sync.clean_reason(str(exc))})")
     return warnings
@@ -87,7 +101,7 @@ def store_note(root: Path, request: NewNote) -> StoreResult:
     notes.validate_new(title, request.tags, body)
     expiry = _resolve_expiry(root, request.expiry_text, now)
     warnings = _duplicate_title_warnings(root, title)
-    existing_ids = repo.list_note_ids(root)
+    existing_ids = repo.list_note_ids(root, include_archived=True)
     warnings.extend(_link_warnings(body, existing_ids))
 
     note_id = notes.new_id(now)
@@ -106,6 +120,92 @@ def store_note(root: Path, request: NewNote) -> StoreResult:
     return StoreResult(note=note, short=short, warnings=tuple(warnings))
 
 
+def _validate_edit_request(request: EditRequest) -> None:
+    has_change = any(
+        val is not None
+        for val in (request.title, request.body, request.append, request.tags, request.expiry_text)
+    )
+    if not has_change:
+        raise AoastError("nothing to edit")
+    if request.body is not None and request.append is not None:
+        raise AoastError("cannot pass both --body and --append")
+
+
+def _resolve_edited_body(existing_body: str, request: EditRequest) -> str:
+    if request.body is not None:
+        return request.body.rstrip()
+    if request.append is not None:
+        return f"{existing_body}\n\n{request.append.rstrip()}"
+    return existing_body
+
+
+def _resolve_edited_expiry(
+    root: Path, existing_expiry: datetime | None, expiry_text: str | None, now: datetime
+) -> datetime | None:
+    if expiry_text is None:
+        return existing_expiry
+    if expiry_text == "none":
+        return None
+    return _resolve_expiry(root, expiry_text, now)
+
+
+def edit_note(root: Path, prefix: str, request: EditRequest) -> StoreResult:
+    """Validate, update, and return an existing active note."""
+    _validate_edit_request(request)
+    ids = repo.list_note_ids(root, include_archived=True)
+    note_id = repo.resolve_id(ids, prefix)
+    short = notes.short_id(note_id, ids)
+    located = repo.locate_note(root, note_id)
+    if located is not None and located[1]:
+        raise AoastError(f"{short} is archived; run ./aoast unarchive {short} first")
+    existing = repo.load_note(root, note_id)
+
+    now = timeutil.utcnow()
+    title = request.title.strip() if request.title is not None else existing.title
+    tags = request.tags if request.tags is not None else existing.tags
+    body = _resolve_edited_body(existing.body, request)
+    notes.validate_new(title, tags, body)
+    expiry = _resolve_edited_expiry(root, existing.expiry, request.expiry_text, now)
+
+    warnings: list[str] = []
+    if index.title_key(title) != index.title_key(existing.title):
+        warnings.extend(_duplicate_title_warnings(root, title, exclude_id=note_id))
+    warnings.extend(_link_warnings(body, ids))
+
+    updated_note = notes.Note(
+        id=existing.id,
+        title=title,
+        tags=tags,
+        created=existing.created,
+        updated=timeutil.truncate_seconds(now),
+        expiry=expiry,
+        body=body,
+    )
+    repo.write_note_file(root, updated_note)
+    return StoreResult(note=updated_note, short=short, warnings=tuple(warnings))
+
+
+def archive_note(root: Path, prefix: str, *, archive: bool) -> StoreResult:
+    """Move an existing note between `memory/` and `memory/archive/`."""
+    ids = repo.list_note_ids(root, include_archived=True)
+    note_id = repo.resolve_id(ids, prefix)
+    short = notes.short_id(note_id, ids)
+    located = repo.locate_note(root, note_id)
+    is_archived = located is not None and located[1]
+    if archive and is_archived:
+        raise AoastError(f"{short} is already archived")
+    if not archive and not is_archived:
+        raise AoastError(f"{short} is not archived")
+    note = repo.load_note(root, note_id)
+    repo.move_note(root, note_id, archive=archive)
+    return StoreResult(note=note, short=short, warnings=())
+
+
+def clean_title(title: str) -> str:
+    """Sanitize a note title for terminal display."""
+    return sync.clean_reason(title)
+
+
 def _format_link_line(root: Path, link_text: str, ids: Sequence[str]) -> str:
     try:
         target_id = repo.resolve_id(ids, link_text)
@@ -115,7 +215,9 @@ def _format_link_line(root: Path, link_text: str, ids: Sequence[str]) -> str:
         target = repo.load_note(root, target_id)
     except AoastError:
         return f"links: {link_text} (unreadable)"
-    return f"links: {notes.short_id(target_id, ids)} {target.title}"
+    located = repo.locate_note(root, target_id)
+    suffix = " (archived)" if located is not None and located[1] else ""
+    return f"links: {notes.short_id(target_id, ids)} {clean_title(target.title)}{suffix}"
 
 
 def _backlink_lines(root: Path, note_id: str) -> tuple[list[str], list[str]]:
@@ -135,18 +237,21 @@ def _backlink_lines(root: Path, note_id: str) -> tuple[list[str], list[str]]:
 
 def get_note(root: Path, prefix: str) -> Output:
     """Format a note, its resolved links, and its backlinks for display."""
-    ids = repo.list_note_ids(root)
+    ids = repo.list_note_ids(root, include_archived=True)
     note_id = repo.resolve_id(ids, prefix)
+    located = repo.locate_note(root, note_id)
     note = repo.load_note(root, note_id)
     now = timeutil.utcnow()
 
     lines = [
         f"id: {note.id}",
-        f"title: {note.title}",
+        f"title: {clean_title(note.title)}",
         f"tags: {', '.join(note.tags)}" if note.tags else "tags:",
         f"created: {timeutil.format_utc(note.created)}",
         f"updated: {timeutil.format_utc(note.updated)}",
     ]
+    if located is not None and located[1]:
+        lines.append("archived: yes")
     if note.expiry is not None:
         exp_text = timeutil.format_utc(note.expiry)
         if note.expiry <= now:

@@ -274,3 +274,179 @@ def test_search_offline_rebuild_empty_and_pulled_escape_e2e(
     assert pulled.returncode == 0
     assert "\x1b" not in pulled.stdout
     assert "Evil [31mTitle" in pulled.stdout
+
+
+def test_edit_lifecycle_and_archived_refusal_e2e(
+    workspace: tuple[Path, Path], tmp_path: Path
+) -> None:
+    origin, clone_a = workspace
+    clone_b = clone_origin(origin, tmp_path / "b")
+
+    stored = run_aoast(
+        clone_a,
+        "store",
+        "Initial Title",
+        "--tags",
+        "alpha,beta",
+        "--body",
+        "first",
+        "--expiry",
+        "2999-01-01T00:00:00Z",
+    )
+    assert stored.returncode == 0
+    prefix = _short_id(stored.stdout)
+
+    edited = run_aoast(
+        clone_a,
+        "edit",
+        prefix,
+        "--title",
+        "Renamed Title",
+        "--tags",
+        "gamma",
+        "--body",
+        "replaced",
+    )
+    assert edited.returncode == 0
+    assert f"Edited {prefix}: Renamed Title\n" in edited.stdout
+
+    got_b = run_aoast(clone_b, "get", prefix)
+    assert got_b.returncode == 0
+    assert "title: Renamed Title\n" in got_b.stdout
+    assert "tags: gamma\n" in got_b.stdout
+    assert "replaced\n" in got_b.stdout
+
+    appended = run_aoast(
+        clone_b, "edit", prefix, "--append", "second", "--tags", "", "--expiry", "none"
+    )
+    assert appended.returncode == 0
+
+    got_a = run_aoast(clone_a, "get", prefix)
+    assert "tags:\n" in got_a.stdout
+    assert "expiry:" not in got_a.stdout
+    assert "replaced\n\nsecond\n" in got_a.stdout
+
+    assert run_aoast(clone_a, "archive", prefix).returncode == 0
+    arch_edit = run_aoast(clone_a, "edit", prefix, "--title", "Fail")
+    assert arch_edit.returncode == 1
+    assert "is archived; run ./aoast unarchive" in arch_edit.stderr
+
+
+def test_archive_unarchive_and_offline_convergence_e2e(
+    workspace: tuple[Path, Path], tmp_path: Path
+) -> None:
+    origin, clone_a = workspace
+    clone_b = clone_origin(origin, tmp_path / "b")
+
+    stored = run_aoast(clone_a, "store", "Archivable", "--body", "unique_arch_body")
+    prefix = _short_id(stored.stdout)
+    assert run_aoast(clone_b, "get", prefix).returncode == 0
+
+    arch_a = run_aoast(clone_a, "archive", prefix)
+    assert arch_a.returncode == 0
+    assert f"Archived {prefix}: Archivable\n" in arch_a.stdout
+
+    assert "No notes found." in run_aoast(clone_a, "search", "unique_arch_body").stdout
+    assert "No notes found." in run_aoast(clone_b, "search", "unique_arch_body").stdout
+    assert "No notes found." in run_aoast(clone_b, "recent").stdout
+    assert "archived: yes\n" in run_aoast(clone_b, "get", prefix).stdout
+
+    unarch = run_aoast(clone_b, "unarchive", prefix)
+    assert unarch.returncode == 0
+    assert f"Unarchived {prefix}: Archivable\n" in unarch.stdout
+    assert "Archivable" in run_aoast(clone_a, "search", "unique_arch_body").stdout
+
+    # Offline archive in clone_b while clone_a archives online -> converges silently
+    origin_off = origin.with_name("origin.off")
+    origin.rename(origin_off)
+    assert run_aoast(clone_b, "archive", prefix).returncode == 0
+    origin_off.rename(origin)
+
+    assert run_aoast(clone_a, "archive", prefix).returncode == 0
+    conv_b = run_aoast(clone_b, "store", "After", "--body", "converged")
+    assert conv_b.returncode == 0
+    assert conv_b.stderr == ""
+    assert run_aoast(clone_a, "check").returncode == 0
+    assert git(clone_a, "status", "--porcelain") == ""
+    assert git(clone_a, "rev-list", "--count", "origin/main..HEAD") == "0"
+    assert git(clone_b, "status", "--porcelain") == ""
+    assert git(clone_b, "rev-list", "--count", "origin/main..HEAD") == "0"
+    assert git(clone_b, "rev-list", "--count", "HEAD..origin/main") == "0"
+
+
+def test_edit_archive_and_edit_edit_divergence_e2e(
+    workspace: tuple[Path, Path], tmp_path: Path
+) -> None:
+    origin, clone_a = workspace
+    clone_b = clone_origin(origin, tmp_path / "b")
+
+    stored = run_aoast(clone_a, "store", "Diverge Note", "--body", "v1")
+    prefix = _short_id(stored.stdout)
+    assert run_aoast(clone_b, "get", prefix).returncode == 0
+
+    # Edit in offline clone_b + archive in online clone_a -> edit lands in archived file
+    origin_off = origin.with_name("origin.off")
+    origin.rename(origin_off)
+    assert run_aoast(clone_b, "edit", prefix, "--body", "edited offline").returncode == 0
+    origin_off.rename(origin)
+
+    assert run_aoast(clone_a, "archive", prefix).returncode == 0
+    synced = run_aoast(clone_b, "get", prefix)
+    assert synced.returncode == 0
+    assert "archived: yes\n" in synced.stdout
+    assert "edited offline\n" in synced.stdout
+
+    # Edit/edit divergence on an active note -> sync warning + check reports diverged
+    assert run_aoast(clone_b, "unarchive", prefix).returncode == 0
+    assert run_aoast(clone_a, "get", prefix).returncode == 0
+
+    origin.rename(origin_off)
+    assert run_aoast(clone_b, "edit", prefix, "--body", "branch B").returncode == 0
+    origin_off.rename(origin)
+
+    assert run_aoast(clone_a, "edit", prefix, "--body", "branch A").returncode == 0
+    chk = run_aoast(clone_b, "check")
+    assert chk.returncode == 0
+    assert "warning: could not sync with origin (rebase onto origin/main failed" in chk.stderr
+    assert "diverged: 1 local commits not pushed (sync conflict; see the guide)" in chk.stdout
+
+
+def test_check_problems_rebuild_killed_archive_and_stray_tmp_e2e(
+    workspace: tuple[Path, Path],
+) -> None:
+    origin, clone = workspace
+    exp_id = "019a0000-0001-7000-8000-000000000001"
+    bad_id = "019a0000-0002-7000-8000-000000000002"
+    (clone / "memory").mkdir(parents=True, exist_ok=True)
+    (clone / "memory" / f"{exp_id}.md").write_text(
+        f"---\nid: {exp_id}\ntitle: Past Note\ntags: []\n"
+        "created: 2020-01-01T00:00:00Z\nupdated: 2020-01-01T00:00:00Z\n"
+        "expiry: 2020-01-02T00:00:00Z\n---\nsee [[deadbeef]]\n",
+        encoding="utf-8",
+    )
+    (clone / "memory" / f"{bad_id}.md").write_text("corrupt", encoding="utf-8")
+
+    # Note to be killed-archived (moved on disk, uncommitted) and stray .tmp
+    stored = run_aoast(clone, "store", "Move Me", "--body", "body")
+    move_id = next(
+        p.stem for p in (clone / "memory").glob("*.md") if p.stem not in {exp_id, bad_id}
+    )
+    (clone / "memory" / "archive").mkdir(exist_ok=True)
+    (clone / "memory" / f"{move_id}.md").rename(clone / "memory" / "archive" / f"{move_id}.md")
+    (clone / "memory" / f".{move_id}.md.tmp").write_text("stray", encoding="utf-8")
+
+    # Delete index.db -> check still works
+    (clone / ".aoast" / "index.db").unlink(missing_ok=True)
+    chk = run_aoast(clone, "check")
+    assert chk.returncode == 0
+    assert f"broken link {exp_id[:13]} -> [[deadbeef]]: no such note\n" in chk.stdout
+    assert f"expired {exp_id[:13]}: Past Note (2020-01-02)\n" in chk.stdout
+    assert f"unreadable {bad_id}:" in chk.stdout
+    assert f"uncommitted memory/.{move_id}.md.tmp (not saved: not a valid note)\n" in chk.stdout
+    assert "\nNext: ./aoast get " in chk.stdout
+
+    # Killed archive was committed and pushed; stray .tmp was not
+    tree = git(origin, "ls-tree", "-r", "--name-only", "main")
+    assert f"memory/archive/{move_id}.md" in tree
+    assert f".{move_id}.md.tmp" not in tree
+    _ = stored

@@ -5,14 +5,17 @@ GUIDE = (
     "\n"
     "Commands:\n"
     '  ./aoast store "<title>" --tags a,b --body "<text>"   save a note; --body - reads the text from stdin\n'
+    "  ./aoast edit <id> [--title T] [--body TEXT|-] [--append TEXT|-] [--tags a,b] [--expiry WHEN|none]\n"
     "  ./aoast get <id>                                     show a note; <id> is any prefix of 8 or more hex digits\n"
+    "  ./aoast archive <id> / ./aoast unarchive <id>        retire a note to memory/archive/ or restore it\n"
     '  ./aoast search "<query>" [--tag t] [--limit N]       search notes; add --expired to include expired notes\n'
     "  ./aoast recent [--tag t] [--limit N]                 show recently updated notes\n"
+    "  ./aoast check                                        publish pending changes, pull, rebuild index, report problems\n"
     "  ./aoast config set timezone <IANA name>              set the time zone once, e.g. Europe/Budapest\n"
     "\n"
     "Notes are Markdown files in memory/. Link a note to another with [[<id>]] in the body.\n"
     "Add --expiry <YYYY-MM-DD> to a note that is true only for a while (needs the time zone set).\n"
-    "store, get, search, recent and config set sync with the remote by themselves: never run git for memory yourself.\n"
-    'The line "warning: saved locally but not pushed" means a note is saved but not pushed yet; the next store or config set pushes it.\n'
-    "Edit and archive are not available in this version.\n"
+    "store, edit, archive, unarchive, get, search, recent, check and config set sync with the remote by themselves: never run git for memory yourself.\n"
+    'The line "warning: saved locally but not pushed" means a note is saved but not pushed yet; the next write command or check pushes it.\n'
+    'If "warning: could not sync with origin (rebase ... failed)" is followed by "diverged" in check, two agents edited the same note and an owner must resolve it.\n'
 )

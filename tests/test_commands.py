@@ -162,14 +162,14 @@ def test_store_and_get_list_note_ids_once_each(
     calls = 0
     real_list = repo.list_note_ids
 
-    def counting_list(root: Path) -> list[str]:
+    def counting_list(root: Path, *, include_archived: bool = False) -> list[str]:
         nonlocal calls
         calls += 1
-        return real_list(root)
+        return real_list(root, include_archived=include_archived)
 
     monkeypatch.setattr(repo, "list_note_ids", counting_list)
     res1 = commands.store_note(clone, commands.NewNote(title="Target 1", tags=(), body="body 1"))
-    assert calls == 2
+    assert calls == 3
 
     res2 = commands.store_note(clone, commands.NewNote(title="Target 2", tags=(), body="body 2"))
     res3 = commands.store_note(
@@ -183,17 +183,17 @@ def test_store_and_get_list_note_ids_once_each(
 
     calls = 0
     out = commands.get_note(clone, res3.note.id)
-    assert calls == 2
+    assert calls == 3
     assert "Target 1\n" in out.text
     assert "Target 2\n" in out.text
 
     calls = 0
     commands.search_notes(clone, "Target")
-    assert calls == 1
+    assert calls == 2
 
     calls = 0
     commands.recent_notes(clone)
-    assert calls == 1
+    assert calls == 2
 
 
 class _RecordingBuffer(io.BytesIO):

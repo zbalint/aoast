@@ -22,15 +22,22 @@ def find_root() -> Path:
     raise AoastError("not inside an aoast repository: run ./aoast from the private repository")
 
 
+def _dir_state(path: Path, label: str) -> tuple[Path, bool]:
+    if path.is_symlink():
+        raise AoastError(f"{label} directory must not be a symbolic link: {path}")
+    if not path.exists():
+        return path, False
+    if not path.is_dir():
+        raise AoastError(f"{label} path is not a directory: {path}")
+    return path, True
+
+
 def _memory_dir_state(root: Path) -> tuple[Path, bool]:
-    memory_dir = root / "memory"
-    if memory_dir.is_symlink():
-        raise AoastError(f"memory directory must not be a symbolic link: {memory_dir}")
-    if not memory_dir.exists():
-        return memory_dir, False
-    if not memory_dir.is_dir():
-        raise AoastError(f"memory path is not a directory: {memory_dir}")
-    return memory_dir, True
+    return _dir_state(root / "memory", "memory")
+
+
+def _archive_dir_state(root: Path) -> tuple[Path, bool]:
+    return _dir_state(root / "memory" / "archive", "archive")
 
 
 def _is_note_file(entry: Path) -> bool:
@@ -41,12 +48,21 @@ def _is_note_file(entry: Path) -> bool:
     )
 
 
-def list_note_ids(root: Path) -> list[str]:
+def _scan_note_dir(directory: Path) -> list[str]:
+    return [entry.stem for entry in directory.iterdir() if _is_note_file(entry)]
+
+
+def list_note_ids(root: Path, *, include_archived: bool = False) -> list[str]:
     """Return sorted canonical note ids found as regular `.md` files in `memory/`."""
     memory_dir, exists = _memory_dir_state(root)
     if not exists:
         return []
-    return sorted(entry.stem for entry in memory_dir.iterdir() if _is_note_file(entry))
+    ids = set(_scan_note_dir(memory_dir))
+    if include_archived:
+        archive_dir, archive_exists = _archive_dir_state(root)
+        if archive_exists:
+            ids.update(_scan_note_dir(archive_dir))
+    return sorted(ids)
 
 
 def resolve_id(ids: Sequence[str], prefix: str) -> str:
@@ -73,7 +89,7 @@ def _ensure_regular_fd(fd: int, path: Path) -> None:
 
 def _open_regular(path: Path) -> int:
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except OSError as exc:
         raise AoastError(f"cannot read {path}: {exc}") from exc
     _ensure_regular_fd(fd, path)
@@ -91,9 +107,33 @@ def _read_capped(fd: int, path: Path) -> bytes:
     return data
 
 
-def load_note(root: Path, note_id: str) -> notes.Note:
-    """Load and parse `memory/<note_id>.md`, refusing symlinks and oversized files."""
-    path = root / "memory" / f"{note_id}.md"
+def _is_regular_lstat(path: Path) -> bool:
+    try:
+        st = path.lstat()
+    except FileNotFoundError:
+        return False
+    return stat.S_ISREG(st.st_mode)
+
+
+def locate_note(root: Path, note_id: str) -> tuple[Path, bool] | None:
+    """Return `(path, is_archived)` for `note_id`, preferring regular `memory/` over archive."""
+    memory_dir, mem_exists = _memory_dir_state(root)
+    if not mem_exists:
+        return None
+    active_path = memory_dir / f"{note_id}.md"
+    if _is_regular_lstat(active_path):
+        return active_path, False
+    archive_dir, arch_exists = _archive_dir_state(root)
+    if not arch_exists:
+        return None
+    archived_path = archive_dir / f"{note_id}.md"
+    if _is_regular_lstat(archived_path):
+        return archived_path, True
+    return None
+
+
+def load_note_at(path: Path, note_id: str) -> notes.Note:
+    """Load and parse a note file at `path`, refusing symlinks, oversized files, and id mismatch."""
     fd = _open_regular(path)
     raw = _read_capped(fd, path)
     try:
@@ -104,6 +144,13 @@ def load_note(root: Path, note_id: str) -> notes.Note:
     if note.id != note_id:
         raise AoastError(f"{path}: front-matter id {note.id!r} does not match filename")
     return note
+
+
+def load_note(root: Path, note_id: str) -> notes.Note:
+    """Load and parse `memory/<note_id>.md` (or `memory/archive/<note_id>.md`), refusing symlinks."""
+    located = locate_note(root, note_id)
+    path = located[0] if located is not None else root / "memory" / f"{note_id}.md"
+    return load_note_at(path, note_id)
 
 
 def _remove_temp(tmp_path: Path, path: Path, exc: OSError) -> AoastError:
@@ -144,3 +191,42 @@ def write_note_file(root: Path, note: notes.Note) -> None:
         memory_dir.mkdir(exist_ok=True)
     final_path = memory_dir / f"{note.id}.md"
     write_bytes_atomic(final_path, notes.render_note(note).encode("utf-8"))
+
+
+def _require_regular_source(src: Path) -> None:
+    try:
+        st = src.lstat()
+    except FileNotFoundError as exc:
+        raise AoastError(f"missing source note: {src}") from exc
+    if not stat.S_ISREG(st.st_mode):
+        raise AoastError(f"source note is not a regular file: {src}")
+
+
+def _require_absent_dest(dst: Path) -> None:
+    try:
+        dst.lstat()
+    except FileNotFoundError:
+        return
+    raise AoastError(f"destination already exists: {dst}")
+
+
+def move_note(root: Path, note_id: str, *, archive: bool) -> None:
+    """Move `note_id` between `memory/` and `memory/archive/` using `os.rename`."""
+    memory_dir, mem_exists = _memory_dir_state(root)
+    if not mem_exists:
+        raise AoastError(f"missing source note: {memory_dir / f'{note_id}.md'}")
+    archive_dir, _ = _archive_dir_state(root)
+    filename = f"{note_id}.md"
+    src, dst = (
+        (memory_dir / filename, archive_dir / filename)
+        if archive
+        else (archive_dir / filename, memory_dir / filename)
+    )
+    _require_regular_source(src)
+    if archive:
+        archive_dir.mkdir(exist_ok=True)
+    _require_absent_dest(dst)
+    try:
+        os.rename(src, dst)
+    except OSError as exc:
+        raise AoastError(f"cannot move {src} to {dst}: {exc}") from exc

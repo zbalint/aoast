@@ -1,0 +1,313 @@
+"""Repository health check (`aoast check`) and pending-change recovery."""
+
+from bisect import bisect_left
+from dataclasses import dataclass
+from datetime import datetime
+import os
+from pathlib import Path
+import stat
+
+# Local git ls-files -z invocation only.
+import subprocess  # nosec B404
+
+from aoast import commands, config, gitsync, index, notes, repo, sync, timeutil
+from aoast.errors import AoastError
+
+_MAX_PROBLEMS = 50
+_CONFIG_REL = ".aoast/config.toml"
+_SKIP_PREFIX = "warning: skipped unreadable note "
+
+
+@dataclass(frozen=True)
+class _Problem:
+    kind: str
+    item_id: str
+    line: str
+    next_cmd: str
+
+
+def _short_for(note_id: str, sorted_ids: tuple[str, ...]) -> str:
+    idx = bisect_left(sorted_ids, note_id)
+    start = max(0, idx - 1)
+    end = min(len(sorted_ids), idx + 2)
+    return notes.short_id(note_id, sorted_ids[start:end])
+
+
+def _exec_ls_files_z(root: Path) -> subprocess.CompletedProcess[bytes]:
+    cmd = [
+        "git",
+        "ls-files",
+        "-z",
+        "--modified",
+        "--deleted",
+        "--others",
+        "--exclude-standard",
+        "--",
+        "memory",
+        _CONFIG_REL,
+    ]
+    try:
+        # Fixed git binary with argument list, no shell.
+        return subprocess.run(  # nosec B603, B607
+            cmd,
+            cwd=root,
+            capture_output=True,
+            check=False,
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+            stdin=subprocess.DEVNULL,
+            timeout=gitsync.GIT_TIMEOUT_SECONDS,
+        )
+    except FileNotFoundError as exc:
+        raise AoastError("git executable not found") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise AoastError(f"git command timed out after {gitsync.GIT_TIMEOUT_SECONDS}s") from exc
+
+
+def _git_ls_files_z(root: Path) -> list[bytes]:
+    result = _exec_ls_files_z(root)
+    if result.returncode != 0:
+        detail = result.stderr.decode("utf-8", errors="replace").strip()
+        raise AoastError(detail or f"git ls-files failed with exit code {result.returncode}")
+    return [entry for entry in result.stdout.split(b"\x00") if entry]
+
+
+def _parse_candidate_note_id(rel_path: str) -> str | None:
+    prefix = "memory/archive/" if rel_path.startswith("memory/archive/") else "memory/"
+    name = rel_path.removeprefix(prefix)
+    if "/" in name or not name.endswith(".md"):
+        return None
+    stem = name[:-3]
+    return stem if notes.is_canonical_id(stem) else None
+
+
+def _validate_note_file(path: Path, note_id: str) -> bool:
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return True
+    try:
+        repo.load_note_at(path, note_id)
+    except AoastError:
+        return False
+    return True
+
+
+def _is_valid_config_candidate(root: Path) -> bool:
+    cfg_path = root / _CONFIG_REL
+    if cfg_path.is_symlink():
+        return False
+    try:
+        config.load(root)
+    except AoastError:
+        return False
+    return True
+
+
+def _is_publishable_candidate(root: Path, rel_path: str) -> bool:
+    if rel_path == _CONFIG_REL:
+        return _is_valid_config_candidate(root)
+    note_id = _parse_candidate_note_id(rel_path)
+    if note_id is None:
+        return False
+    return _validate_note_file(root / rel_path, note_id)
+
+
+def _classify_pending(root: Path) -> tuple[list[str], list[_Problem]]:
+    valid_paths: list[str] = []
+    uncommitted: list[_Problem] = []
+    for raw_entry in _git_ls_files_z(root):
+        try:
+            rel_path = raw_entry.decode("utf-8")
+        except UnicodeDecodeError:
+            bad = sync.clean_reason(raw_entry.decode("utf-8", errors="replace"))
+            uncommitted.append(
+                _Problem(
+                    "uncommitted",
+                    bad,
+                    f"uncommitted {bad} (not saved: not a valid note)",
+                    "./aoast check",
+                )
+            )
+            continue
+        if _is_publishable_candidate(root, rel_path):
+            valid_paths.append(rel_path)
+        else:
+            clean = sync.clean_reason(rel_path)
+            uncommitted.append(
+                _Problem(
+                    "uncommitted",
+                    clean,
+                    f"uncommitted {clean} (not saved: not a valid note)",
+                    "./aoast check",
+                )
+            )
+    return valid_paths, uncommitted
+
+
+def _parse_rebuild_warning(warning: str) -> _Problem:
+    rest = warning.removeprefix(_SKIP_PREFIX)
+    note_id, reason_part = rest.split(" (", 1)
+    reason = reason_part[:-1]
+    return _Problem(
+        "unreadable", note_id, f"unreadable {note_id}: {reason}", f"./aoast get {note_id}"
+    )
+
+
+def _list_archive_ids(root: Path) -> list[str]:
+    archive_dir = root / "memory" / "archive"
+    if not archive_dir.is_dir() or archive_dir.is_symlink():
+        return []
+    return sorted(
+        entry.stem
+        for entry in archive_dir.iterdir()
+        if stat.S_ISREG(entry.lstat().st_mode)
+        and entry.suffix == ".md"
+        and notes.is_canonical_id(entry.stem)
+    )
+
+
+def _archive_problems(
+    root: Path, listed_ids: tuple[str, ...], active_ids: set[str], archive_ids: list[str]
+) -> list[_Problem]:
+    problems: list[_Problem] = []
+    archive_dir = root / "memory" / "archive"
+    for note_id in archive_ids:
+        if note_id in active_ids:
+            short = _short_for(note_id, listed_ids)
+            problems.append(
+                _Problem("duplicate", note_id, f"duplicate {note_id}", f"./aoast get {short}")
+            )
+        try:
+            repo.load_note_at(archive_dir / f"{note_id}.md", note_id)
+        except AoastError as exc:
+            reason = sync.clean_reason(str(exc))
+            problems.append(
+                _Problem(
+                    "unreadable",
+                    note_id,
+                    f"unreadable {note_id}: {reason}",
+                    f"./aoast get {note_id}",
+                )
+            )
+    return problems
+
+
+def _expired_problems(snapshot: index.CheckSnapshot, now: datetime) -> list[_Problem]:
+    cutoff = timeutil.format_utc(now)
+    problems: list[_Problem] = []
+    for note in snapshot.notes:
+        if note.expiry is not None and note.expiry <= cutoff:
+            short = _short_for(note.id, snapshot.listed_ids)
+            title = commands.clean_title(note.title)
+            problems.append(
+                _Problem(
+                    "expired",
+                    note.id,
+                    f"expired {short}: {title} ({note.expiry[:10]})",
+                    f"./aoast archive {short}",
+                )
+            )
+    return problems
+
+
+def _classify_link_target(
+    target: str,
+    compact_keys: list[str],
+    compact_pairs: list[tuple[str, str]],
+    archived_only: set[str],
+) -> str | None:
+    lo = bisect_left(compact_keys, target)
+    hi = bisect_left(compact_keys, target + "g")
+    matches = hi - lo
+    if matches == 0:
+        return "no such note"
+    if matches > 1:
+        return "ambiguous"
+    if compact_pairs[lo][1] in archived_only:
+        return "archived"
+    return None
+
+
+def _broken_link_problems(snapshot: index.CheckSnapshot, archived_only: set[str]) -> list[_Problem]:
+    compact_pairs = sorted((nid.replace("-", ""), nid) for nid in snapshot.listed_ids)
+    compact_keys = [pair[0] for pair in compact_pairs]
+    problems: list[_Problem] = []
+    for src_id, target in snapshot.links:
+        reason = _classify_link_target(target, compact_keys, compact_pairs, archived_only)
+        if reason is None:
+            continue
+        short = _short_for(src_id, snapshot.listed_ids)
+        problems.append(
+            _Problem(
+                "broken link",
+                f"{src_id}:{target}",
+                f"broken link {short} -> [[{target}]]: {reason}",
+                f"./aoast get {short}",
+            )
+        )
+    return problems
+
+
+def _diverged_problem(root: Path) -> _Problem | None:
+    try:
+        branch = gitsync.run_git(root, "symbolic-ref", "--short", "-q", "HEAD")
+        remote_ref = f"refs/remotes/origin/{branch}"
+        found = gitsync.run_git(root, "for-each-ref", "--format=%(refname)", remote_ref)
+        if found != remote_ref:
+            return None
+        ahead = int(gitsync.run_git(root, "rev-list", "--count", f"{remote_ref}..HEAD"))
+    except AoastError:
+        return None
+    if ahead <= 0:
+        return None
+    return _Problem(
+        "diverged",
+        "",
+        f"diverged: {ahead} local commits not pushed (sync conflict; see the guide)",
+        "./aoast check",
+    )
+
+
+def _format_report(total_notes: int, archived_count: int, problems: list[_Problem]) -> str:
+    lines = [f"Checked {total_notes} notes ({archived_count} archived)."]
+    if not problems:
+        lines.append("No problems.")
+        return "\n".join(lines) + "\n"
+    ordered = sorted(problems, key=lambda p: (p.kind, p.item_id, p.line))
+    lines.extend(p.line for p in ordered[:_MAX_PROBLEMS])
+    if len(ordered) > _MAX_PROBLEMS:
+        lines.append(f"and {len(ordered) - _MAX_PROBLEMS} more")
+    lines.append(f"{len(ordered)} problems.")
+    lines.append(f"Next: {ordered[0].next_cmd}")
+    return "\n".join(lines) + "\n"
+
+
+def check_repository(root: Path, now: datetime) -> commands.Output:
+    """Publish valid pending changes, pull, rebuild the index, and report problems."""
+    warnings: list[str] = []
+    valid_paths, uncommitted = _classify_pending(root)
+    if valid_paths:
+        publish_warn = sync.publish(root, valid_paths, "Check: save pending changes")
+        if publish_warn is not None:
+            warnings.append(publish_warn)
+    pull_warn = sync.pull(root)
+    if pull_warn is not None:
+        warnings.append(pull_warn)
+
+    rebuild_warnings = index.rebuild(root)
+    snapshot = index.read_check_snapshot(root)
+    active_ids = set(repo.list_note_ids(root))
+    archive_ids = _list_archive_ids(root)
+    archived_only = set(archive_ids) - active_ids
+
+    problems = [*uncommitted]
+    problems.extend(_parse_rebuild_warning(w) for w in rebuild_warnings)
+    problems.extend(_archive_problems(root, snapshot.listed_ids, active_ids, archive_ids))
+    problems.extend(_expired_problems(snapshot, now))
+    problems.extend(_broken_link_problems(snapshot, archived_only))
+    diverged = _diverged_problem(root)
+    if diverged is not None:
+        problems.append(diverged)
+
+    text = _format_report(len(snapshot.listed_ids), len(archived_only), problems)
+    return commands.Output(text=text, warnings=tuple(warnings))

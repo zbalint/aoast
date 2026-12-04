@@ -141,6 +141,24 @@ class Hit:
 
 
 @dataclass(frozen=True)
+class CheckNote:
+    """Indexed note metadata needed by repository health checks."""
+
+    id: str
+    title: str
+    expiry: str | None
+
+
+@dataclass(frozen=True)
+class CheckSnapshot:
+    """Read-only index snapshot for repository health checks."""
+
+    listed_ids: tuple[str, ...]
+    notes: tuple[CheckNote, ...]
+    links: tuple[tuple[str, str], ...]
+
+
+@dataclass(frozen=True)
 class _NoteStat:
     id: str
     size: int
@@ -199,7 +217,8 @@ def _replace_controls(text: str) -> str:
     return "".join(" " if unicodedata.category(ch) in _CONTROL_CATEGORIES else ch for ch in text)
 
 
-def _title_key(title: str) -> str:
+def title_key(title: str) -> str:
+    """Return the normalized, casefolded title key used for duplicate-title matching."""
     normalized = unicodedata.normalize("NFKC", _replace_controls(title)).casefold()
     return " ".join(normalized.split())
 
@@ -252,7 +271,7 @@ def _insert_note_rows(conn: sqlite3.Connection, note: notes.Note, meta: _NoteSta
             meta.size,
             meta.mtime_ns,
             clean_title,
-            _title_key(note.title),
+            title_key(note.title),
             ",".join(note.tags),
             timeutil.format_utc(note.updated),
             expiry_text,
@@ -304,9 +323,10 @@ def _delete_stale_rows(
 
 
 def _sync_notes(conn: sqlite3.Connection, root: Path) -> list[str]:
-    listed_ids = repo.list_note_ids(root)
+    listed_ids = repo.list_note_ids(root, include_archived=True)
     _sync_listed(conn, listed_ids)
-    disk_stats = _stat_notes(root, listed_ids)
+    active_ids = repo.list_note_ids(root)
+    disk_stats = _stat_notes(root, active_ids)
     db_rows = {
         row[0]: (row[1], row[2], row[3])
         for row in conn.execute("SELECT id, rowid, size, mtime_ns FROM note")
@@ -336,6 +356,12 @@ def _rebuild_once(db_path: Path, root: Path) -> list[str]:
         return _run_refresh(db_path, root)
     except (sqlite3.Error, _VersionMismatchError) as exc:
         raise AoastError(f"search index failed: {exc}") from exc
+
+
+def rebuild(root: Path) -> list[str]:
+    """Remove existing index files and rebuild the index from disk."""
+    _remove_index_files(_db_path(root))
+    return refresh(root)
 
 
 def refresh(root: Path) -> list[str]:
@@ -443,4 +469,23 @@ def backlinks(root: Path, note_id: str) -> list[Hit]:
 
 def same_title(root: Path, title: str) -> list[Hit]:
     """Return up to `SAME_TITLE_MAX` indexed notes with the same normalized title."""
-    return _query_rows(root, _SAME_TITLE_SQL, (_title_key(title), SAME_TITLE_MAX))
+    return _query_rows(root, _SAME_TITLE_SQL, (title_key(title), SAME_TITLE_MAX))
+
+
+def read_check_snapshot(root: Path) -> CheckSnapshot:
+    """Return listed ids, active note metadata, and link pairs from the index."""
+    db_path = _db_path(root)
+    try:
+        with closing(sqlite3.connect(db_path)) as conn:
+            listed_ids = tuple(row[0] for row in conn.execute("SELECT id FROM listed ORDER BY id"))
+            note_rows = tuple(
+                CheckNote(id=row[0], title=row[1], expiry=row[2])
+                for row in conn.execute("SELECT id, title, expiry FROM note ORDER BY id")
+            )
+            link_rows = tuple(
+                (row[0], row[1])
+                for row in conn.execute("SELECT src, target FROM link ORDER BY src, target")
+            )
+    except sqlite3.Error as exc:
+        raise AoastError(f"search index failed: {exc}") from exc
+    return CheckSnapshot(listed_ids=listed_ids, notes=note_rows, links=link_rows)

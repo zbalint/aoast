@@ -185,3 +185,183 @@ def test_memory_path_errors_for_symlink_and_regular_file(tmp_path: Path) -> None
     note = _sample_note(_ID_A)
     with pytest.raises(AoastError, match="memory path is not a directory"):
         repo.write_note_file(clone, note)
+
+
+def test_list_note_ids_with_archive_dedupes_and_rejects_bad_archive_dir(tmp_path: Path) -> None:
+    clone = init_clone(tmp_path / "clone")
+    assert repo.list_note_ids(clone, include_archived=True) == []
+
+    repo.write_note_file(clone, _sample_note(_ID_A))
+    assert repo.list_note_ids(clone, include_archived=True) == [_ID_A]
+
+    arch = clone / "memory" / "archive"
+    arch.mkdir()
+    (arch / f"{_ID_A}.md").write_text(notes.render_note(_sample_note(_ID_A)), encoding="utf-8")
+    (arch / f"{_ID_B}.md").write_text(notes.render_note(_sample_note(_ID_B)), encoding="utf-8")
+    assert repo.list_note_ids(clone, include_archived=False) == [_ID_A]
+    assert repo.list_note_ids(clone, include_archived=True) == [_ID_A, _ID_B]
+
+    arch_bad = init_clone(tmp_path / "bad_arch")
+    (arch_bad / "memory").mkdir()
+    (arch_bad / "memory" / "archive").symlink_to(tmp_path / "nowhere")
+    with pytest.raises(AoastError, match="archive directory must not be a symbolic link"):
+        repo.list_note_ids(arch_bad, include_archived=True)
+
+    (arch_bad / "memory" / "archive").unlink()
+    (arch_bad / "memory" / "archive").write_text("file", encoding="utf-8")
+    with pytest.raises(AoastError, match="archive path is not a directory"):
+        repo.list_note_ids(arch_bad, include_archived=True)
+
+
+def test_locate_and_load_note_archive_fallback(tmp_path: Path) -> None:
+    clone = init_clone(tmp_path / "clone")
+    assert repo.locate_note(clone, _ID_A) is None
+
+    (clone / "memory").mkdir()
+    assert repo.locate_note(clone, _ID_A) is None
+
+    arch = clone / "memory" / "archive"
+    arch.mkdir()
+    assert repo.locate_note(clone, _ID_A) is None
+    note_b = _sample_note(_ID_B)
+    (arch / f"{_ID_B}.md").write_text(notes.render_note(note_b), encoding="utf-8")
+    assert repo.locate_note(clone, _ID_B) == (arch / f"{_ID_B}.md", True)
+    assert repo.load_note(clone, _ID_B) == note_b
+
+    # Active takes precedence when present in both
+    note_b_active = notes.Note(
+        id=_ID_B,
+        title="Active Copy",
+        tags=(),
+        created=_STAMP,
+        updated=_STAMP,
+        expiry=None,
+        body="active",
+    )
+    repo.write_note_file(clone, note_b_active)
+    assert repo.locate_note(clone, _ID_B) == (clone / "memory" / f"{_ID_B}.md", False)
+    assert repo.load_note(clone, _ID_B) == note_b_active
+
+
+def test_move_note_archive_unarchive_and_refusals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clone = init_clone(tmp_path / "clone")
+    with pytest.raises(AoastError, match="missing source note"):
+        repo.move_note(clone, _ID_A, archive=True)
+
+    note = _sample_note(_ID_A)
+    repo.write_note_file(clone, note)
+    repo.move_note(clone, _ID_A, archive=True)
+    assert not (clone / "memory" / f"{_ID_A}.md").exists()
+    assert (clone / "memory" / "archive" / f"{_ID_A}.md").is_file()
+
+    # Existing destination refused
+    repo.write_note_file(clone, note)
+    with pytest.raises(AoastError, match="destination already exists"):
+        repo.move_note(clone, _ID_A, archive=True)
+
+    # Unarchive refused while active copy exists
+    with pytest.raises(AoastError, match="destination already exists"):
+        repo.move_note(clone, _ID_A, archive=False)
+
+    (clone / "memory" / f"{_ID_A}.md").unlink()
+    repo.move_note(clone, _ID_A, archive=False)
+    assert (clone / "memory" / f"{_ID_A}.md").is_file()
+    assert not (clone / "memory" / "archive" / f"{_ID_A}.md").exists()
+
+    # Missing source on unarchive
+    with pytest.raises(AoastError, match="missing source note"):
+        repo.move_note(clone, _ID_A, archive=False)
+
+    # Non-regular source refused (directory)
+    dir_id = "019ae4f1-2345-7000-8000-000000000099"
+    (clone / "memory" / f"{dir_id}.md").mkdir()
+    with pytest.raises(AoastError, match="not a regular file"):
+        repo.move_note(clone, dir_id, archive=True)
+
+    # Symlinked archive dir refused
+    (clone / "memory" / "archive").rmdir()
+    outside = tmp_path / "outside_arch"
+    outside.mkdir()
+    (clone / "memory" / "archive").symlink_to(outside)
+    with pytest.raises(AoastError, match="archive directory must not be a symbolic link"):
+        repo.move_note(clone, _ID_A, archive=True)
+    assert list(outside.iterdir()) == []
+
+    # os.rename OSError mapped to AoastError
+    (clone / "memory" / "archive").unlink()
+
+    def fail_rename(_src: Path, _dst: Path) -> None:
+        raise OSError("rename failed")
+
+    monkeypatch.setattr(os, "rename", fail_rename)
+    with pytest.raises(AoastError, match="cannot move"):
+        repo.move_note(clone, _ID_A, archive=True)
+
+
+def test_load_note_maps_fstat_and_fdopen_oserror(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clone = init_clone(tmp_path / "clone")
+    repo.write_note_file(clone, _sample_note(_ID_A))
+
+    def fail_fstat(_fd: int) -> os.stat_result:
+        raise OSError("fstat failed")
+
+    monkeypatch.setattr(os, "fstat", fail_fstat)
+    with pytest.raises(AoastError, match="fstat failed"):
+        repo.load_note(clone, _ID_A)
+
+    monkeypatch.undo()
+
+    def fail_fdopen(_fd: int, _mode: str) -> object:
+        os.close(_fd)
+        raise OSError("fdopen failed")
+
+    monkeypatch.setattr(os, "fdopen", fail_fdopen)
+    with pytest.raises(AoastError, match="fdopen failed"):
+        repo.load_note(clone, _ID_A)
+
+
+def test_fifo_and_dir_in_archive_and_locate_note_skips_fifo(tmp_path: Path) -> None:
+    clone = init_clone(tmp_path / "clone")
+    repo.write_note_file(clone, _sample_note(_ID_A))
+    os.mkfifo(clone / "memory" / "archive")
+    with pytest.raises(AoastError, match="archive path is not a directory"):
+        repo.list_note_ids(clone, include_archived=True)
+    with pytest.raises(AoastError, match="archive path is not a directory"):
+        repo.move_note(clone, _ID_A, archive=True)
+
+    (clone / "memory" / "archive").unlink()
+    (clone / "memory" / "archive").mkdir()
+
+    # FIFO and directory at memory/archive/<id>.md
+    fifo_arch = clone / "memory" / "archive" / f"{_ID_A}.md"
+    os.mkfifo(fifo_arch)
+    assert repo.locate_note(clone, _ID_B) is None
+    with pytest.raises(AoastError, match="destination already exists"):
+        repo.move_note(clone, _ID_A, archive=True)
+    with pytest.raises(AoastError, match="not a regular file"):
+        repo.move_note(clone, _ID_A, archive=False)
+    fifo_arch.unlink()
+
+    dir_arch = clone / "memory" / "archive" / f"{_ID_A}.md"
+    dir_arch.mkdir()
+    with pytest.raises(AoastError, match="destination already exists"):
+        repo.move_note(clone, _ID_A, archive=True)
+    dir_arch.rmdir()
+
+    # FIFO at memory/<id>.md beside regular archived file -> locate_note picks archived
+    repo.move_note(clone, _ID_A, archive=True)
+    fifo_active = clone / "memory" / f"{_ID_A}.md"
+    os.mkfifo(fifo_active)
+    located = repo.locate_note(clone, _ID_A)
+    assert located == (clone / "memory" / "archive" / f"{_ID_A}.md", True)
+    assert repo.load_note(clone, _ID_A).id == _ID_A
+
+    # Standalone FIFO at memory/<id>.md fails via O_NONBLOCK without hanging
+    fifo_only = clone / "memory" / f"{_ID_B}.md"
+    os.mkfifo(fifo_only)
+    with pytest.raises(AoastError, match="not a regular file"):
+        repo.load_note(clone, _ID_B)

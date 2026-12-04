@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from pathlib import Path
 import sys
 
-from aoast import commands, lock, repo, sync
+from aoast import commands, lock, maintain, repo, sync, timeutil
 from aoast.errors import AoastError
 from aoast.guide import GUIDE
 from aoast.scaffold import init_repo
@@ -13,13 +13,12 @@ from aoast.scaffold import init_repo
 _MAX_STDIN_BYTES = 65_536
 
 
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="aoast")
-    subparsers = parser.add_subparsers(dest="command")
-
+def _add_init_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     init_parser = subparsers.add_parser("init", help="initialize a private aoast repository")
     init_parser.add_argument("path", help="path to the cloned private repository")
 
+
+def _add_store_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     store_parser = subparsers.add_parser("store", help="store a new note")
     store_parser.add_argument("title", help="note title")
     store_parser.add_argument("--tag", action="append", default=[], help="add a tag (repeatable)")
@@ -27,33 +26,84 @@ def _build_parser() -> argparse.ArgumentParser:
     store_parser.add_argument("--body", default=None, help="note body, or - to read from stdin")
     store_parser.add_argument("--expiry", default=None, help="optional expiry timestamp or date")
 
+
+def _add_edit_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    edit_parser = subparsers.add_parser("edit", help="edit an existing active note")
+    edit_parser.add_argument("prefix", help="8 to 32 hex-digit id prefix")
+    edit_parser.add_argument("--title", default=None, help="new note title")
+    body_group = edit_parser.add_mutually_exclusive_group()
+    body_group.add_argument("--body", default=None, help="replace body, or - to read from stdin")
+    body_group.add_argument(
+        "--append", default=None, help="append to body, or - to read from stdin"
+    )
+    edit_parser.add_argument("--tag", action="append", default=[], help="add a tag (repeatable)")
+    edit_parser.add_argument("--tags", default=None, help='comma-separated tags ("" clears)')
+    edit_parser.add_argument("--expiry", default=None, help="new expiry or 'none' to clear")
+
+
+def _add_get_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     get_parser = subparsers.add_parser("get", help="show a note by id prefix")
     get_parser.add_argument("prefix", help="8 to 32 hex-digit id prefix")
 
+
+def _add_archive_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    archive_parser = subparsers.add_parser("archive", help="move a note to memory/archive/")
+    archive_parser.add_argument("prefix", help="8 to 32 hex-digit id prefix")
+
+
+def _add_unarchive_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    unarchive_parser = subparsers.add_parser(
+        "unarchive", help="restore an archived note to memory/"
+    )
+    unarchive_parser.add_argument("prefix", help="8 to 32 hex-digit id prefix")
+
+
+def _add_search_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     search_parser = subparsers.add_parser("search", help="search notes by text")
     search_parser.add_argument("query", help="search query")
     search_parser.add_argument("--limit", type=int, default=5, help="maximum hits (1..50)")
     search_parser.add_argument("--tag", default=None, help="filter by tag")
     search_parser.add_argument("--expired", action="store_true", help="include expired notes")
 
+
+def _add_recent_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     recent_parser = subparsers.add_parser("recent", help="list recently updated notes")
     recent_parser.add_argument("--limit", type=int, default=10, help="maximum hits (1..50)")
     recent_parser.add_argument("--tag", default=None, help="filter by tag")
 
+
+def _add_check_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    subparsers.add_parser("check", help="check repository health and rebuild the index")
+
+
+def _add_config_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     config_parser = subparsers.add_parser("config", help="show or update settings")
     config_sub = config_parser.add_subparsers(dest="config_command")
     set_parser = config_sub.add_parser("set", help="set a configuration value")
     set_parser.add_argument("key", help="setting key")
     set_parser.add_argument("value", help="setting value")
 
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="aoast")
+    subparsers = parser.add_subparsers(dest="command")
+    for builder in (
+        _add_init_parser,
+        _add_store_parser,
+        _add_edit_parser,
+        _add_get_parser,
+        _add_archive_parser,
+        _add_unarchive_parser,
+        _add_search_parser,
+        _add_recent_parser,
+        _add_check_parser,
+        _add_config_parser,
+    ):
+        builder(subparsers)
     return parser
 
 
-def _read_body(body_arg: str | None) -> str:
-    if body_arg is None:
-        raise AoastError("missing --body: pass --body <text> or --body -")
-    if body_arg != "-":
-        return body_arg
+def _read_stdin() -> str:
     raw = sys.stdin.buffer.read(_MAX_STDIN_BYTES + 1)
     if len(raw) > _MAX_STDIN_BYTES:
         raise AoastError(f"stdin body exceeds {_MAX_STDIN_BYTES} bytes")
@@ -63,9 +113,24 @@ def _read_body(body_arg: str | None) -> str:
         raise AoastError(f"stdin is not valid UTF-8: {exc}") from exc
 
 
+def _read_optional_body(body_arg: str | None) -> str | None:
+    if body_arg is None:
+        return None
+    if body_arg == "-":
+        return _read_stdin()
+    return body_arg
+
+
+def _read_body(body_arg: str | None) -> str:
+    body = _read_optional_body(body_arg)
+    if body is None:
+        raise AoastError("missing --body: pass --body <text> or --body -")
+    return body
+
+
 def _collect_tags(args: argparse.Namespace) -> tuple[str, ...]:
     tags = list(args.tag)
-    if args.tags is not None:
+    if args.tags:
         tags.extend(args.tags.split(","))
     return tuple(tags)
 
@@ -96,14 +161,15 @@ def _run_store(args: argparse.Namespace, root: Path) -> int:
             expiry_text=args.expiry,
         )
         result = commands.store_note(root, request)
-        sys.stdout.write(f"Stored {result.short}: {result.note.title}\n")
+        safe_title = commands.clean_title(result.note.title)
+        sys.stdout.write(f"Stored {result.short}: {safe_title}\n")
         for warning in result.warnings:
             sys.stderr.write(f"{warning}\n")
         _emit_warning(
             sync.publish(
                 root,
                 [f"memory/{result.note.id}.md"],
-                f"Store {result.short}: {result.note.title}",
+                f"Store {result.short}: {safe_title}",
             )
         )
         sys.stdout.write(f"Next: ./aoast get {result.short}\n")
@@ -114,6 +180,63 @@ def _emit_output(output: commands.Output) -> None:
     for warning in output.warnings:
         sys.stderr.write(f"{warning}\n")
     sys.stdout.write(output.text)
+
+
+def _run_edit(args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        tags_given = bool(args.tag) or args.tags is not None
+        request = commands.EditRequest(
+            title=args.title,
+            body=_read_optional_body(args.body),
+            append=_read_optional_body(args.append),
+            tags=_collect_tags(args) if tags_given else None,
+            expiry_text=args.expiry,
+        )
+        result = commands.edit_note(root, args.prefix, request)
+        safe_title = commands.clean_title(result.note.title)
+        sys.stdout.write(f"Edited {result.short}: {safe_title}\n")
+        for warning in result.warnings:
+            sys.stderr.write(f"{warning}\n")
+        _emit_warning(
+            sync.publish(
+                root,
+                [f"memory/{result.note.id}.md"],
+                f"Edit {result.short}: {safe_title}",
+            )
+        )
+        sys.stdout.write(f"Next: ./aoast get {result.short}\n")
+    return 0
+
+
+def _run_archive_toggle(args: argparse.Namespace, root: Path, *, archive: bool) -> int:
+    verb = "Archive" if archive else "Unarchive"
+    past = "Archived" if archive else "Unarchived"
+    next_cmd = "./aoast recent" if archive else None
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        result = commands.archive_note(root, args.prefix, archive=archive)
+        safe_title = commands.clean_title(result.note.title)
+        sys.stdout.write(f"{past} {result.short}: {safe_title}\n")
+        paths = [f"memory/{result.note.id}.md", f"memory/archive/{result.note.id}.md"]
+        _emit_warning(sync.publish(root, paths, f"{verb} {result.short}: {safe_title}"))
+        target = next_cmd if next_cmd is not None else f"./aoast get {result.short}"
+        sys.stdout.write(f"Next: {target}\n")
+    return 0
+
+
+def _run_archive(args: argparse.Namespace, root: Path) -> int:
+    return _run_archive_toggle(args, root, archive=True)
+
+
+def _run_unarchive(args: argparse.Namespace, root: Path) -> int:
+    return _run_archive_toggle(args, root, archive=False)
+
+
+def _run_check(_args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        _emit_output(maintain.check_repository(root, timeutil.utcnow()))
+    return 0
 
 
 def _run_get(args: argparse.Namespace, root: Path) -> int:
@@ -165,9 +288,13 @@ def _dispatch(args: argparse.Namespace, root: Path | None) -> int:
     resolved_root = root if root is not None else repo.find_root()
     handlers = {
         "store": _run_store,
+        "edit": _run_edit,
         "get": _run_get,
+        "archive": _run_archive,
+        "unarchive": _run_unarchive,
         "search": _run_search,
         "recent": _run_recent,
+        "check": _run_check,
         "config": _run_config,
     }
     return handlers[args.command](args, resolved_root)
