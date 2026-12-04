@@ -263,7 +263,10 @@ def test_check_diverged_and_cli_check_and_unreadable_config_candidate(
     cap = capsys.readouterr()
     assert code == 0
     assert "warning: could not sync with origin" in cap.err
-    assert "diverged: 1 local commits not pushed (sync conflict; see the guide)" in cap.out
+    assert (
+        "diverged: 1 local commits not pushed, 1 upstream commits not merged "
+        "(sync conflict; see the guide)" in cap.out
+    )
     _ = (monkeypatch, gitsync, os)
 
 
@@ -331,3 +334,102 @@ def test_check_publishes_dirty_tracked_change_before_pull(tmp_path: Path) -> Non
     out = maintain.check_repository(clone_b, _NOW)
     assert out.warnings == ()
     assert out.text == "Checked 3 notes (0 archived).\nNo problems.\n"
+
+
+def test_check_pushes_ahead_only_and_skips_push_when_clean(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clone = init_clone(tmp_path / "clone")
+    origin = tmp_path / "clone.origin.git"
+    origin_off = origin.with_name("origin.off")
+
+    origin.rename(origin_off)
+    assert cli.main(["store", "Offline Note", "--body", "saved offline"], root=clone) == 0
+    origin_off.rename(origin)
+
+    out = maintain.check_repository(clone, _NOW)
+    assert out.warnings == ()
+    assert out.text == "Checked 1 notes (0 archived).\nNo problems.\n"
+    assert git(clone, "rev-list", "--count", "origin/main..HEAD") == "0"
+    assert git(clone, "rev-list", "--count", "HEAD..origin/main") == "0"
+    assert git(origin, "rev-parse", "refs/heads/main") == git(clone, "rev-parse", "HEAD")
+
+    # Nothing to push on second check -> no git push call
+    git_cmds: list[tuple[str, ...]] = []
+    real_run_git = gitsync.run_git
+
+    def spy_run_git(cwd: Path, *args: str) -> str:
+        git_cmds.append(args)
+        return real_run_git(cwd, *args)
+
+    from aoast import sync
+
+    monkeypatch.setattr(gitsync, "run_git", spy_run_git)
+    monkeypatch.setattr(sync, "run_git", spy_run_git)
+    out2 = maintain.check_repository(clone, _NOW)
+    assert out2.text == "Checked 1 notes (0 archived).\nNo problems.\n"
+    assert not any(cmd[0] == "push" for cmd in git_cmds)
+
+
+def test_check_unpushed_when_remote_still_unreachable(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    clone = init_clone(tmp_path / "clone")
+    origin = tmp_path / "clone.origin.git"
+    origin_off = origin.with_name("origin.off")
+
+    origin.rename(origin_off)
+    assert cli.main(["store", "Still Offline", "--body", "body"], root=clone) == 0
+    capsys.readouterr()
+
+    code = cli.main(["check"], root=clone)
+    cap = capsys.readouterr()
+    origin_off.rename(origin)
+
+    assert code == 0
+    assert "warning: saved locally but not pushed (push:" in cap.err
+    assert (
+        "unpushed: 1 local commits not pushed (push failed; run check again when the remote is reachable)\n"
+        in cap.out
+    )
+    assert "diverged:" not in cap.out
+    assert "\nNext: ./aoast check\n" in cap.out
+
+
+def test_check_diverged_does_not_push(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    clone_a = init_clone(tmp_path / "a")
+    origin = tmp_path / "a.origin.git"
+    clone_b = clone_origin(origin, tmp_path / "b")
+
+    res = commands.store_note(clone_a, commands.NewNote(title="Shared", tags=(), body="v1"))
+    git(clone_a, "add", f"memory/{res.note.id}.md")
+    git(clone_a, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "Add")
+    git(clone_a, "push", "origin", "HEAD")
+    assert cli.main(["get", res.short], root=clone_b) == 0
+    capsys.readouterr()
+
+    commands.edit_note(clone_a, res.short, commands.EditRequest(body="edit A"))
+    git(clone_a, "add", f"memory/{res.note.id}.md")
+    git(clone_a, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "Edit A")
+    git(clone_a, "push", "origin", "HEAD")
+
+    origin_off = origin.with_name("origin.off")
+    origin.rename(origin_off)
+    cli.main(["edit", res.short, "--body", "edit B"], root=clone_b)
+    capsys.readouterr()
+    origin_off.rename(origin)
+
+    from aoast import sync
+
+    def fail_push(_root: Path) -> str | None:
+        raise AssertionError("push_pending must not be called when diverged")
+
+    monkeypatch.setattr(sync, "push_pending", fail_push)
+    out = maintain.check_repository(clone_b, _NOW)
+    assert (
+        "diverged: 1 local commits not pushed, 1 upstream commits not merged "
+        "(sync conflict; see the guide)\n" in out.text
+    )
+    assert "\nNext: ./aoast check\n" in out.text

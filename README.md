@@ -2,7 +2,7 @@
 
 `aoast` is a Git-backed memory tool for always-on agents, in one source repository.
 
-**Status:** `init`, `store`, `edit`, `get`, `archive`, `unarchive`, `search`, `recent`, `check`, `config` and git sync exist; `upgrade` is deferred.
+**Status:** `init`, `store`, `edit`, `get`, `archive`, `unarchive`, `search`, `recent`, `check`, `config` and git sync exist; `upgrade` is deferred. `check` publishes pending valid changes, pushes ahead-only local commits, pulls from `origin`, rebuilds the index, and reports problems (including `unpushed` when pushing fails and `diverged` on a real upstream conflict).
 
 ## Flow
 

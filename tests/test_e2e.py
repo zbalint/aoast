@@ -408,7 +408,10 @@ def test_edit_archive_and_edit_edit_divergence_e2e(
     chk = run_aoast(clone_b, "check")
     assert chk.returncode == 0
     assert "warning: could not sync with origin (rebase onto origin/main failed" in chk.stderr
-    assert "diverged: 1 local commits not pushed (sync conflict; see the guide)" in chk.stdout
+    assert (
+        "diverged: 1 local commits not pushed, 1 upstream commits not merged "
+        "(sync conflict; see the guide)" in chk.stdout
+    )
 
 
 def test_check_problems_rebuild_killed_archive_and_stray_tmp_e2e(
@@ -450,3 +453,30 @@ def test_check_problems_rebuild_killed_archive_and_stray_tmp_e2e(
     assert f"memory/archive/{move_id}.md" in tree
     assert f".{move_id}.md.tmp" not in tree
     _ = stored
+
+
+def test_check_pushes_offline_store_e2e(workspace: tuple[Path, Path], tmp_path: Path) -> None:
+    origin, clone_a = workspace
+    origin_off = origin.with_name("origin.off")
+
+    origin.rename(origin_off)
+    stored = run_aoast(clone_a, "store", "Offline Note", "--tags", "sync", "--body", "body offline")
+    assert stored.returncode == 0
+    assert "warning: saved locally but not pushed" in stored.stderr
+    prefix = stored.stdout.split()[1].rstrip(":")
+    origin_off.rename(origin)
+
+    chk1 = run_aoast(clone_a, "check")
+    assert chk1.returncode == 0
+    assert chk1.stderr == ""
+    assert "Checked 1 notes (0 archived).\nNo problems.\n" in chk1.stdout
+
+    fresh = clone_origin(origin, tmp_path / "fresh")
+    got = run_aoast(fresh, "get", prefix)
+    assert got.returncode == 0
+    assert "title: Offline Note\n" in got.stdout
+    assert "body offline\n" in got.stdout
+
+    chk2 = run_aoast(clone_a, "check")
+    assert chk2.returncode == 0
+    assert "Checked 1 notes (0 archived).\nNo problems.\n" in chk2.stdout

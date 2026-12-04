@@ -106,7 +106,8 @@ def _commit(root: Path, rel_paths: Sequence[str], message: str) -> str | None:
     return None
 
 
-def _push_with_retry(root: Path) -> str | None:
+def push_pending(root: Path) -> str | None:
+    """Push pending local commits to origin with one pull-and-retry."""
     try:
         run_git(root, "push", "origin", "HEAD")
         return None
@@ -125,4 +126,4 @@ def publish(root: Path, rel_paths: Sequence[str], message: str) -> str | None:
     commit_warning = _commit(root, rel_paths, message)
     if commit_warning is not None:
         return commit_warning
-    return _push_with_retry(root)
+    return push_pending(root)

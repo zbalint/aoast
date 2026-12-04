@@ -297,6 +297,30 @@ def test_publish_offline_then_next_publish_pushes_both(tmp_path: Path) -> None:
     assert git(clone, "rev-list", "--count", "origin/main..HEAD") == "0"
 
 
+def test_push_pending_pushes_ahead_retries_and_warns(tmp_path: Path) -> None:
+    clone_a = init_clone(tmp_path / "a")
+    origin = tmp_path / "a.origin.git"
+    clone_b = clone_origin(origin, tmp_path / "b")
+
+    _commit_file(clone_a, "memory/a.md", "a\n", "Offline A")
+    _commit_file(clone_b, "memory/b.md", "b\n", "Online B")
+    git(clone_b, "push", "origin", "HEAD")
+
+    # push_pending pushes ahead commit after one pull-and-retry
+    assert sync.push_pending(clone_a) is None
+    assert git(clone_a, "rev-list", "--count", "origin/main..HEAD") == "0"
+    assert git(origin, "rev-parse", "refs/heads/main") == git(clone_a, "rev-parse", "HEAD")
+
+    # When remote is unreachable, push_pending returns the standard warning
+    _commit_file(clone_a, "memory/a2.md", "a2\n", "Offline A2")
+    origin_off = tmp_path / "origin.off"
+    origin.rename(origin_off)
+    warning = sync.push_pending(clone_a)
+    origin_off.rename(origin)
+    assert warning is not None
+    assert warning.startswith("warning: saved locally but not pushed (push:")
+
+
 def test_publish_reports_add_and_commit_step_names(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

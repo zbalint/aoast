@@ -57,7 +57,7 @@ From the private repository clone, the agent (or you) can run:
 ./aoast get <short-id>
 ```
 
-These commands sync with the remote by themselves, so never run raw git for memory. A `warning: saved locally but not pushed` line means the change is committed locally but not pushed yet, and the next write command or `check` pushes it.
+These commands sync with the remote by themselves, so never run raw git for memory. A `warning: saved locally but not pushed` line means the change is committed locally but not pushed yet, and the next write command or `check` pushes it. If the remote is still unreachable, `check` reports `unpushed` until a later `check` or write succeeds, and reports `diverged` only on a real upstream conflict.
 
 ## Connect and switch agents
 

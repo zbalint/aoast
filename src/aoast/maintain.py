@@ -249,7 +249,7 @@ def _broken_link_problems(snapshot: index.CheckSnapshot, archived_only: set[str]
     return problems
 
 
-def _diverged_problem(root: Path) -> _Problem | None:
+def _ahead_behind(root: Path) -> tuple[int, int] | None:
     try:
         branch = gitsync.run_git(root, "symbolic-ref", "--short", "-q", "HEAD")
         remote_ref = f"refs/remotes/origin/{branch}"
@@ -257,14 +257,33 @@ def _diverged_problem(root: Path) -> _Problem | None:
         if found != remote_ref:
             return None
         ahead = int(gitsync.run_git(root, "rev-list", "--count", f"{remote_ref}..HEAD"))
+        behind = int(gitsync.run_git(root, "rev-list", "--count", f"HEAD..{remote_ref}"))
     except AoastError:
         return None
-    if ahead <= 0:
-        return None
-    return _Problem(
-        "diverged",
+    return ahead, behind
+
+
+def _sync_problem(root: Path) -> tuple[str | None, _Problem | None]:
+    counts = _ahead_behind(root)
+    if counts is None or counts[0] <= 0:
+        return None, None
+    ahead, behind = counts
+    if behind > 0:
+        return None, _Problem(
+            "diverged",
+            "",
+            f"diverged: {ahead} local commits not pushed, "
+            f"{behind} upstream commits not merged (sync conflict; see the guide)",
+            _CHECK_COMMAND,
+        )
+    push_warn = sync.push_pending(root)
+    if push_warn is None:
+        return None, None
+    return push_warn, _Problem(
+        "unpushed",
         "",
-        f"diverged: {ahead} local commits not pushed (sync conflict; see the guide)",
+        f"unpushed: {ahead} local commits not pushed "
+        "(push failed; run check again when the remote is reachable)",
         _CHECK_COMMAND,
     )
 
@@ -294,6 +313,9 @@ def check_repository(root: Path, now: datetime) -> commands.Output:
     pull_warn = sync.pull(root)
     if pull_warn is not None:
         warnings.append(pull_warn)
+    push_warn, sync_problem = _sync_problem(root)
+    if push_warn is not None:
+        warnings.append(push_warn)
 
     rebuild_warnings = index.rebuild(root)
     snapshot = index.read_check_snapshot(root)
@@ -306,9 +328,8 @@ def check_repository(root: Path, now: datetime) -> commands.Output:
     problems.extend(_archive_problems(root, snapshot.listed_ids, active_ids, archive_ids))
     problems.extend(_expired_problems(snapshot, now))
     problems.extend(_broken_link_problems(snapshot, archived_only))
-    diverged = _diverged_problem(root)
-    if diverged is not None:
-        problems.append(diverged)
+    if sync_problem is not None:
+        problems.append(sync_problem)
 
     text = _format_report(len(snapshot.listed_ids), len(archived_only), problems)
     return commands.Output(text=text, warnings=tuple(warnings))

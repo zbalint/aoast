@@ -81,7 +81,7 @@ fast-forward when only behind, and rebase on divergence (aborting and reporting 
 agents never run raw git for memory. A failed sync never blocks the command: a read degrades to
 local data with a warning, and a write still saves and commits locally. A write commits only its
 written paths, then pushes and retries once (one pull then one push) on rejection; a failed push
-warns loudly and exits 0, and the next write retries. Write-time rules reject an empty title or
+warns loudly and exits 0, and the next write or `check` retries (`check` pushes ahead-only clones and reports `unpushed` if pushing still fails, or `diverged` on a real upstream conflict). Write-time rules reject an empty title or
 body, a title over 120 characters, tags not matching lowercase `a-z0-9-`, more than 8 tags, a body
 over 20,000 UTF-8 bytes, an unparseable expiry, or an expiry in the past; they warn on a `[[id]]`
 that points nowhere or a duplicate title.
