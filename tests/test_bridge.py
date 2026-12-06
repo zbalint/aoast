@@ -538,3 +538,187 @@ def test_remote_skipped_unit_blocks_archive_pair_in_waiting_and_plan(tmp_path: P
     repo.write_note_bytes(root, _ID_A, b_a, archived=True)
     assert bridge.waiting(root) == []
     assert json.loads(bridge.plan(root))["changes"] == []
+
+
+def _tree_listing(root: Path) -> dict[str, bytes | str]:
+    listing: dict[str, bytes | str] = {}
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root).as_posix()
+        if p.is_symlink():
+            listing[rel] = f"symlink:{os.readlink(p)}"
+        elif p.is_dir():
+            listing[rel] = "dir"
+        else:
+            listing[rel] = p.read_bytes()
+    return listing
+
+
+def _status_ro(root: Path, monkeypatch: pytest.MonkeyPatch) -> str:
+    def _fail(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("bridge.status must not write state")
+
+    with monkeypatch.context() as mp:
+        mp.setattr(bridge, "_write_state", _fail)
+        return bridge.status(root)
+
+
+def _sync_pull(
+    root: Path, tmp_path: Path, commit: str, items: list[tuple[str, bytes, str, int | None]]
+) -> None:
+    staging = tmp_path / "staging"
+    _stage_blobs(staging, [data for _, data, mode, _ in items if mode == "100644"])
+    tree_path = _write_tree(tmp_path / f"tree_{commit[:8]}.json", commit, items)
+    _pull_apply(root, tree_path, staging)
+
+
+def test_status_never_synced_and_clean(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = _plain_root(tmp_path)
+    before = _tree_listing(root)
+    assert _status_ro(root, monkeypatch) == (
+        "Never synced with the remote: run the pull steps in docs/bridge-protocol.md.\n"
+    )
+    assert _tree_listing(root) == before
+
+    _sync_pull(root, tmp_path, _COMMIT_1, [])
+    assert _status_ro(root, monkeypatch) == (
+        f"Remote commit last confirmed: {_COMMIT_1}\n"
+        "Waiting for the bridge: 0 new, 0 edited, 0 removed.\n"
+    )
+
+
+def test_status_new_edited_removed_and_archived(tmp_path: Path) -> None:
+    b_a, b_b, b_c = _note_bytes(_ID_A, "A"), _note_bytes(_ID_B, "B"), _note_bytes(_ID_C, "C")
+    items = [
+        (f"memory/{_ID_A}.md", b_a, "100644", None),
+        (f"memory/{_ID_B}.md", b_b, "100644", None),
+    ]
+    root = _plain_root(tmp_path)
+    _sync_pull(root, tmp_path, _COMMIT_1, items)
+    repo.write_note_bytes(root, _ID_C, b_c)
+    repo.write_note_bytes(root, _ID_A, _note_bytes(_ID_A, "A2"))
+    repo.remove_note_file(root, _ID_B)
+    assert "Waiting for the bridge: 1 new, 1 edited, 1 removed.\n" in bridge.status(root)
+    assert len(bridge.waiting(root)) == 3
+
+    root2 = _plain_root(tmp_path, "plain_arch_pinned")
+    _sync_pull(root2, tmp_path, _COMMIT_1, items)
+    repo.remove_note_file(root2, _ID_A)
+    repo.write_note_bytes(root2, _ID_A, b_a, archived=True)
+    assert "Waiting for the bridge: 1 new, 0 edited, 1 removed.\n" in bridge.status(root2)
+    assert len(bridge.waiting(root2)) == 2
+
+    root3 = _plain_root(tmp_path, "plain_arch_unpinned")
+    _sync_pull(root3, tmp_path, _COMMIT_1, items)
+    repo.write_note_bytes(root3, _ID_D, _note_bytes(_ID_D, "D"), archived=True)
+    assert "Waiting for the bridge: 1 new, 0 edited, 0 removed.\n" in bridge.status(root3)
+    assert len(bridge.waiting(root3)) == 1
+
+
+def test_status_planned_stale_and_read_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    b_a, b_c = _note_bytes(_ID_A, "A"), _note_bytes(_ID_C, "C")
+    root = _plain_root(tmp_path)
+    _sync_pull(root, tmp_path, _COMMIT_1, [(f"memory/{_ID_A}.md", b_a, "100644", None)])
+    repo.write_note_bytes(root, _ID_B, _note_bytes(_ID_B, "B"))
+    before_unplanned = _tree_listing(root)
+    assert "Push planned, not confirmed" not in _status_ro(root, monkeypatch)
+    assert _tree_listing(root) == before_unplanned
+
+    bridge.plan(root)
+    state_before = (root / ".aoast/sync-state.json").read_bytes()
+    before_planned = _tree_listing(root)
+    planned_out = _status_ro(root, monkeypatch)
+    assert (root / ".aoast/sync-state.json").read_bytes() == state_before
+    assert _tree_listing(root) == before_planned
+    assert "Waiting for the bridge: 1 new, 0 edited, 0 removed.\n" in planned_out
+    assert (
+        "Push planned, not confirmed: 1 changes (confirmed by ./aoast sync done <commit>).\n"
+        in planned_out
+    )
+
+    _sync_pull(
+        root,
+        tmp_path,
+        _COMMIT_2,
+        [(f"memory/{_ID_A}.md", b_a, "100644", None), (f"memory/{_ID_C}.md", b_c, "100644", None)],
+    )
+    stale_out = _status_ro(root, monkeypatch)
+    assert f"Remote commit last confirmed: {_COMMIT_2}\n" in stale_out
+    assert (
+        "Push planned, not confirmed: 1 changes (stale: run ./aoast sync plan again).\n"
+        in stale_out
+    )
+
+
+def test_status_conflicts_held_and_line_order(tmp_path: Path) -> None:
+    b_a, b_b = _note_bytes(_ID_A, "A"), _note_bytes(_ID_B, "B")
+    skipped_items = [
+        (f"memory/{_ID_B}.md", b_b, "120000", None),
+        (".aoast/config.toml", b"x", "120000", None),
+    ]
+    root = _plain_root(tmp_path)
+    _sync_pull(
+        root, tmp_path, _COMMIT_1, [(f"memory/{_ID_A}.md", b_a, "100644", None), *skipped_items]
+    )
+    repo.write_note_bytes(root, _ID_A, _note_bytes(_ID_A, "A local"))
+    _sync_pull(
+        root,
+        tmp_path,
+        _COMMIT_2,
+        [(f"memory/{_ID_A}.md", _note_bytes(_ID_A, "A remote"), "100644", None), *skipped_items],
+    )
+    assert bridge.status(root) == (
+        f"Remote commit last confirmed: {_COMMIT_2}\n"
+        "Waiting for the bridge: 0 new, 0 edited, 0 removed.\n"
+        "Conflicts: 1 (./aoast check lists them).\n"
+        "Held: 2 (./aoast check lists them).\n"
+    )
+    assert len(bridge.waiting(root)) == 0
+
+    repo.write_note_bytes(root, _ID_C, _note_bytes(_ID_C, "C"))
+    bridge.plan(root)
+    (root / f"memory/{_ID_D}.md").symlink_to("/etc/hosts")
+    assert bridge.status(root) == (
+        f"Remote commit last confirmed: {_COMMIT_2}\n"
+        "Waiting for the bridge: 1 new, 0 edited, 0 removed.\n"
+        "Push planned, not confirmed: 1 changes (confirmed by ./aoast sync done <commit>).\n"
+        "Held back locally: 1 (not sendable or in a held unit; ./aoast check lists the invalid ones).\n"
+        "Conflicts: 1 (./aoast check lists them).\n"
+        "Held: 2 (./aoast check lists them).\n"
+    )
+
+
+def test_status_held_back_locally_symlink_invalid_and_mixed(tmp_path: Path) -> None:
+    held_line = "Held back locally: 1 (not sendable or in a held unit; ./aoast check lists the invalid ones).\n"
+    root_sym = _plain_root(tmp_path, "plain_sym")
+    _sync_pull(root_sym, tmp_path, _COMMIT_1, [])
+    (root_sym / "memory").mkdir(exist_ok=True)
+    (root_sym / f"memory/{_ID_C}.md").symlink_to("/etc/hosts")
+    sym_out = bridge.status(root_sym)
+    assert "Waiting for the bridge: 0 new, 0 edited, 0 removed.\n" in sym_out
+    assert held_line in sym_out
+    assert len(bridge.waiting(root_sym)) == 0
+
+    repo.write_note_bytes(root_sym, _ID_D, _note_bytes(_ID_D, "D"))
+    mixed_out = bridge.status(root_sym)
+    assert "Waiting for the bridge: 1 new, 0 edited, 0 removed.\n" in mixed_out
+    assert held_line in mixed_out
+    assert bridge.waiting(root_sym) == [f"memory/{_ID_D}.md"]
+
+    root_inv = _plain_root(tmp_path, "plain_inv")
+    _sync_pull(root_inv, tmp_path, _COMMIT_1, [])
+    repo.write_note_bytes(root_inv, _ID_D, b"not valid frontmatter")
+    inv_out = bridge.status(root_inv)
+    assert "Waiting for the bridge: 0 new, 0 edited, 0 removed.\n" in inv_out
+    assert held_line in inv_out
+    assert len(bridge.waiting(root_inv)) == 0
+
+
+def test_status_invalid_state_raises_and_leaves_folder_unchanged(tmp_path: Path) -> None:
+    root = _plain_root(tmp_path)
+    (root / ".aoast/sync-state.json").write_text("{bad json", encoding="utf-8")
+    before = _tree_listing(root)
+    with pytest.raises(AoastError, match="invalid sync state"):
+        bridge.status(root)
+    assert _tree_listing(root) == before

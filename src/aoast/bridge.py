@@ -342,6 +342,59 @@ def waiting(root: Path) -> list[str]:
     return _waiting(root, state, _scan(root))
 
 
+def _count_waiting(
+    paths: list[str], local_shas: dict[str, str], entries: dict[str, str]
+) -> tuple[int, int, int]:
+    new_count = edited_count = removed_count = 0
+    for path in paths:
+        if local_shas.get(path) is None:
+            removed_count += 1
+        elif path in entries:
+            edited_count += 1
+        else:
+            new_count += 1
+    return new_count, edited_count, removed_count
+
+
+def _format_status(state: SyncState, counts: tuple[int, int, int], held_back: int) -> str:
+    new_count, edited_count, removed_count = counts
+    lines = [
+        f"Remote commit last confirmed: {state.commit}",
+        f"Waiting for the bridge: {new_count} new, {edited_count} edited, {removed_count} removed.",
+    ]
+    if state.pending is not None:
+        note = (
+            "confirmed by ./aoast sync done <commit>"
+            if state.pending.base == state.commit
+            else "stale: run ./aoast sync plan again"
+        )
+        lines.append(f"Push planned, not confirmed: {len(state.pending.changes)} changes ({note}).")
+    if held_back > 0:
+        lines.append(
+            f"Held back locally: {held_back} "
+            "(not sendable or in a held unit; ./aoast check lists the invalid ones)."
+        )
+    if state.conflicts:
+        lines.append(f"Conflicts: {len(state.conflicts)} (./aoast check lists them).")
+    if state.skipped:
+        lines.append(f"Held: {len(state.skipped)} (./aoast check lists them).")
+    return "\n".join(lines) + "\n"
+
+
+def status(root: Path) -> str:
+    """Return a read-only human-readable summary of local bridge sync state."""
+    state = read_state(root)
+    if state.commit is None:
+        return "Never synced with the remote: run the pull steps in docs/bridge-protocol.md.\n"
+    scan_res = _scan(root)
+    local_shas, local_skipped = scan_res
+    changed = _local_changes(state, local_shas, local_skipped)
+    paths = _waiting(root, state, scan_res)
+    counts = _count_waiting(paths, local_shas, state.entries)
+    held_back = len(set(changed) - set(paths))
+    return _format_status(state, counts, held_back)
+
+
 def need(root: Path, tree_file: Path) -> str:
     """Return JSON listing unique remote blob shas `apply` will write."""
     state = read_state(root)

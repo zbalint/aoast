@@ -526,17 +526,30 @@ def _bridge_push(fb: FakeBridge) -> str:
     return commit
 
 
+def _assert_sync_status(
+    workspace: Path, expected: tuple[str, ...], *, absent: tuple[str, ...] = ()
+) -> None:
+    res = run_aoast(workspace, "sync", "status")
+    assert res.returncode == 0, res.stderr
+    for line in expected:
+        assert line in res.stdout
+    for line in absent:
+        assert line not in res.stdout
+
+
 def test_bridge_store_to_fresh_restore_e2e(workspace: tuple[Path, Path], tmp_path: Path) -> None:
     origin, clone = workspace
     # Git-mode clone refuses sync commands
-    refused = run_aoast(clone, "sync", "plan")
-    assert refused.returncode == 1
-    assert "sync commands are for hosts without git" in refused.stderr
+    for sub in ("plan", "status"):
+        refused = run_aoast(clone, "sync", sub)
+        assert refused.returncode == 1
+        assert "sync commands are for hosts without git" in refused.stderr
 
     plain_a = tmp_path / "plain_a"
     plain_a.mkdir()
     fb_a = FakeBridge(origin, plain_a)
     _bridge_pull(fb_a, tmp_path / "work_a", bootstrap=True)
+    _assert_sync_status(plain_a, ("Waiting for the bridge: 0 new, 0 edited, 0 removed.\n",))
 
     s1 = run_aoast(plain_a, "store", "Bridge Note", "--tags", "dots", "--body", "Alpha body")
     assert s1.returncode == 0
@@ -547,7 +560,24 @@ def test_bridge_store_to_fresh_restore_e2e(workspace: tuple[Path, Path], tmp_pat
     assert s2.returncode == 0
     p2 = _short_id(s2.stdout)
     assert run_aoast(plain_a, "archive", p2).returncode == 0
-    _bridge_push(fb_a)
+    _assert_sync_status(plain_a, ("Waiting for the bridge: 2 new, 0 edited, 0 removed.\n",))
+    assert run_aoast(plain_a, "sync", "plan").returncode == 0
+    _assert_sync_status(
+        plain_a,
+        (
+            "Waiting for the bridge: 2 new, 0 edited, 0 removed.\n",
+            "Push planned, not confirmed: 2 changes (confirmed by ./aoast sync done <commit>).\n",
+        ),
+    )
+    pushed_commit = _bridge_push(fb_a)
+    _assert_sync_status(
+        plain_a,
+        (
+            f"Remote commit last confirmed: {pushed_commit}\n",
+            "Waiting for the bridge: 0 new, 0 edited, 0 removed.\n",
+        ),
+        absent=("Push planned, not confirmed",),
+    )
     assert json.loads(run_aoast(plain_a, "sync", "plan").stdout)["changes"] == []
 
     plain_b = tmp_path / "plain_b"

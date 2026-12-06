@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 import sys
 
@@ -96,6 +96,7 @@ def _add_sync_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPar
     apply_p.add_argument("tree_file", help="path to remote tree JSON file")
     apply_p.add_argument("staging_dir", help="path to directory of staged blobs")
     sync_sub.add_parser("plan", help="generate push plan for waiting local changes")
+    sync_sub.add_parser("status", help="show what is waiting for the bridge, read-only")
     done_p = sync_sub.add_parser("done", help="record completed push commit")
     done_p.add_argument("commit", help="40-hex commit sha")
     resolve_p = sync_sub.add_parser(
@@ -307,17 +308,15 @@ def _run_sync(args: argparse.Namespace, root: Path) -> int:
     with lock.hold(root):
         if not bridge.is_bridge(root):
             raise AoastError("sync commands are for hosts without git; this clone syncs by itself")
-        sub = args.sync_command
-        if sub == "need":
-            out = bridge.need(root, Path(args.tree_file))
-        elif sub == "apply":
-            out = bridge.apply(root, Path(args.tree_file), Path(args.staging_dir))
-        elif sub == "plan":
-            out = bridge.plan(root)
-        elif sub == "done":
-            out = bridge.done(root, args.commit)
-        else:
-            out = bridge.resolve(root, args.path)
+        dispatch: dict[str, Callable[[], str]] = {
+            "need": lambda: bridge.need(root, Path(args.tree_file)),
+            "apply": lambda: bridge.apply(root, Path(args.tree_file), Path(args.staging_dir)),
+            "plan": lambda: bridge.plan(root),
+            "status": lambda: bridge.status(root),
+            "done": lambda: bridge.done(root, args.commit),
+            "resolve": lambda: bridge.resolve(root, args.path),
+        }
+        out = dispatch[args.sync_command]()
         sys.stdout.write(out if out.endswith("\n") else f"{out}\n")
     return 0
 

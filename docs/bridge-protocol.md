@@ -82,6 +82,19 @@ When both local and remote changed a note (or one archived while the other edite
 - `./aoast check` reports `conflict <path>: changed locally and on the remote (./aoast sync resolve <path> keeps your version)`.
 - Running `./aoast sync resolve <path>` resolves the whole unit in favor of the local version so the next `plan` pushes it (the remote version remains in git history).
 
+## Status
+
+Run `./aoast sync status` to inspect what is still only local. It is read-only and safe to run at any time (unlike `plan`, which stores the pending plan in the state file).
+
+- If never synced: `Never synced with the remote: run the pull steps in docs/bridge-protocol.md.`
+- Otherwise:
+  - `Remote commit last confirmed: <commit>` (the commit advances only after `apply` or `done`)
+  - `Waiting for the bridge: <n> new, <e> edited, <r> removed.`
+  - `Push planned, not confirmed: <count> changes (confirmed by ./aoast sync done <commit>).` when a plan is pending on the confirmed commit, or `(stale: run ./aoast sync plan again).` if a pull moved the confirmed commit since `plan` (a bridge confirms a push by calling `done`, so the planned line stays until then)
+  - `Held back locally: <count> (not sendable or in a held unit; ./aoast check lists the invalid ones).` when local changes are blocked or invalid
+  - `Conflicts: <count> (./aoast check lists them).` when conflicts exist
+  - `Held: <count> (./aoast check lists them).` when remote-skipped entries exist
+
 ## Bridge responsibilities
 
 Authentication, connector API calls, retries, and scheduling when to run the sync steps belong to the bridge outside `aoast`.
