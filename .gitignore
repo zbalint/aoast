@@ -224,3 +224,6 @@ __marimo__/
 
 # a2amx local team file
 /a2amx.toml
+
+# Scratch files for agents and builders (never use /tmp)
+/.tmp/

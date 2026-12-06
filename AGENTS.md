@@ -29,6 +29,7 @@ and keep one copy of anything shared.
 - Only the architect commits accepted work.
 - Stop and report a material contradiction in a locked specification; do not invent a design decision.
 - Every spec that adds or changes a command adds an end-to-end scenario to `tests/test_e2e.py` that runs it through the launcher.
+- Put scratch files (logs, drafts, probe output, scratch copies) in `.tmp/` at the repository root, which is gitignored. Never use `/tmp` or an agent's own temp directory.
 
 ## Boundaries
 
