@@ -636,3 +636,60 @@ def test_search_paraphrased_partial_and_empty_e2e(workspace: tuple[Path, Path]) 
     empty = run_aoast(clone, "search", "how do I prune an apple tree in winter?")
     assert empty.returncode == 0
     assert empty.stdout.startswith("No notes found.\n")
+
+
+def test_supersede_git_and_rebuild_e2e(workspace: tuple[Path, Path], tmp_path: Path) -> None:
+    origin, clone_a = workspace
+    s1 = run_aoast(clone_a, "store", "Old policy", "--body", "mercury policy")
+    s2 = run_aoast(clone_a, "store", "New policy", "--body", "mercury")
+    assert s1.returncode == 0 and s2.returncode == 0
+    p1, p2 = _short_id(s1.stdout), _short_id(s2.stdout)
+
+    sup = run_aoast(clone_a, "supersede", p1, p2, "--reason", "updated policy")
+    assert sup.returncode == 0
+    assert f"Superseded {p1} by {p2}: Old policy" in sup.stdout
+    assert (
+        f"superseded by: {p2} New policy - updated policy" in run_aoast(clone_a, "get", p1).stdout
+    )
+    assert f"supersedes: {p1} Old policy" in run_aoast(clone_a, "get", p2).stdout
+
+    found = run_aoast(clone_a, "search", "mercury")
+    assert found.returncode == 0
+    hit_lines = [
+        line for line in found.stdout.splitlines() if line and not line.startswith((" ", "Next:"))
+    ]
+    assert hit_lines[0].startswith(p2)
+    assert hit_lines[1].startswith(p1)
+
+    (clone_a / ".aoast" / "index.db").unlink()
+    assert run_aoast(clone_a, "search", "mercury").stdout == found.stdout
+
+    clone_b = clone_origin(origin, tmp_path / "b")
+    assert (
+        f"superseded by: {p2} New policy - updated policy" in run_aoast(clone_b, "get", p1).stdout
+    )
+
+
+def test_supersede_bridge_round_trip_e2e(workspace: tuple[Path, Path], tmp_path: Path) -> None:
+    origin, _clone = workspace
+    plain_a = tmp_path / "plain_a"
+    plain_a.mkdir()
+    fb_a = FakeBridge(origin, plain_a)
+    _bridge_pull(fb_a, tmp_path / "work_a", bootstrap=True)
+
+    s1 = run_aoast(plain_a, "store", "Bridge Old", "--body", "titanium")
+    s2 = run_aoast(plain_a, "store", "Bridge New", "--body", "titanium")
+    p1, p2 = _short_id(s1.stdout), _short_id(s2.stdout)
+    assert run_aoast(plain_a, "supersede", p1, p2, "--reason", "bridge update").returncode == 0
+    _bridge_push(fb_a)
+
+    plain_b = tmp_path / "plain_b"
+    plain_b.mkdir()
+    _bridge_pull(FakeBridge(origin, plain_b), tmp_path / "work_b", bootstrap=True)
+    assert f"superseded by: {p2} Bridge New - bridge update" in run_aoast(plain_b, "get", p1).stdout
+    found = run_aoast(plain_b, "search", "titanium")
+    hit_lines = [
+        line for line in found.stdout.splitlines() if line and not line.startswith((" ", "Next:"))
+    ]
+    assert hit_lines[0].startswith(p2)
+    assert hit_lines[1].startswith(p1)

@@ -44,9 +44,12 @@ never changes, not even on edit. Short ids are 13 characters (the full milliseco
 longer when needed to disambiguate, and commands accept any unique prefix of 8 or more hex digits
 (hyphens optional).
 
-Front matter fields are `id`, `title`, `tags`, `created`, `updated`, and an optional `expiry` (stored
-as `YYYY-MM-DDTHH:MM:SSZ` in UTC, with `tags: []` when empty). Stored times are UTC. There is one kind
-of note; tags do the grouping.
+Front matter fields are `id`, `title`, `tags`, `created`, `updated`, an optional `expiry` (stored
+as `YYYY-MM-DDTHH:MM:SSZ` in UTC, with `tags: []` when empty), and optional `superseded_by` and
+`supersede_reason` (written together on an old note when `supersede` replaces it). Stored times are
+UTC. There is one kind of note; tags do the grouping. A note may have at most one available
+successor (replacing an unavailable one is allowed); `get` shows `superseded by:`, `current:`, and
+`supersedes:`, while `check` reports unavailable successors and supersession cycles. An older `aoast` copy reads a note with these fields as unreadable, so every clone and bridge folder must run this version before the first `supersede`.
 
 A link between notes is `[[<id>]]` in the body. `get` shows what a note links to and what links to it (`linked from:`). A link to an archived or missing note is reported by
 `check`. There are no typed relations.
@@ -65,18 +68,18 @@ is a setting in `.aoast/config.toml`, set once by the agent through the tool
 to set it; the tool never guesses.
 
 The tool builds a SQLite FTS5 index from the notes using `tokenize='porter unicode61'`, ranked with BM25 with title and tags weighted
-above the body. Search drops 140 common English stopwords and single-letter tokens (keeping distinct input words when nothing else remains) and runs an AND prefix query; when that returns no hits and at least three distinct stems remain, a partial-match fallback returns notes matching at least two stems under `No exact match; partial matches (each contains at least 2 of your words):` (candidates capped at 1,000 before ranking). On an offline single-author corpus of 163 notes, natural-language questions (101 queries) improved from recall@5 0.000 (0/101) to 0.941 (recall@1 0.792, MRR 0.853); pooled across all 141 answerable queries (including 40 keyword phrases reusing note vocabulary, 24/40 before and 40/40 after), recall@5 rose from 0.170 to 0.957 (no-answer false-match rate 0.145 on 55 queries, typo recall@5 0.900 on 30 queries). The index is a gitignored cache, rebuilt when missing or stale, so a wiped VM or
+above the body. When a note that a later note supersedes is a hit, `search` puts each matching replacement immediately before it (furthest replacement first on a chain) and leaves every other hit in relevance order; a superseded note is labelled and never hidden. Search drops 140 common English stopwords and single-letter tokens (keeping distinct input words when nothing else remains) and runs an AND prefix query; when that returns no hits and at least three distinct stems remain, a partial-match fallback returns notes matching at least two stems under `No exact match; partial matches (each contains at least 2 of your words):` (candidates capped at 1,000 before ranking). On an offline single-author corpus of 163 notes, natural-language questions (101 queries) improved from recall@5 0.000 (0/101) to 0.941 (recall@1 0.792, MRR 0.853); pooled across all 141 answerable queries (including 40 keyword phrases reusing note vocabulary, 24/40 before and 40/40 after), recall@5 rose from 0.170 to 0.957 (no-answer false-match rate 0.145 on 55 queries, typo recall@5 0.900 on 30 queries). The index is a gitignored cache, rebuilt when missing or stale, so a wiped VM or
 a fresh clone loses nothing. Staleness is detected from each note's size and modification time, with
 a full rebuild when the index is missing or `check` forces it. Measured by
 the tester on 5,000 generated notes of about 1 KB with 8 tags each, on a local disk with Python 3.14
 (medians): the first full build takes about 1.0 s, a refresh with nothing changed about 110 ms, a two-word
 search about 3 ms, `recent` about 18 ms, and the backlinks of a note linked from 4,999 notes about 68 ms. A
 one-letter prefix query against a vocabulary where most words share the letter took about 21 ms with the
-prefix index (113 ms without it). With Porter stemming and the partial-match fallback at 5,000 notes (also excluding `git fetch`), the first index build took about 1.3 s (1.04x before Porter), a 20-word partial query about 44 ms, a selective exact search about 3 ms, and a common-word AND search about 12 ms. These numbers exclude `git fetch`, which dominates a whole command (a
+prefix index (113 ms without it). With Porter stemming and the partial-match fallback at 5,000 notes (also excluding `git fetch`), the first index build took about 1.3 s (1.04x before Porter), a 20-word partial query about 44 ms, a selective exact search about 3 ms, and a common-word AND search about 12 ms. With supersession (5,000 notes, all matching a two-word query): the first build 2.04 s (HEAD 2.03 s), a search with no superseded notes 84 ms (HEAD 85 ms), and a search with 500 superseded notes, 5 of the 10 hits among them, 101 ms. These numbers exclude `git fetch`, which dominates a whole command (a
 `search` through the launcher took about 250 ms). Without embeddings, retrieval depends on good titles,
 tags, and links.
 
-`store`, `edit`, `archive`, `unarchive`, `get`, `search`, `recent`, `check`, and `config set` hold an exclusive lock on the `.aoast` directory, fetch `origin`,
+`store`, `edit`, `archive`, `unarchive`, `supersede`, `get`, `search`, `recent`, `check`, and `config set` hold an exclusive lock on the `.aoast` directory, fetch `origin`,
 fast-forward when only behind, and rebase on divergence (aborting and reporting on conflict);
 agents never run raw git for memory. A failed sync never blocks the command: a read degrades to
 local data with a warning, and a write still saves and commits locally. A write commits only its
@@ -86,10 +89,10 @@ body, a title over 120 characters, tags not matching lowercase `a-z0-9-`, more t
 over 20,000 UTF-8 bytes, an unparseable expiry, or an expiry in the past; they warn on a `[[id]]`
 that points nowhere or a duplicate title.
 
-`init`, `store`, `edit`, `get`, `archive`, `unarchive`, `search`, `recent`, `check`, `config` and git sync exist now; `upgrade` is deferred. The existing commands are
+`init`, `store`, `edit`, `get`, `archive`, `unarchive`, `supersede`, `search`, `recent`, `check`, `config` and git sync exist now; `upgrade` is deferred. The existing commands are
 `init <path>`, `store "<title>" [--tag <tag>]... [--tags a,b] --body <text>|- [--expiry <when>]`,
 `edit <id> [--title T] [--body TEXT|-] [--append TEXT|-] [--tag T]... [--tags a,b] [--expiry WHEN|none]`,
-`get <id>`, `archive <id>`, `unarchive <id>`, `search "<query>" [--limit N] [--tag TAG] [--expired]`, `recent [--limit N] [--tag TAG]`,
+`get <id>`, `archive <id>`, `unarchive <id>`, `supersede <old> <new> --reason <text>`, `search "<query>" [--limit N] [--tag TAG] [--expired]`, `recent [--limit N] [--tag TAG]`,
 `check`, `config`, and `config set <key> <value>`.
 Names are chosen to be self-explanatory; the intent is that every result names the next command.
 Results are short, because command output beyond a token budget is truncated on Dots.

@@ -1,6 +1,6 @@
 """Note model, ids, Markdown serialization, and write-time validation."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 import os
@@ -23,12 +23,14 @@ _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 _MS_DELTA = timedelta(milliseconds=1)
 
 _REQUIRED_KEYS = frozenset({"id", "title", "tags", "created", "updated"})
-_ALLOWED_KEYS = _REQUIRED_KEYS | frozenset({"expiry"})
+_ALLOWED_KEYS = _REQUIRED_KEYS | frozenset({"expiry", "superseded_by", "supersede_reason"})
 _SHORT_LENGTHS = (13, *range(16, 37))
 
 _MAX_TITLE_LEN = 120
 _MAX_TAGS = 8
 _MAX_BODY_BYTES = 20_000
+_MAX_REASON_LEN = 200
+MAX_CHAIN_HOPS = 100
 
 
 @dataclass(frozen=True)
@@ -42,6 +44,16 @@ class Note:
     updated: datetime
     expiry: datetime | None
     body: str
+    superseded_by: str | None = None
+    supersede_reason: str | None = None
+
+
+@dataclass(frozen=True)
+class SuccessorChain:
+    """Result of walking `superseded_by` links from a starting note."""
+
+    ids: tuple[str, ...]
+    cycle: bool
 
 
 def is_canonical_id(text: str) -> bool:
@@ -90,6 +102,10 @@ def render_note(note: Note) -> str:
     ]
     if note.expiry is not None:
         lines.append(f"expiry: {timeutil.format_utc(note.expiry)}")
+    if note.superseded_by is not None:
+        lines.append(f"superseded_by: {note.superseded_by}")
+    if note.supersede_reason is not None:
+        lines.append(f"supersede_reason: {note.supersede_reason}")
     lines.append("---")
     lines.append(note.body)
     return "\n".join(lines) + "\n"
@@ -166,6 +182,31 @@ def _parse_fields(fm_lines: list[str], source: str) -> dict[str, str]:
     return fields
 
 
+def _validate_superseded_by(superseded_by: str, note_id: str, source: str) -> None:
+    if not is_canonical_id(superseded_by):
+        raise AoastError(f"{source}: invalid superseded_by {superseded_by!r}")
+    if superseded_by == note_id:
+        raise AoastError(f"{source}: note cannot supersede itself")
+
+
+def _parse_supersession(
+    fields: dict[str, str], note_id: str, source: str
+) -> tuple[str | None, str | None]:
+    has_by = "superseded_by" in fields
+    has_reason = "supersede_reason" in fields
+    if has_by != has_reason:
+        raise AoastError(f"{source}: superseded_by and supersede_reason must appear together")
+    if not has_by:
+        return None, None
+    superseded_by = fields["superseded_by"]
+    _validate_superseded_by(superseded_by, note_id, source)
+    try:
+        validate_reason(fields["supersede_reason"])
+    except AoastError as exc:
+        raise AoastError(f"{source}: invalid supersede_reason: {exc}") from exc
+    return superseded_by, fields["supersede_reason"]
+
+
 def parse_note(text: str, source: str) -> Note:
     """Parse a note from `text`, attributing any format error to `source`."""
     fm_lines, body = _split_front_matter(text, source)
@@ -176,6 +217,7 @@ def parse_note(text: str, source: str) -> Note:
     expiry = (
         _parse_timestamp_field(fields["expiry"], "expiry", source) if "expiry" in fields else None
     )
+    superseded_by, supersede_reason = _parse_supersession(fields, note_id, source)
     return Note(
         id=note_id,
         title=fields["title"],
@@ -184,6 +226,8 @@ def parse_note(text: str, source: str) -> Note:
         updated=_parse_timestamp_field(fields["updated"], "updated", source),
         expiry=expiry,
         body=body,
+        superseded_by=superseded_by,
+        supersede_reason=supersede_reason,
     )
 
 
@@ -191,13 +235,17 @@ def _has_control_chars(text: str, categories: frozenset[str], allowed: str = "")
     return any(unicodedata.category(ch) in categories and ch not in allowed for ch in text)
 
 
+def _validate_short_line(text: str, label: str, max_len: int) -> None:
+    if not text:
+        raise AoastError(f"{label} must not be empty")
+    if len(text) > max_len:
+        raise AoastError(f"{label} must be at most {max_len} characters")
+    if _has_control_chars(text, frozenset({"Cc", "Zl", "Zp"})):
+        raise AoastError(f"{label} must not contain control or line-break characters")
+
+
 def _validate_title(title: str) -> None:
-    if not title:
-        raise AoastError("title must not be empty")
-    if len(title) > _MAX_TITLE_LEN:
-        raise AoastError(f"title must be at most {_MAX_TITLE_LEN} characters")
-    if _has_control_chars(title, frozenset({"Cc", "Zl", "Zp"})):
-        raise AoastError("title must not contain control or line-break characters")
+    _validate_short_line(title, "title", _MAX_TITLE_LEN)
 
 
 def _validate_tags(tags: Sequence[str]) -> None:
@@ -223,6 +271,30 @@ def _validate_body(body: str) -> None:
     _validate_body_size(body)
     if _has_control_chars(body, frozenset({"Cc"}), "\n\t"):
         raise AoastError("body must not contain control characters other than newline and tab")
+
+
+def validate_reason(reason: str) -> None:
+    """Validate a one-line supersession reason."""
+    _validate_short_line(reason, "supersede reason", _MAX_REASON_LEN)
+    if reason != reason.strip():
+        raise AoastError("supersede reason must not have leading or trailing whitespace")
+
+
+def follow_successors(start: str, lookup: Callable[[str], str | None]) -> SuccessorChain:
+    """Walk `superseded_by` links from `start`, stopping on None, cycle, or `MAX_CHAIN_HOPS`."""
+    visited: set[str] = {start}
+    chain: list[str] = []
+    current = start
+    for _ in range(MAX_CHAIN_HOPS):
+        nxt = lookup(current)
+        if nxt is None:
+            return SuccessorChain(ids=tuple(chain), cycle=False)
+        if nxt in visited:
+            return SuccessorChain(ids=tuple(chain), cycle=True)
+        visited.add(nxt)
+        chain.append(nxt)
+        current = nxt
+    return SuccessorChain(ids=tuple(chain), cycle=False)
 
 
 def validate_new(title: str, tags: Sequence[str], body: str) -> None:

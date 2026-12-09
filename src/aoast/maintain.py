@@ -210,6 +210,89 @@ def _broken_link_problems(snapshot: index.CheckSnapshot, archived_only: set[str]
     return problems
 
 
+@dataclass(frozen=True)
+class _SuccessorContext:
+    indexed_by_id: dict[str, index.CheckNote]
+    listed_set: set[str]
+    archived_only: set[str]
+    cutoff: str
+
+
+def _classify_successor(target: str, ctx: _SuccessorContext) -> tuple[str, str] | None:
+    if target in ctx.archived_only:
+        return "archived", "unarchive"
+    if target in ctx.indexed_by_id:
+        t_note = ctx.indexed_by_id[target]
+        if t_note.expiry is not None and t_note.expiry <= ctx.cutoff:
+            return "expired", "get_src"
+        return None
+    if target in ctx.listed_set:
+        return "unreadable", "get_target"
+    return "no such note", "get_src"
+
+
+def _unavailable_successor_problem(
+    note: index.CheckNote, ctx: _SuccessorContext, listed_ids: tuple[str, ...]
+) -> _Problem | None:
+    target = note.superseded_by
+    if target is None:
+        return None
+    classified = _classify_successor(target, ctx)
+    if classified is None:
+        return None
+    why, next_kind = classified
+    short = _short_for(note.id, listed_ids)
+    t_short = _short_for(target, listed_ids)
+    next_cmd = (
+        f"./aoast unarchive {t_short}"
+        if next_kind == "unarchive"
+        else f"./aoast get {t_short if next_kind == 'get_target' else short}"
+    )
+    return _Problem(
+        "unavailable successor",
+        note.id,
+        f"unavailable successor {short} -> {t_short} ({why})",
+        next_cmd,
+    )
+
+
+def _cycle_problem(
+    note: index.CheckNote, ctx: _SuccessorContext, listed_ids: tuple[str, ...]
+) -> _Problem | None:
+    if note.superseded_by is None:
+        return None
+    chain = notes.follow_successors(
+        note.id,
+        lambda nid: ctx.indexed_by_id[nid].superseded_by if nid in ctx.indexed_by_id else None,
+    )
+    if not chain.cycle:
+        return None
+    short = _short_for(note.id, listed_ids)
+    return _Problem(
+        "supersede cycle", note.id, f"supersede cycle at {short}", f"./aoast get {short}"
+    )
+
+
+def _supersession_problems(
+    snapshot: index.CheckSnapshot, archived_only: set[str], now: datetime
+) -> list[_Problem]:
+    ctx = _SuccessorContext(
+        indexed_by_id={n.id: n for n in snapshot.notes},
+        listed_set=set(snapshot.listed_ids),
+        archived_only=archived_only,
+        cutoff=timeutil.format_utc(now),
+    )
+    problems: list[_Problem] = []
+    for note in snapshot.notes:
+        unavail = _unavailable_successor_problem(note, ctx, snapshot.listed_ids)
+        if unavail is not None:
+            problems.append(unavail)
+        cycle = _cycle_problem(note, ctx, snapshot.listed_ids)
+        if cycle is not None:
+            problems.append(cycle)
+    return problems
+
+
 def _ahead_behind(root: Path) -> tuple[int, int] | None:
     try:
         branch = gitsync.run_git(root, "symbolic-ref", "--short", "-q", "HEAD")
@@ -370,6 +453,7 @@ def check_repository(root: Path, now: datetime) -> commands.Output:
     problems.extend(_archive_problems(root, snapshot.listed_ids, active_ids, archive_ids))
     problems.extend(_expired_problems(snapshot, now))
     problems.extend(_broken_link_problems(snapshot, archived_only))
+    problems.extend(_supersession_problems(snapshot, archived_only, now))
 
     text = _format_report(len(snapshot.listed_ids), len(archived_only), problems)
     return commands.Output(text=text, warnings=tuple(warnings))

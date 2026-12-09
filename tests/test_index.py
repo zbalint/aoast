@@ -26,6 +26,8 @@ def _note(note_id: str, title: str, body: str, **fields: Any) -> notes.Note:
         updated=updated,
         expiry=fields.pop("expiry", None),
         body=body,
+        superseded_by=fields.pop("superseded_by", None),
+        supersede_reason=fields.pop("supersede_reason", None),
     )
 
 
@@ -486,7 +488,7 @@ def test_schema_version_2_porter_and_v1_rebuild(tmp_path: Path) -> None:
     assert index.refresh(clone) == []
     db_path = clone / index.INDEX_PATH
     with sqlite3.connect(db_path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
         row = conn.execute(
             "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'fts'"
         ).fetchone()
@@ -498,6 +500,42 @@ def test_schema_version_2_porter_and_v1_rebuild(tmp_path: Path) -> None:
         conn.execute("PRAGMA user_version = 1")
     assert index.refresh(clone) == []
     with sqlite3.connect(db_path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
     filt = index.Filter(limit=5, tag=None, include_expired=False, now=_NOW)
     assert [h.id for h in index.search(clone, "running", filt)] == [nid]
+
+
+def test_v2_rebuild_predecessors_and_archived_successor_short_id(tmp_path: Path) -> None:
+    clone = init_clone(tmp_path / "clone")
+    old_id = "019a0000-0001-7000-8000-000000000001"
+    new_id = "019a0000-0002-7000-8000-000000000002"
+    repo.write_note_file(
+        clone,
+        _note(
+            old_id,
+            "Old decision",
+            "alpha",
+            superseded_by=new_id,
+            supersede_reason="updated",
+        ),
+    )
+    repo.write_note_file(clone, _note(new_id, "New decision", "alpha"))
+    assert index.refresh(clone) == []
+
+    db_path = clone / index.INDEX_PATH
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("PRAGMA user_version = 2")
+    assert index.refresh(clone) == []
+    with sqlite3.connect(db_path) as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
+
+    preds = index.predecessors(clone, new_id)
+    assert [h.id for h in preds] == [old_id]
+    assert preds[0].superseded_by == new_id[:13]
+
+    repo.move_note(clone, new_id, archive=True)
+    assert index.refresh(clone) == []
+    filt = index.Filter(limit=5, tag=None, include_expired=False, now=_NOW)
+    hits = index.search(clone, "Old", filt)
+    assert len(hits) == 1
+    assert hits[0].superseded_by == new_id[:13]

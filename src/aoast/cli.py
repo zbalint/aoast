@@ -61,6 +61,15 @@ def _add_unarchive_parser(subparsers: argparse._SubParsersAction[argparse.Argume
     unarchive_parser.add_argument("prefix", help=_PREFIX_HELP)
 
 
+def _add_supersede_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    supersede_parser = subparsers.add_parser(
+        "supersede", help="mark an old note as superseded by a newer one"
+    )
+    supersede_parser.add_argument("old", help=_PREFIX_HELP)
+    supersede_parser.add_argument("new", help=_PREFIX_HELP)
+    supersede_parser.add_argument("--reason", required=True, help="one-line reason")
+
+
 def _add_search_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     search_parser = subparsers.add_parser("search", help="search notes by text")
     search_parser.add_argument("query", help="search query")
@@ -115,6 +124,7 @@ def _build_parser() -> argparse.ArgumentParser:
         _add_get_parser,
         _add_archive_parser,
         _add_unarchive_parser,
+        _add_supersede_parser,
         _add_search_parser,
         _add_recent_parser,
         _add_check_parser,
@@ -255,6 +265,24 @@ def _run_unarchive(args: argparse.Namespace, root: Path) -> int:
     return _run_archive_toggle(args, root, archive=False)
 
 
+def _run_supersede(args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        result = commands.supersede_note(root, args.old, args.new, args.reason)
+        safe_title = commands.clean_title(result.note.title)
+        new_short = result.successor_short or ""
+        sys.stdout.write(f"Superseded {result.short} by {new_short}: {safe_title}\n")
+        _emit_warning(
+            sync.publish(
+                root,
+                [f"memory/{result.note.id}.md"],
+                f"Supersede {result.short} by {new_short}",
+            )
+        )
+        sys.stdout.write(f"Next: ./aoast get {new_short}\n")
+    return 0
+
+
 def _run_check(_args: argparse.Namespace, root: Path) -> int:
     with lock.hold(root):
         _emit_output(maintain.check_repository(root, timeutil.utcnow()))
@@ -331,6 +359,7 @@ def _dispatch(args: argparse.Namespace, root: Path | None) -> int:
         "get": _run_get,
         "archive": _run_archive,
         "unarchive": _run_unarchive,
+        "supersede": _run_supersede,
         "search": _run_search,
         "recent": _run_recent,
         "check": _run_check,

@@ -17,7 +17,7 @@ from aoast import notes, queryterms, repo, sync, timeutil
 from aoast.errors import AoastError
 
 INDEX_PATH = ".aoast/index.db"
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MAX_LIMIT = 50
 SNIPPET_CHARS = 160
 SAME_TITLE_MAX = 3
@@ -46,9 +46,11 @@ CREATE TABLE note (
     title_key TEXT NOT NULL,
     tags TEXT NOT NULL,
     updated TEXT NOT NULL,
-    expiry TEXT
+    expiry TEXT,
+    superseded_by TEXT
 );
 CREATE INDEX idx_note_updated ON note(updated DESC, id DESC);
+CREATE INDEX idx_note_superseded_by ON note(superseded_by);
 CREATE TABLE tag (
     note_id TEXT NOT NULL,
     tag TEXT NOT NULL
@@ -60,12 +62,12 @@ CREATE TABLE link (
 );
 CREATE INDEX idx_link_target ON link(target);
 CREATE VIRTUAL TABLE fts USING fts5(title, tags, body, tokenize='porter unicode61', prefix='1 2 3');
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;
 COMMIT;
 """
 
 _SEARCH_SQL = """
-SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32)
+SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by
 FROM fts
 JOIN note ON note.rowid = fts.rowid
 WHERE fts MATCH :match
@@ -75,8 +77,19 @@ ORDER BY bm25(fts, 10.0, 5.0, 1.0) ASC, note.updated DESC, note.id ASC
 LIMIT :limit
 """
 
+_SEARCH_CHAIN_SQL = """
+SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by
+FROM fts
+JOIN note ON note.rowid = fts.rowid
+WHERE fts MATCH :match
+  AND note.id IN (SELECT value FROM json_each(:chain_ids))
+  AND (:tag IS NULL OR EXISTS (SELECT 1 FROM tag WHERE tag.note_id = note.id AND tag.tag = :tag))
+  AND (:cutoff IS NULL OR note.expiry IS NULL OR note.expiry > :cutoff)
+LIMIT :limit
+"""
+
 _PARTIAL_SEARCH_SQL = """
-SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32)
+SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by
 FROM fts
 JOIN note ON note.rowid = fts.rowid
 WHERE fts MATCH :match
@@ -87,8 +100,20 @@ ORDER BY bm25(fts, 10.0, 5.0, 1.0) ASC, note.updated DESC, note.id ASC
 LIMIT :limit
 """
 
+_PARTIAL_SEARCH_CHAIN_SQL = """
+SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by
+FROM fts
+JOIN note ON note.rowid = fts.rowid
+WHERE fts MATCH :match
+  AND note.rowid IN (SELECT value FROM json_each(:ids))
+  AND note.id IN (SELECT value FROM json_each(:chain_ids))
+  AND (:tag IS NULL OR EXISTS (SELECT 1 FROM tag WHERE tag.note_id = note.id AND tag.tag = :tag))
+  AND (:cutoff IS NULL OR note.expiry IS NULL OR note.expiry > :cutoff)
+LIMIT :limit
+"""
+
 _RECENT_SQL = """
-SELECT note.id, note.title, note.tags, note.updated, fts.body
+SELECT note.id, note.title, note.tags, note.updated, fts.body, note.superseded_by
 FROM note
 JOIN fts ON fts.rowid = note.rowid
 WHERE (:tag IS NULL OR EXISTS (SELECT 1 FROM tag WHERE tag.note_id = note.id AND tag.tag = :tag))
@@ -114,7 +139,7 @@ resolving(p) AS (
         WHERE listed.compact >= p AND listed.compact < p || 'g' AND listed.id != ?
     )
 )
-SELECT DISTINCT note.id, note.title, note.tags, note.updated, ''
+SELECT DISTINCT note.id, note.title, note.tags, note.updated, '', note.superseded_by
 FROM link
 JOIN resolving ON link.target = resolving.p
 JOIN note ON note.id = link.src
@@ -122,8 +147,15 @@ WHERE link.src != ?
 ORDER BY note.updated DESC, note.id DESC
 """
 
+_PREDECESSORS_SQL = """
+SELECT note.id, note.title, note.tags, note.updated, '', note.superseded_by
+FROM note
+WHERE note.superseded_by = ?
+ORDER BY note.updated DESC, note.id DESC
+"""
+
 _SAME_TITLE_SQL = """
-SELECT note.id, note.title, note.tags, note.updated, fts.body
+SELECT note.id, note.title, note.tags, note.updated, fts.body, note.superseded_by
 FROM note
 JOIN fts ON fts.rowid = note.rowid
 WHERE note.title_key = ?
@@ -152,6 +184,7 @@ class Hit:
     tags: tuple[str, ...]
     updated: str
     snippet: str
+    superseded_by: str | None
 
 
 @dataclass(frozen=True)
@@ -161,6 +194,10 @@ class CheckNote:
     id: str
     title: str
     expiry: str | None
+    superseded_by: str | None
+
+
+type _HitRow = tuple[str, str, str, str, str, str | None]
 
 
 @dataclass(frozen=True)
@@ -278,8 +315,8 @@ def _insert_note_rows(conn: sqlite3.Connection, note: notes.Note, meta: _NoteSta
     clean_title = sync.clean_reason(note.title)
     expiry_text = timeutil.format_utc(note.expiry) if note.expiry is not None else None
     cursor = conn.execute(
-        "INSERT INTO note (id, size, mtime_ns, title, title_key, tags, updated, expiry) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO note (id, size, mtime_ns, title, title_key, tags, updated, expiry, superseded_by) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             note.id,
             meta.size,
@@ -289,6 +326,7 @@ def _insert_note_rows(conn: sqlite3.Connection, note: notes.Note, meta: _NoteSta
             ",".join(note.tags),
             timeutil.format_utc(note.updated),
             expiry_text,
+            note.superseded_by,
         ),
     )
     rowid = cursor.lastrowid
@@ -414,12 +452,15 @@ def _short_from_sorted(note_id: str, sorted_ids: Sequence[str]) -> str:
     return notes.short_id(note_id, sorted_ids[start:end])
 
 
-def _rows_to_hits(
-    rows: Sequence[tuple[str, str, str, str, str]], sorted_ids: Sequence[str]
-) -> list[Hit]:
+def _rows_to_hits(rows: Sequence[_HitRow], sorted_ids: Sequence[str]) -> list[Hit]:
     hits: list[Hit] = []
-    for note_id, title, raw_tags, updated, raw_snippet in rows:
+    for note_id, title, raw_tags, updated, raw_snippet, raw_superseded_by in rows:
         tags = tuple(raw_tags.split(",")) if raw_tags else ()
+        sup_short = (
+            _short_from_sorted(raw_superseded_by, sorted_ids)
+            if raw_superseded_by is not None
+            else None
+        )
         hits.append(
             Hit(
                 id=note_id,
@@ -428,6 +469,7 @@ def _rows_to_hits(
                 tags=tags,
                 updated=updated,
                 snippet=_clean_snippet(raw_snippet) if raw_snippet else "",
+                superseded_by=sup_short,
             )
         )
     return hits
@@ -444,16 +486,77 @@ def _query_rows(root: Path, sql: str, params: dict[str, object] | Sequence[objec
     return _rows_to_hits(rows, sorted_ids)
 
 
+def _lookup_successor(conn: sqlite3.Connection, note_id: str) -> str | None:
+    row = conn.execute("SELECT superseded_by FROM note WHERE id = ?", (note_id,)).fetchone()
+    return row[0] if row is not None else None
+
+
+@dataclass(frozen=True)
+class _ChainQuery:
+    conn: sqlite3.Connection
+    sql: str
+    params: dict[str, object]
+
+
+def _emit_with_successors(
+    query: _ChainQuery,
+    row: _HitRow,
+    ordered: list[_HitRow],
+    emitted: set[str],
+) -> None:
+    chain = notes.follow_successors(row[0], lambda nid: _lookup_successor(query.conn, nid))
+    if chain.ids:
+        params = {**query.params, "chain_ids": json.dumps(chain.ids), "limit": len(chain.ids)}
+        matched = {r[0]: r for r in query.conn.execute(query.sql, params)}
+        for cid in reversed(chain.ids):
+            if cid in matched and cid not in emitted:
+                ordered.append(matched[cid])
+                emitted.add(cid)
+    ordered.append(row)
+    emitted.add(row[0])
+
+
+def _order_search_rows(
+    query: _ChainQuery,
+    rows: list[_HitRow],
+    limit: int,
+) -> list[_HitRow]:
+    if not any(row[5] is not None for row in rows):
+        return rows[:limit]
+    ordered: list[_HitRow] = []
+    emitted: set[str] = set()
+    for row in rows:
+        if row[0] in emitted:
+            continue
+        if row[5] is None:
+            ordered.append(row)
+            emitted.add(row[0])
+            continue
+        _emit_with_successors(query, row, ordered, emitted)
+    return ordered[:limit]
+
+
 def search(root: Path, text: str, filt: Filter) -> list[Hit]:
     """Search indexed notes using BM25 over title, tags, and body."""
     _validate_filter(filt)
     words = queryterms.content_words(queryterms.parse_query(text))
     cutoff = None if filt.include_expired else timeutil.format_utc(filt.now)
-    return _query_rows(
-        root,
-        _SEARCH_SQL,
-        {"match": _match_expr(words, " "), "tag": filt.tag, "cutoff": cutoff, "limit": filt.limit},
-    )
+    params: dict[str, object] = {
+        "match": _match_expr(words, " "),
+        "tag": filt.tag,
+        "cutoff": cutoff,
+    }
+    db_path = _db_path(root)
+    try:
+        with closing(sqlite3.connect(db_path)) as conn:
+            rows = conn.execute(_SEARCH_SQL, {**params, "limit": filt.limit}).fetchall()
+            ordered = _order_search_rows(
+                _ChainQuery(conn, _SEARCH_CHAIN_SQL, params), rows, filt.limit
+            )
+            sorted_ids = [row[0] for row in conn.execute("SELECT id FROM listed ORDER BY id")]
+    except sqlite3.Error as exc:
+        raise AoastError(f"search index failed: {exc}") from exc
+    return _rows_to_hits(ordered, sorted_ids)
 
 
 def _partial_words(text: str) -> list[str]:
@@ -476,36 +579,33 @@ def _partial_rowids(conn: sqlite3.Connection, words: Sequence[str]) -> list[int]
     return [rowid for rowid, _ in qualified]
 
 
-def _lookup_partial_rowids(root: Path, words: Sequence[str]) -> list[int]:
-    db_path = _db_path(root)
-    try:
-        with closing(sqlite3.connect(db_path)) as conn:
-            return _partial_rowids(conn, words)
-    except sqlite3.Error as exc:
-        raise AoastError(f"search index failed: {exc}") from exc
-
-
 def search_partial(root: Path, text: str, filt: Filter) -> list[Hit]:
     """Fallback partial-match search requiring at least 2 distinct content-word stems."""
     _validate_filter(filt)
     words = _partial_words(text)
     if len(words) < _MIN_PARTIAL_WORDS:
         return []
-    rowids = _lookup_partial_rowids(root, words)
-    if not rowids:
-        return []
     cutoff = None if filt.include_expired else timeutil.format_utc(filt.now)
-    return _query_rows(
-        root,
-        _PARTIAL_SEARCH_SQL,
-        {
-            "match": _match_expr(words, " OR "),
-            "ids": json.dumps(rowids),
-            "tag": filt.tag,
-            "cutoff": cutoff,
-            "limit": filt.limit,
-        },
-    )
+    db_path = _db_path(root)
+    try:
+        with closing(sqlite3.connect(db_path)) as conn:
+            rowids = _partial_rowids(conn, words)
+            if not rowids:
+                return []
+            params: dict[str, object] = {
+                "match": _match_expr(words, " OR "),
+                "ids": json.dumps(rowids),
+                "tag": filt.tag,
+                "cutoff": cutoff,
+            }
+            rows = conn.execute(_PARTIAL_SEARCH_SQL, {**params, "limit": filt.limit}).fetchall()
+            ordered = _order_search_rows(
+                _ChainQuery(conn, _PARTIAL_SEARCH_CHAIN_SQL, params), rows, filt.limit
+            )
+            sorted_ids = [row[0] for row in conn.execute("SELECT id FROM listed ORDER BY id")]
+    except sqlite3.Error as exc:
+        raise AoastError(f"search index failed: {exc}") from exc
+    return _rows_to_hits(ordered, sorted_ids)
 
 
 def recent(root: Path, filt: Filter) -> list[Hit]:
@@ -526,6 +626,11 @@ def backlinks(root: Path, note_id: str) -> list[Hit]:
     return _query_rows(root, _BACKLINKS_SQL, (*prefixes, note_id, note_id, note_id))
 
 
+def predecessors(root: Path, note_id: str) -> list[Hit]:
+    """Return indexed notes whose `superseded_by` equals `note_id`, ordered like `backlinks`."""
+    return _query_rows(root, _PREDECESSORS_SQL, (note_id,))
+
+
 def same_title(root: Path, title: str) -> list[Hit]:
     """Return up to `SAME_TITLE_MAX` indexed notes with the same normalized title."""
     return _query_rows(root, _SAME_TITLE_SQL, (title_key(title), SAME_TITLE_MAX))
@@ -538,8 +643,10 @@ def read_check_snapshot(root: Path) -> CheckSnapshot:
         with closing(sqlite3.connect(db_path)) as conn:
             listed_ids = tuple(row[0] for row in conn.execute("SELECT id FROM listed ORDER BY id"))
             note_rows = tuple(
-                CheckNote(id=row[0], title=row[1], expiry=row[2])
-                for row in conn.execute("SELECT id, title, expiry FROM note ORDER BY id")
+                CheckNote(id=row[0], title=row[1], expiry=row[2], superseded_by=row[3])
+                for row in conn.execute(
+                    "SELECT id, title, expiry, superseded_by FROM note ORDER BY id"
+                )
             )
             link_rows = tuple(
                 (row[0], row[1])

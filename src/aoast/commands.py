@@ -40,11 +40,12 @@ class NewNote:
 
 @dataclass(frozen=True)
 class StoreResult:
-    """Outcome of `store_note`, `edit_note`, or `archive_note`."""
+    """Outcome of `store_note`, `edit_note`, `archive_note`, or `supersede_note`."""
 
     note: notes.Note
     short: str
     warnings: tuple[str, ...]
+    successor_short: str | None = None
 
 
 @dataclass(frozen=True)
@@ -180,9 +181,98 @@ def edit_note(root: Path, prefix: str, request: EditRequest) -> StoreResult:
         updated=timeutil.truncate_seconds(now),
         expiry=expiry,
         body=body,
+        superseded_by=existing.superseded_by,
+        supersede_reason=existing.supersede_reason,
     )
     repo.write_note_file(root, updated_note)
     return StoreResult(note=updated_note, short=short, warnings=tuple(warnings))
+
+
+def _check_not_archived(root: Path, note_id: str, short: str) -> None:
+    located = repo.locate_note(root, note_id)
+    if located is not None and located[1]:
+        raise AoastError(f"{short} is archived; run ./aoast unarchive {short} first")
+
+
+def _load_available_note(root: Path, note_id: str, now: datetime) -> notes.Note | None:
+    located = repo.locate_note(root, note_id)
+    if located is None or located[1]:
+        return None
+    try:
+        loaded = repo.load_note(root, note_id)
+    except AoastError:
+        return None
+    if loaded.expiry is not None and loaded.expiry <= now:
+        return None
+    return loaded
+
+
+def _file_successor(root: Path, note_id: str) -> str | None:
+    located = repo.locate_note(root, note_id)
+    if located is None or located[1]:
+        return None
+    try:
+        loaded = repo.load_note(root, note_id)
+    except AoastError:
+        return None
+    return loaded.superseded_by
+
+
+def _check_existing_successor(
+    root: Path, old_note: notes.Note, ids: Sequence[str], now: datetime
+) -> None:
+    if old_note.superseded_by is None:
+        return
+    if _load_available_note(root, old_note.superseded_by, now) is not None:
+        old_short = notes.short_id(old_note.id, ids)
+        succ_short = notes.short_id(old_note.superseded_by, ids)
+        raise AoastError(
+            f"{old_short} is already superseded by {succ_short}; supersede that note instead"
+        )
+
+
+def _check_no_cycle(root: Path, old_id: str, new_id: str, ids: Sequence[str]) -> None:
+    chain = notes.follow_successors(new_id, lambda nid: _file_successor(root, nid))
+    if old_id in chain.ids:
+        new_short = notes.short_id(new_id, ids)
+        old_short = notes.short_id(old_id, ids)
+        raise AoastError(f"{new_short} already leads to {old_short}; this would make a cycle")
+
+
+def supersede_note(root: Path, old_prefix: str, new_prefix: str, reason: str) -> StoreResult:
+    """Mark an active note as superseded by another active, non-expired note."""
+    clean_reason = reason.strip()
+    notes.validate_reason(clean_reason)
+    ids = repo.list_note_ids(root, include_archived=True)
+    old_id = repo.resolve_id(ids, old_prefix)
+    new_id = repo.resolve_id(ids, new_prefix)
+    if old_id == new_id:
+        raise AoastError("a note cannot supersede itself")
+    old_short = notes.short_id(old_id, ids)
+    new_short = notes.short_id(new_id, ids)
+    _check_not_archived(root, old_id, old_short)
+    _check_not_archived(root, new_id, new_short)
+    old_note = repo.load_note(root, old_id)
+    new_note = repo.load_note(root, new_id)
+    now = timeutil.utcnow()
+    if new_note.expiry is not None and new_note.expiry <= now:
+        raise AoastError(f"{new_short} is expired; supersede with an active note")
+    _check_existing_successor(root, old_note, ids, now)
+    _check_no_cycle(root, old_id, new_id, ids)
+
+    updated_note = notes.Note(
+        id=old_note.id,
+        title=old_note.title,
+        tags=old_note.tags,
+        created=old_note.created,
+        updated=timeutil.truncate_seconds(now),
+        expiry=old_note.expiry,
+        body=old_note.body,
+        superseded_by=new_id,
+        supersede_reason=clean_reason,
+    )
+    repo.write_note_file(root, updated_note)
+    return StoreResult(note=updated_note, short=old_short, warnings=(), successor_short=new_short)
 
 
 def archive_note(root: Path, prefix: str, *, archive: bool) -> StoreResult:
@@ -220,19 +310,80 @@ def _format_link_line(root: Path, link_text: str, ids: Sequence[str]) -> str:
     return f"links: {notes.short_id(target_id, ids)} {clean_title(target.title)}{suffix}"
 
 
-def _backlink_lines(root: Path, note_id: str) -> tuple[list[str], list[str]]:
+def _format_ref_lines(label: str, hits: Sequence[index.Hit]) -> list[str]:
+    lines = [f"{label}: {hit.short} {hit.title}" for hit in hits[:_MAX_BACKLINKS]]
+    if len(hits) > _MAX_BACKLINKS:
+        lines.append(f"{label}: and {len(hits) - _MAX_BACKLINKS} more")
+    return lines
+
+
+def _backlink_and_predecessor_lines(
+    root: Path, note_id: str
+) -> tuple[list[str], list[str], list[str]]:
     warnings: list[str] = []
     try:
         warnings.extend(index.refresh(root))
+        preds = index.predecessors(root, note_id)
         backlinks = index.backlinks(root, note_id)
     except AoastError as exc:
         warnings.append(f"warning: backlinks unavailable ({sync.clean_reason(str(exc))})")
-        return [], warnings
+        return [], [], warnings
 
-    lines = [f"linked from: {hit.short} {hit.title}" for hit in backlinks[:_MAX_BACKLINKS]]
-    if len(backlinks) > _MAX_BACKLINKS:
-        lines.append(f"linked from: and {len(backlinks) - _MAX_BACKLINKS} more")
-    return lines, warnings
+    return (
+        _format_ref_lines("supersedes", preds),
+        _format_ref_lines("linked from", backlinks),
+        warnings,
+    )
+
+
+def _successor_suffix(is_archived: bool, target: notes.Note, now: datetime) -> str:
+    if is_archived:
+        return " (archived)"
+    if target.expiry is not None and target.expiry <= now:
+        return " (expired)"
+    return ""
+
+
+def _format_successor_line(root: Path, note: notes.Note, ids: Sequence[str], now: datetime) -> str:
+    target_id = note.superseded_by or ""
+    reason = clean_title(note.supersede_reason or "")
+    located = repo.locate_note(root, target_id)
+    if located is None:
+        return f"superseded by: {target_id[:13]} unknown (not found) - {reason}"
+    short = notes.short_id(target_id, ids)
+    try:
+        target = repo.load_note(root, target_id)
+    except AoastError:
+        return f"superseded by: {short} unknown (unreadable) - {reason}"
+    suffix = _successor_suffix(located[1], target, now)
+    return f"superseded by: {short} {clean_title(target.title)}{suffix} - {reason}"
+
+
+def _last_available_in_chain(
+    root: Path, chain_ids: Sequence[str], ids: Sequence[str], now: datetime
+) -> str | None:
+    for cid in reversed(chain_ids):
+        cur = _load_available_note(root, cid, now)
+        if cur is not None:
+            return f"current: {notes.short_id(cur.id, ids)} {clean_title(cur.title)}"
+    return None
+
+
+def _supersession_lines(
+    root: Path, note: notes.Note, ids: Sequence[str], now: datetime
+) -> list[str]:
+    if note.superseded_by is None:
+        return []
+    lines = [_format_successor_line(root, note, ids, now)]
+    chain = notes.follow_successors(note.id, lambda nid: _file_successor(root, nid))
+    if chain.cycle:
+        lines.append("current: unknown (supersession cycle; run ./aoast check)")
+        return lines
+    if len(chain.ids) > 1:
+        current_line = _last_available_in_chain(root, chain.ids, ids, now)
+        if current_line is not None:
+            lines.append(current_line)
+    return lines
 
 
 def get_note(root: Path, prefix: str) -> Output:
@@ -258,11 +409,14 @@ def get_note(root: Path, prefix: str) -> Output:
             exp_text = f"{exp_text} (expired)"
         lines.append(f"expiry: {exp_text}")
 
+    lines.extend(_supersession_lines(root, note, ids, now))
+    pred_lines, backlink_lines, warnings = _backlink_and_predecessor_lines(root, note_id)
+    lines.extend(pred_lines)
+
     seen_links = dict.fromkeys(m.group(1) for m in notes.LINK_PATTERN.finditer(note.body))
     for link_text in seen_links:
         lines.append(_format_link_line(root, link_text, ids))
 
-    backlink_lines, warnings = _backlink_lines(root, note_id)
     lines.extend(backlink_lines)
 
     lines.append("---")
@@ -279,7 +433,8 @@ def _format_hits(hits: Sequence[index.Hit], empty_next: str, header: str | None 
     lines: list[str] = [header] if header is not None else []
     for hit in hits:
         tags_part = f"  [{', '.join(hit.tags)}]" if hit.tags else ""
-        lines.append(f"{hit.short}  {hit.title}{tags_part}  {hit.updated[:10]}")
+        sup_part = f"  (superseded by {hit.superseded_by})" if hit.superseded_by else ""
+        lines.append(f"{hit.short}  {hit.title}{tags_part}{sup_part}  {hit.updated[:10]}")
         if hit.snippet:
             lines.append(f"    {hit.snippet}")
     lines.append(f"Next: ./aoast get {hits[0].short}")

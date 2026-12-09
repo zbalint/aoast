@@ -213,3 +213,118 @@ def test_validate_new_rejects_violations(
 def test_validate_new_rejects_title_control_and_line_breaks(bad_title: str) -> None:
     with pytest.raises(AoastError, match="title must not contain control or line-break characters"):
         notes.validate_new(bad_title, (), "body")
+
+
+_OTHER_ID = "019ae4f1-2345-7abc-8def-0123456789ac"
+
+
+def test_render_without_supersession_is_byte_identical_round_trip() -> None:
+    plain = notes.Note(
+        id=_VALID_ID,
+        title="Plain",
+        tags=(),
+        created=_STAMP,
+        updated=_STAMP,
+        expiry=None,
+        body="hello",
+    )
+    expected_plain = (
+        "---\n"
+        f"id: {_VALID_ID}\n"
+        "title: Plain\n"
+        "tags: []\n"
+        "created: 2026-12-03T12:00:00Z\n"
+        "updated: 2026-12-03T12:00:00Z\n"
+        "---\n"
+        "hello\n"
+    )
+    assert notes.render_note(plain) == expected_plain
+    assert notes.parse_note(expected_plain, "plain.md") == plain
+
+
+def test_render_and_parse_round_trip_with_supersession() -> None:
+    sup = notes.Note(
+        id=_VALID_ID,
+        title="Old",
+        tags=("a",),
+        created=_STAMP,
+        updated=_STAMP,
+        expiry=_STAMP + timedelta(days=1),
+        body="body",
+        superseded_by=_OTHER_ID,
+        supersede_reason="replaced by newer decision",
+    )
+    rendered = notes.render_note(sup)
+    assert "expiry: 2026-12-04T12:00:00Z\nsuperseded_by: " in rendered
+    assert (
+        f"superseded_by: {_OTHER_ID}\nsupersede_reason: replaced by newer decision\n---" in rendered
+    )
+    assert notes.parse_note(rendered, "sup.md") == sup
+
+
+@pytest.mark.parametrize(
+    ("extra_fm", "expected_msg"),
+    [
+        (f"superseded_by: {_OTHER_ID}\n", "must appear together"),
+        ("supersede_reason: only reason\n", "must appear together"),
+        ("superseded_by: not-a-uuid\nsupersede_reason: ok\n", "invalid superseded_by"),
+        (f"superseded_by: {_VALID_ID}\nsupersede_reason: self\n", "cannot supersede itself"),
+        (f"superseded_by: {_OTHER_ID}\nsupersede_reason: \n", "supersede_reason"),
+        (f"superseded_by: {_OTHER_ID}\nsupersede_reason:  padded \n", "supersede_reason"),
+        (f"superseded_by: {_OTHER_ID}\nsupersede_reason: {'x' * 201}\n", "supersede_reason"),
+        (f"superseded_by: {_OTHER_ID}\nsupersede_reason: bad\x1b[0m\n", "supersede_reason"),
+    ],
+)
+def test_parse_note_rejects_invalid_supersession_fields(extra_fm: str, expected_msg: str) -> None:
+    text = (
+        f"---\nid: {_VALID_ID}\ntitle: T\ntags: []\n"
+        f"created: 2026-12-03T12:00:00Z\nupdated: 2026-12-03T12:00:00Z\n"
+        f"{extra_fm}---\nhi\n"
+    )
+    with pytest.raises(AoastError, match=f"bad\\.md:.*{expected_msg}"):
+        notes.parse_note(text, "bad.md")
+
+
+@pytest.mark.parametrize(
+    ("bad_reason", "expected_msg"),
+    [
+        ("", "empty"),
+        ("x" * 201, "200"),
+        (" leading", "whitespace"),
+        ("trailing ", "whitespace"),
+        ("bad\nline", "control"),
+        ("bad\u2028line", "control"),
+        ("bad\x1b[0m", "control"),
+    ],
+)
+def test_validate_reason_rejects_invalid(bad_reason: str, expected_msg: str) -> None:
+    with pytest.raises(AoastError, match=expected_msg):
+        notes.validate_reason(bad_reason)
+
+
+def test_validate_reason_accepts_exact_limit() -> None:
+    notes.validate_reason("a" * 200)
+
+
+def test_follow_successors_chain_cycles_cap_and_none() -> None:
+    plain_map = {"a": "b", "b": "c", "c": None}
+    assert notes.follow_successors("a", plain_map.get) == notes.SuccessorChain(
+        ids=("b", "c"), cycle=False
+    )
+
+    cycle_start = {"a": "b", "b": "a"}
+    assert notes.follow_successors("a", cycle_start.get) == notes.SuccessorChain(
+        ids=("b",), cycle=True
+    )
+
+    leads_into = {"a": "b", "b": "c", "c": "b"}
+    assert notes.follow_successors("a", leads_into.get) == notes.SuccessorChain(
+        ids=("b", "c"), cycle=True
+    )
+
+    long_map = {f"n{i}": f"n{i + 1}" for i in range(101)}
+    capped = notes.follow_successors("n0", long_map.get)
+    assert len(capped.ids) == 100
+    assert capped.ids[0] == "n1"
+    assert capped.ids[-1] == "n100"
+    assert capped.cycle is False
