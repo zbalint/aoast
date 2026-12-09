@@ -17,7 +17,7 @@ from aoast import notes, queryterms, repo, sync, timeutil
 from aoast.errors import AoastError
 
 INDEX_PATH = ".aoast/index.db"
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 MAX_LIMIT = 50
 SNIPPET_CHARS = 160
 SAME_TITLE_MAX = 3
@@ -47,10 +47,12 @@ CREATE TABLE note (
     tags TEXT NOT NULL,
     updated TEXT NOT NULL,
     expiry TEXT,
-    superseded_by TEXT
+    superseded_by TEXT,
+    status TEXT
 );
 CREATE INDEX idx_note_updated ON note(updated DESC, id DESC);
 CREATE INDEX idx_note_superseded_by ON note(superseded_by);
+CREATE INDEX idx_note_status ON note(status);
 CREATE TABLE tag (
     note_id TEXT NOT NULL,
     tag TEXT NOT NULL
@@ -69,12 +71,12 @@ CREATE TABLE relation (
 );
 CREATE INDEX idx_relation_target ON relation(target);
 CREATE VIRTUAL TABLE fts USING fts5(title, tags, body, tokenize='porter unicode61', prefix='1 2 3');
-PRAGMA user_version = 4;
+PRAGMA user_version = 5;
 COMMIT;
 """
 
 _SEARCH_SQL = """
-SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by
+SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by, note.status
 FROM fts
 JOIN note ON note.rowid = fts.rowid
 WHERE fts MATCH :match
@@ -85,7 +87,7 @@ LIMIT :limit
 """
 
 _SEARCH_CHAIN_SQL = """
-SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by
+SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by, note.status
 FROM fts
 JOIN note ON note.rowid = fts.rowid
 WHERE fts MATCH :match
@@ -96,7 +98,7 @@ LIMIT :limit
 """
 
 _PARTIAL_SEARCH_SQL = """
-SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by
+SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by, note.status
 FROM fts
 JOIN note ON note.rowid = fts.rowid
 WHERE fts MATCH :match
@@ -108,7 +110,7 @@ LIMIT :limit
 """
 
 _PARTIAL_SEARCH_CHAIN_SQL = """
-SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by
+SELECT note.id, note.title, note.tags, note.updated, snippet(fts, 2, '', '', '...', 32), note.superseded_by, note.status
 FROM fts
 JOIN note ON note.rowid = fts.rowid
 WHERE fts MATCH :match
@@ -120,7 +122,7 @@ LIMIT :limit
 """
 
 _RECENT_SQL = """
-SELECT note.id, note.title, note.tags, note.updated, fts.body, note.superseded_by
+SELECT note.id, note.title, note.tags, note.updated, fts.body, note.superseded_by, note.status
 FROM note
 JOIN fts ON fts.rowid = note.rowid
 WHERE (:tag IS NULL OR EXISTS (SELECT 1 FROM tag WHERE tag.note_id = note.id AND tag.tag = :tag))
@@ -146,7 +148,7 @@ resolving(p) AS (
         WHERE listed.compact >= p AND listed.compact < p || 'g' AND listed.id != ?
     )
 )
-SELECT DISTINCT note.id, note.title, note.tags, note.updated, '', note.superseded_by
+SELECT DISTINCT note.id, note.title, note.tags, note.updated, '', note.superseded_by, note.status
 FROM link
 JOIN resolving ON link.target = resolving.p
 JOIN note ON note.id = link.src
@@ -155,7 +157,7 @@ ORDER BY note.updated DESC, note.id DESC
 """
 
 _PREDECESSORS_SQL = """
-SELECT note.id, note.title, note.tags, note.updated, '', note.superseded_by
+SELECT note.id, note.title, note.tags, note.updated, '', note.superseded_by, note.status
 FROM note
 WHERE note.superseded_by = ?
 ORDER BY note.updated DESC, note.id DESC
@@ -170,7 +172,7 @@ ORDER BY note.updated DESC, note.id DESC
 """
 
 _SAME_TITLE_SQL = """
-SELECT note.id, note.title, note.tags, note.updated, fts.body, note.superseded_by
+SELECT note.id, note.title, note.tags, note.updated, fts.body, note.superseded_by, note.status
 FROM note
 JOIN fts ON fts.rowid = note.rowid
 WHERE note.title_key = ?
@@ -200,6 +202,18 @@ class Hit:
     updated: str
     snippet: str
     superseded_by: str | None
+    status: str | None = None
+
+
+@dataclass(frozen=True)
+class TaskRow:
+    """Indexed task summary row."""
+
+    id: str
+    short: str
+    title: str
+    status: str
+    superseded_by: str | None = None
 
 
 @dataclass(frozen=True)
@@ -222,7 +236,7 @@ class CheckNote:
     superseded_by: str | None
 
 
-type _HitRow = tuple[str, str, str, str, str, str | None]
+type _HitRow = tuple[str, str, str, str, str, str | None, str | None]
 
 
 @dataclass(frozen=True)
@@ -342,8 +356,9 @@ def _insert_note_rows(conn: sqlite3.Connection, note: notes.Note, meta: _NoteSta
     clean_title = sync.clean_reason(note.title)
     expiry_text = timeutil.format_utc(note.expiry) if note.expiry is not None else None
     cursor = conn.execute(
-        "INSERT INTO note (id, size, mtime_ns, title, title_key, tags, updated, expiry, superseded_by) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO note "
+        "(id, size, mtime_ns, title, title_key, tags, updated, expiry, superseded_by, status) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             note.id,
             meta.size,
@@ -354,6 +369,7 @@ def _insert_note_rows(conn: sqlite3.Connection, note: notes.Note, meta: _NoteSta
             timeutil.format_utc(note.updated),
             expiry_text,
             note.superseded_by,
+            note.status,
         ),
     )
     rowid = cursor.lastrowid
@@ -486,7 +502,7 @@ def _short_from_sorted(note_id: str, sorted_ids: Sequence[str]) -> str:
 
 def _rows_to_hits(rows: Sequence[_HitRow], sorted_ids: Sequence[str]) -> list[Hit]:
     hits: list[Hit] = []
-    for note_id, title, raw_tags, updated, raw_snippet, raw_superseded_by in rows:
+    for note_id, title, raw_tags, updated, raw_snippet, raw_superseded_by, raw_status in rows:
         tags = tuple(raw_tags.split(",")) if raw_tags else ()
         sup_short = (
             _short_from_sorted(raw_superseded_by, sorted_ids)
@@ -502,6 +518,7 @@ def _rows_to_hits(rows: Sequence[_HitRow], sorted_ids: Sequence[str]) -> list[Hi
                 updated=updated,
                 snippet=_clean_snippet(raw_snippet) if raw_snippet else "",
                 superseded_by=sup_short,
+                status=raw_status,
             )
         )
     return hits
@@ -690,6 +707,47 @@ def relations_in(root: Path, note_id: str) -> list[IncomingRelation]:
 def same_title(root: Path, title: str) -> list[Hit]:
     """Return up to `SAME_TITLE_MAX` indexed notes with the same normalized title."""
     return _query_rows(root, _SAME_TITLE_SQL, (title_key(title), SAME_TITLE_MAX))
+
+
+_TASKS_SQL = """
+SELECT id, title, status, superseded_by
+FROM note
+WHERE status IN (SELECT value FROM json_each(:statuses))
+ORDER BY CASE status WHEN 'in-progress' THEN 0 WHEN 'planned' THEN 1 ELSE 2 END, id ASC
+LIMIT :limit
+"""
+
+_TASKS_COUNT_SQL = """
+SELECT COUNT(*)
+FROM note
+WHERE status IN (SELECT value FROM json_each(:statuses))
+"""
+
+
+def tasks(root: Path, statuses: Sequence[str], limit: int) -> tuple[list[TaskRow], int]:
+    """Return up to `limit` active tasks matching `statuses` and the total matching count."""
+    if not 1 <= limit <= MAX_LIMIT:
+        raise AoastError(f"limit must be between 1 and {MAX_LIMIT}")
+    params = {"statuses": json.dumps(list(statuses)), "limit": limit}
+    db_path = _db_path(root)
+    try:
+        with closing(sqlite3.connect(db_path)) as conn:
+            rows = conn.execute(_TASKS_SQL, params).fetchall()
+            total = int(conn.execute(_TASKS_COUNT_SQL, params).fetchone()[0])
+            sorted_ids = _sorted_listed_ids(conn)
+    except sqlite3.Error as exc:
+        raise AoastError(f"search index failed: {exc}") from exc
+    result = [
+        TaskRow(
+            id=note_id,
+            short=_short_from_sorted(note_id, sorted_ids),
+            title=title,
+            status=status,
+            superseded_by=(_short_from_sorted(sup_by, sorted_ids) if sup_by is not None else None),
+        )
+        for note_id, title, status, sup_by in rows
+    ]
+    return result, total
 
 
 def read_check_snapshot(root: Path) -> CheckSnapshot:

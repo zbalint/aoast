@@ -52,7 +52,7 @@ successor (replacing an unavailable one is allowed); `get` shows `superseded by:
 `supersedes:`, while `check` reports unavailable successors and supersession cycles. An older `aoast` copy reads a note with these fields as unreadable, so every clone and bridge folder must run this version before the first `supersede`.
 
 A link between notes is `[[<id>]]` in the body. `get` shows what a note links to and what links to it (`linked from:`). A link to an archived or missing note is reported by
-`check`. Notes also support an optional `relations:` front-matter block (up to 20 outgoing relations per note) with kinds `rationale`, `evidence`, and symmetric `related`, plus an optional one-line explanation; `get` shows both outgoing and incoming relations (from the SQLite `relation` cache, incoming capped at 10), `check` reports broken relations (archived, unreadable, or missing targets), and an older `aoast` copy reads a note with `relations:` as unreadable so every clone and bridge folder must run this version before the first `relate`.
+`check`. Notes also support an optional `relations:` front-matter block (up to 20 outgoing relations per note) with kinds `rationale`, `evidence`, and symmetric `related`, plus an optional one-line explanation; `get` shows both outgoing and incoming relations (from the SQLite `relation` cache, incoming capped at 10), `check` reports broken relations (archived, unreadable, or missing targets), and an older `aoast` copy reads a note with `relations:` as unreadable so every clone and bridge folder must run this version before the first `relate`. Tasks use an optional `status:` front-matter field (`planned`, `in-progress`, or `done`); an older `aoast` copy reads a note with `status:` as unreadable so every clone and bridge folder must run this version before the first `task add`.
 
 Archiving moves a note to `memory/archive/`; it stays in git and leaves search. `get` still works
 on an archived note and marks it archived, and `unarchive` restores it to `memory/`.
@@ -75,11 +75,11 @@ the tester on 5,000 generated notes of about 1 KB with 8 tags each, on a local d
 (medians): the first full build takes about 1.0 s, a refresh with nothing changed about 110 ms, a two-word
 search about 3 ms, `recent` about 18 ms, and the backlinks of a note linked from 4,999 notes about 68 ms. A
 one-letter prefix query against a vocabulary where most words share the letter took about 21 ms with the
-prefix index (113 ms without it). With Porter stemming and the partial-match fallback at 5,000 notes (also excluding `git fetch`), the first index build took about 1.3 s (1.04x before Porter), a 20-word partial query about 44 ms, a selective exact search about 3 ms, and a common-word AND search about 12 ms. With supersession (5,000 notes, all matching a two-word query): the first build 2.04 s (HEAD 2.03 s), a search with no superseded notes 84 ms (HEAD 85 ms), and a search with 500 superseded notes, 5 of the 10 hits among them, 101 ms. With relations (5,000 notes, two relations each): the first build 2.72 s (2.34 s without relations, a 16% cost for 10,000 relation rows), `get` of a note with 4,999 incoming relations 0.24 s (HEAD 0.25 s), and a two-word search 0.173 s (HEAD 0.172 s). These numbers exclude `git fetch`, which dominates a whole command (a
+prefix index (113 ms without it). With Porter stemming and the partial-match fallback at 5,000 notes (also excluding `git fetch`), the first index build took about 1.3 s (1.04x before Porter), a 20-word partial query about 44 ms, a selective exact search about 3 ms, and a common-word AND search about 12 ms. With supersession (5,000 notes, all matching a two-word query): the first build 2.04 s (HEAD 2.03 s), a search with no superseded notes 84 ms (HEAD 85 ms), and a search with 500 superseded notes, 5 of the 10 hits among them, 101 ms. With relations (5,000 notes, two relations each): the first build 2.72 s (2.34 s without relations, a 16% cost for 10,000 relation rows), `get` of a note with 4,999 incoming relations 0.24 s (HEAD 0.25 s), and a two-word search 0.173 s (HEAD 0.172 s). With tasks (5,000 notes, 200 of them tasks, whole launcher command, warm index): the first build 2.29 s (HEAD 2.40 s), a two-word search 0.367 s (HEAD 0.358 s), and `task list` 0.344 s against 0.340 s for `recent`. These numbers exclude `git fetch`, which dominates a whole command (a
 `search` through the launcher took about 250 ms). Without embeddings, retrieval depends on good titles,
 tags, and links.
 
-`store`, `edit`, `archive`, `unarchive`, `supersede`, `relate`, `unrelate`, `get`, `search`, `recent`, `check`, and `config set` hold an exclusive lock on the `.aoast` directory, fetch `origin`,
+`store`, `edit`, `archive`, `unarchive`, `supersede`, `relate`, `unrelate`, `task`, `get`, `search`, `recent`, `check`, and `config set` hold an exclusive lock on the `.aoast` directory, fetch `origin`,
 fast-forward when only behind, and rebase on divergence (aborting and reporting on conflict);
 agents never run raw git for memory. A failed sync never blocks the command: a read degrades to
 local data with a warning, and a write still saves and commits locally. A write commits only its
@@ -89,17 +89,17 @@ body, a title over 120 characters, tags not matching lowercase `a-z0-9-`, more t
 over 20,000 UTF-8 bytes, an unparseable expiry, or an expiry in the past; they warn on a `[[id]]`
 that points nowhere or a duplicate title.
 
-`init`, `store`, `edit`, `get`, `archive`, `unarchive`, `supersede`, `relate`, `unrelate`, `search`, `recent`, `check`, `config` and git sync exist now; `upgrade` is deferred. The existing commands are
+`init`, `store`, `edit`, `get`, `archive`, `unarchive`, `supersede`, `relate`, `unrelate`, `task`, `search`, `recent`, `check`, `config` and git sync exist now; `upgrade` is deferred. The existing commands are
 `init <path>`, `store "<title>" [--tag <tag>]... [--tags a,b] --body <text>|- [--expiry <when>]`,
 `edit <id> [--title T] [--body TEXT|-] [--append TEXT|-] [--tag T]... [--tags a,b] [--expiry WHEN|none]`,
-`get <id>`, `archive <id>`, `unarchive <id>`, `supersede <old> <new> --reason <text>`, `relate <from> <to> [--kind rationale|evidence|related] [--why <text>]`, `unrelate <from> <to>`, `search "<query>" [--limit N] [--tag TAG] [--expired]`, `recent [--limit N] [--tag TAG]`,
+`get <id>`, `archive <id>`, `unarchive <id>`, `supersede <old> <new> --reason <text>`, `relate <from> <to> [--kind rationale|evidence|related] [--why <text>]`, `unrelate <from> <to>`, `task add "<title>" [--tag T]... [--body TEXT|-]`, `task list [--status open|all|planned|in-progress|done] [--limit N]`, `task start|done|reopen <id>`, `search "<query>" [--limit N] [--tag TAG] [--expired]`, `recent [--limit N] [--tag TAG]`,
 `check`, `config`, and `config set <key> <value>`.
 Names are chosen to be self-explanatory; the intent is that every result names the next command.
 Results are short, because command output beyond a token budget is truncated on Dots.
 
-Tasks are not a separate feature: a task is a note tagged `task` (implemented in a later spec).
-Default result limits are 5 for `search` and 10 for `recent`,
-changeable with `--limit`; each result shows id prefix, title, tags, updated date, and a snippet of
+A task is a note with `status:` (`planned`, `in-progress`, or `done`); tasks stay visible in `search` and `recent` with a `(task: <status>)` label, and link to decision notes with `relate <task> <note> --kind rationale`.
+Default result limits are 5 for `search`, 10 for `recent`, and 20 for `task list`,
+changeable with `--limit`; each search/recent result shows id prefix, title, tags, updated date, and a snippet of
 about 160 characters.
 
 ## Design goals

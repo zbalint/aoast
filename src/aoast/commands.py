@@ -36,6 +36,7 @@ class NewNote:
     tags: tuple[str, ...]
     body: str
     expiry_text: str | None = None
+    status: str | None = None
 
 
 @dataclass(frozen=True)
@@ -118,6 +119,7 @@ def store_note(root: Path, request: NewNote) -> StoreResult:
         updated=stamp,
         expiry=expiry,
         body=body,
+        status=request.status,
     )
     repo.write_note_file(root, note)
     short = notes.short_id(note_id, [*existing_ids, note_id])
@@ -188,7 +190,8 @@ def edit_note(root: Path, prefix: str, request: EditRequest) -> StoreResult:
     return StoreResult(note=updated_note, short=short, warnings=tuple(warnings))
 
 
-def _check_not_archived(root: Path, note_id: str, short: str) -> None:
+def check_not_archived(root: Path, note_id: str, short: str) -> None:
+    """Raise `AoastError` if the note is currently in `memory/archive/`."""
     located = repo.locate_note(root, note_id)
     if located is not None and located[1]:
         raise AoastError(f"{short} is archived; run ./aoast unarchive {short} first")
@@ -250,8 +253,8 @@ def supersede_note(root: Path, old_prefix: str, new_prefix: str, reason: str) ->
         raise AoastError("a note cannot supersede itself")
     old_short = notes.short_id(old_id, ids)
     new_short = notes.short_id(new_id, ids)
-    _check_not_archived(root, old_id, old_short)
-    _check_not_archived(root, new_id, new_short)
+    check_not_archived(root, old_id, old_short)
+    check_not_archived(root, new_id, new_short)
     old_note = repo.load_note(root, old_id)
     new_note = repo.load_note(root, new_id)
     now = timeutil.utcnow()
@@ -433,6 +436,10 @@ def _supersession_lines(
     return lines
 
 
+def _status_lines(note: notes.Note) -> list[str]:
+    return [f"status: {note.status}"] if note.status is not None else []
+
+
 def get_note(root: Path, prefix: str) -> Output:
     """Format a note, its resolved links, and its backlinks for display."""
     ids = repo.list_note_ids(root, include_archived=True)
@@ -445,9 +452,14 @@ def get_note(root: Path, prefix: str) -> Output:
         f"id: {note.id}",
         f"title: {clean_title(note.title)}",
         f"tags: {', '.join(note.tags)}" if note.tags else "tags:",
-        f"created: {timeutil.format_utc(note.created)}",
-        f"updated: {timeutil.format_utc(note.updated)}",
     ]
+    lines.extend(_status_lines(note))
+    lines.extend(
+        [
+            f"created: {timeutil.format_utc(note.created)}",
+            f"updated: {timeutil.format_utc(note.updated)}",
+        ]
+    )
     if located is not None and located[1]:
         lines.append("archived: yes")
     if note.expiry is not None:
@@ -477,14 +489,21 @@ def get_note(root: Path, prefix: str) -> Output:
 _PARTIAL_HEADER = "No exact match; partial matches (each contains at least 2 of your words):"
 
 
+def _task_label(hit: index.Hit) -> str:
+    return f"  (task: {hit.status})" if hit.status is not None else ""
+
+
 def _format_hits(hits: Sequence[index.Hit], empty_next: str, header: str | None = None) -> str:
     if not hits:
         return f"No notes found.\nNext: {empty_next}\n"
     lines: list[str] = [header] if header is not None else []
     for hit in hits:
         tags_part = f"  [{', '.join(hit.tags)}]" if hit.tags else ""
+        task_part = _task_label(hit)
         sup_part = f"  (superseded by {hit.superseded_by})" if hit.superseded_by else ""
-        lines.append(f"{hit.short}  {hit.title}{tags_part}{sup_part}  {hit.updated[:10]}")
+        lines.append(
+            f"{hit.short}  {hit.title}{tags_part}{task_part}{sup_part}  {hit.updated[:10]}"
+        )
         if hit.snippet:
             lines.append(f"    {hit.snippet}")
     lines.append(f"Next: ./aoast get {hits[0].short}")

@@ -78,7 +78,7 @@ def run_aoast(clone: Path, *args: str, cwd: Path | None = None) -> subprocess.Co
 
 def short_id(stdout: str) -> str:
     first_line = stdout.splitlines()[0]
-    assert first_line.startswith("Stored ")
+    assert first_line.startswith(("Stored ", "Added "))
     return first_line.split()[1].rstrip(":")
 
 

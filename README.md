@@ -2,7 +2,9 @@
 
 `aoast` is a Git-backed memory tool for always-on agents, in one source repository.
 
-**Status:** `init`, `store`, `edit`, `get`, `archive`, `unarchive`, `supersede`, `relate`, `unrelate`, `search`, `recent`, `check`, `config` and git sync exist; `upgrade` is deferred. `check` publishes pending valid changes, pushes ahead-only local commits, pulls from `origin`, rebuilds the index, and reports problems (including `unpushed` when pushing fails and `diverged` on a real upstream conflict).
+**Status:** `init`, `store`, `edit`, `get`, `archive`, `unarchive`, `supersede`, `relate`, `unrelate`, `task`, `search`, `recent`, `check`, `config` and git sync exist; `upgrade` is deferred. `check` publishes pending valid changes, pushes ahead-only local commits, pulls from `origin`, rebuilds the index, and reports problems (including `unpushed` when pushing fails and `diverged` on a real upstream conflict).
+
+**Tasks:** A task is a note with an optional `status:` front-matter field (`planned`, `in-progress`, or `done`). Use `task add "<title>" [--tag T]... [--tags a,b] [--body TEXT|-]`, `task list [--status open|all|planned|in-progress|done] [--limit N]`, `task start <id>`, `task done <id>`, and `task reopen <id>`, and link a task to decision notes with `relate <task> <note> --kind rationale`. Every clone and bridge folder must run this version before the first `task add` (older copies read a note with `status:` as unreadable).
 
 ## Flow
 

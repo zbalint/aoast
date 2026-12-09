@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 import sys
 
-from aoast import bridge, commands, lock, maintain, notes, relations, repo, sync, timeutil
+from aoast import bridge, commands, lock, maintain, notes, relations, repo, sync, tasks, timeutil
 from aoast.errors import AoastError
 from aoast.guide import GUIDE
 from aoast.scaffold import init_repo
@@ -133,6 +133,31 @@ def _add_sync_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPar
     resolve_p.add_argument("path", help="repository-relative path in conflict")
 
 
+def _add_task_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    task_parser = subparsers.add_parser("task", help="manage project tasks")
+    task_sub = task_parser.add_subparsers(dest="task_command", required=True)
+    add_p = task_sub.add_parser("add", help="create a new planned task")
+    add_p.add_argument("title", help="task title")
+    add_p.add_argument("--tag", action="append", default=[], help="add a tag (repeatable)")
+    add_p.add_argument("--tags", default=None, help="comma-separated tags")
+    add_p.add_argument("--body", default=None, help="task body, or - to read from stdin")
+    list_p = task_sub.add_parser("list", help="list tasks")
+    list_p.add_argument(
+        "--status",
+        choices=("open", "all", *notes.TASK_STATUSES),
+        default="open",
+        help="status filter (default: open)",
+    )
+    list_p.add_argument("--limit", type=int, default=20, help="maximum tasks (1..50)")
+    for verb, help_text in (
+        ("start", "mark a planned task in-progress"),
+        ("done", "mark a task done"),
+        ("reopen", "reopen an in-progress or done task as planned"),
+    ):
+        verb_p = task_sub.add_parser(verb, help=help_text)
+        verb_p.add_argument("prefix", help=_PREFIX_HELP)
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="aoast")
     subparsers = parser.add_subparsers(dest="command")
@@ -151,6 +176,7 @@ def _build_parser() -> argparse.ArgumentParser:
         _add_check_parser,
         _add_config_parser,
         _add_sync_parser,
+        _add_task_parser,
     ):
         builder(subparsers)
     return parser
@@ -415,6 +441,72 @@ def _run_sync(args: argparse.Namespace, root: Path) -> int:
     return 0
 
 
+_TASK_PAST = {"start": "Started", "done": "Finished", "reopen": "Reopened"}
+
+
+def _run_task_add(args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        result = tasks.add_task(
+            root,
+            args.title,
+            _collect_tags(args),
+            _read_optional_body(args.body),
+        )
+        safe_title = commands.clean_title(result.note.title)
+        sys.stdout.write(f"Added {result.short}: {safe_title}\n")
+        for warning in result.warnings:
+            sys.stderr.write(f"{warning}\n")
+        _emit_warning(
+            sync.publish(
+                root,
+                [f"memory/{result.note.id}.md"],
+                f"Task add {result.short}: {safe_title}",
+            )
+        )
+        sys.stdout.write(f"Next: ./aoast get {result.short}\n")
+    return 0
+
+
+def _run_task_list(args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        _emit_output(tasks.list_tasks(root, args.status, args.limit))
+    return 0
+
+
+def _run_task_status(args: argparse.Namespace, root: Path) -> int:
+    verb = args.task_command
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        result = tasks.change_status(root, args.prefix, verb)
+        if not result.written:
+            sys.stdout.write(f"Already {result.note.status}: {result.short}\n")
+        else:
+            safe_title = commands.clean_title(result.note.title)
+            sys.stdout.write(f"{_TASK_PAST[verb]} {result.short}: {safe_title}\n")
+            _emit_warning(
+                sync.publish(
+                    root,
+                    [f"memory/{result.note.id}.md"],
+                    f"Task {verb} {result.short}",
+                )
+            )
+        sys.stdout.write(f"Next: ./aoast get {result.short}\n")
+    return 0
+
+
+def _run_task(args: argparse.Namespace, root: Path) -> int:
+    handlers: dict[str, Callable[[argparse.Namespace, Path], int]] = {
+        "add": _run_task_add,
+        "list": _run_task_list,
+        "start": _run_task_status,
+        "done": _run_task_status,
+        "reopen": _run_task_status,
+    }
+    return handlers[args.task_command](args, root)
+
+
 def _dispatch(args: argparse.Namespace, root: Path | None) -> int:
     if args.command == "init":
         return _run_init(args)
@@ -433,6 +525,7 @@ def _dispatch(args: argparse.Namespace, root: Path | None) -> int:
         "check": _run_check,
         "config": _run_config,
         "sync": _run_sync,
+        "task": _run_task,
     }
     return handlers[args.command](args, resolved_root)
 

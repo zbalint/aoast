@@ -24,7 +24,7 @@ _MS_DELTA = timedelta(milliseconds=1)
 
 _REQUIRED_KEYS = frozenset({"id", "title", "tags", "created", "updated"})
 _ALLOWED_KEYS = _REQUIRED_KEYS | frozenset(
-    {"expiry", "superseded_by", "supersede_reason", "relations"}
+    {"expiry", "status", "superseded_by", "supersede_reason", "relations"}
 )
 _SHORT_LENGTHS = (13, *range(16, 37))
 
@@ -35,6 +35,7 @@ _MAX_REASON_LEN = 200
 MAX_CHAIN_HOPS = 100
 RELATION_KINDS = ("rationale", "evidence", "related")
 MAX_RELATIONS = 20
+TASK_STATUSES = ("planned", "in-progress", "done")
 _RELATION_ITEM_RE = re.compile(r"^ {2}- (\S+) (\S+)(?: - (.+))?$")
 
 
@@ -61,6 +62,7 @@ class Note:
     superseded_by: str | None = None
     supersede_reason: str | None = None
     relations: tuple[Relation, ...] = ()
+    status: str | None = None
 
 
 @dataclass(frozen=True)
@@ -117,6 +119,8 @@ def render_note(note: Note) -> str:
     ]
     if note.expiry is not None:
         lines.append(f"expiry: {timeutil.format_utc(note.expiry)}")
+    if note.status is not None:
+        lines.append(f"status: {note.status}")
     if note.superseded_by is not None:
         lines.append(f"superseded_by: {note.superseded_by}")
     if note.supersede_reason is not None:
@@ -308,6 +312,15 @@ def _parse_relations(
     return tuple(_validate_relation_item(item, seen, note_id, source) for item in raw_relations)
 
 
+def _parse_status(fields: dict[str, str], source: str) -> str | None:
+    if "status" not in fields:
+        return None
+    value = fields["status"]
+    if value not in TASK_STATUSES:
+        raise AoastError(f"{source}: invalid status {value!r}")
+    return value
+
+
 def parse_note(text: str, source: str) -> Note:
     """Parse a note from `text`, attributing any format error to `source`."""
     fm_lines, body = _split_front_matter(text, source)
@@ -331,6 +344,7 @@ def parse_note(text: str, source: str) -> Note:
         superseded_by=superseded_by,
         supersede_reason=supersede_reason,
         relations=relations,
+        status=_parse_status(fields, source),
     )
 
 

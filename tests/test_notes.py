@@ -458,3 +458,61 @@ def test_validate_explanation_rejects_invalid(bad_expl: str, expected_msg: str) 
 
 def test_validate_explanation_accepts_exact_limit() -> None:
     notes.validate_explanation("a" * 200)
+
+
+def test_note_without_status_renders_unchanged_contract() -> None:
+    text = (
+        f"---\n"
+        f"id: {_VALID_ID}\n"
+        f"title: Plain\n"
+        f"tags: [alpha]\n"
+        f"created: 2026-12-03T12:00:00Z\n"
+        f"updated: 2026-12-03T12:00:00Z\n"
+        f"expiry: 2026-12-04T12:00:00Z\n"
+        f"superseded_by: {_OTHER_ID}\n"
+        f"supersede_reason: newer\n"
+        f"---\n"
+        f"plain body\n"
+    )
+    parsed = notes.parse_note(text, "plain.md")
+    assert notes.render_note(parsed) == text
+
+
+@pytest.mark.parametrize("status", ["planned", "in-progress", "done"])
+def test_status_round_trip_and_render_order(status: str) -> None:
+    assert notes.TASK_STATUSES == ("planned", "in-progress", "done")
+    note = notes.Note(
+        id=_VALID_ID,
+        title="Task",
+        tags=("work",),
+        created=_STAMP,
+        updated=_STAMP,
+        expiry=_STAMP + timedelta(days=1),
+        body="task body",
+        superseded_by=_OTHER_ID,
+        supersede_reason="newer",
+        status=status,
+    )
+    rendered = notes.render_note(note)
+    expected = f"expiry: 2026-12-04T12:00:00Z\nstatus: {status}\nsuperseded_by: {_OTHER_ID}\n"
+    assert expected in rendered
+    assert notes.parse_note(rendered, "task.md") == note
+
+
+@pytest.mark.parametrize(
+    ("extra_fm", "expected_msg"),
+    [
+        ("status: bogus\n", "bad.md: invalid status 'bogus'"),
+        ("status:\n", "bad.md: invalid status ''"),
+        ("status: planned\nstatus: done\n", "bad.md: duplicate front-matter key 'status'"),
+    ],
+)
+def test_parse_note_rejects_invalid_status(extra_fm: str, expected_msg: str) -> None:
+    text = (
+        f"---\nid: {_VALID_ID}\ntitle: T\ntags: []\n"
+        f"created: 2026-12-03T12:00:00Z\nupdated: 2026-12-03T12:00:00Z\n"
+        f"{extra_fm}---\nhi\n"
+    )
+    with pytest.raises(AoastError) as exc_info:
+        notes.parse_note(text, "bad.md")
+    assert str(exc_info.value) == expected_msg

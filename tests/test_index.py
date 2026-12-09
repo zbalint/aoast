@@ -488,7 +488,7 @@ def test_schema_version_2_porter_and_v1_rebuild(tmp_path: Path) -> None:
     assert index.refresh(clone) == []
     db_path = clone / index.INDEX_PATH
     with sqlite3.connect(db_path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == index.SCHEMA_VERSION
         row = conn.execute(
             "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'fts'"
         ).fetchone()
@@ -500,7 +500,7 @@ def test_schema_version_2_porter_and_v1_rebuild(tmp_path: Path) -> None:
         conn.execute("PRAGMA user_version = 1")
     assert index.refresh(clone) == []
     with sqlite3.connect(db_path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == index.SCHEMA_VERSION
     filt = index.Filter(limit=5, tag=None, include_expired=False, now=_NOW)
     assert [h.id for h in index.search(clone, "running", filt)] == [nid]
 
@@ -527,7 +527,7 @@ def test_v2_rebuild_predecessors_and_archived_successor_short_id(tmp_path: Path)
         conn.execute("PRAGMA user_version = 2")
     assert index.refresh(clone) == []
     with sqlite3.connect(db_path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == index.SCHEMA_VERSION
 
     preds = index.predecessors(clone, new_id)
     assert [h.id for h in preds] == [old_id]
@@ -575,13 +575,14 @@ def test_relations_in_order_v3_rebuild_and_reindex_delete(tmp_path: Path) -> Non
     )
     assert index.refresh(clone) == []
 
-    # Simulate v3 cache and verify rebuild to v4 keeps relations
+    # Simulate v3 cache and verify rebuild to current keeps relations
     db_path = clone / index.INDEX_PATH
-    with sqlite3.connect(db_path) as conn:
-        conn.execute("PRAGMA user_version = 3")
-    assert index.refresh(clone) == []
-    with sqlite3.connect(db_path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+    for old_ver in (3, 4):
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(f"PRAGMA user_version = {old_ver}")
+        assert index.refresh(clone) == []
+        with sqlite3.connect(db_path) as conn:
+            assert conn.execute("PRAGMA user_version").fetchone()[0] == index.SCHEMA_VERSION
 
     incoming = index.relations_in(clone, target_id)
     assert incoming == [
