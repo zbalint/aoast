@@ -18,7 +18,7 @@ a change.
 
 ## Checks
 
-Tooling and CI exist from spec 2; `init`, `store`, `edit`, `get`, `archive`, `unarchive`, `supersede`, `relate`, `unrelate`, `task` (spec 9), `search`, `recent`, `check`, `config`, git sync, the lock, and the printed guide exist. The repository gates include ruff,
+Tooling and CI exist from spec 2; `init`, `store`, `edit`, `get`, `archive`, `unarchive`, `supersede`, `relate`, `unrelate`, `task` (spec 9), `search`, `recent`, `usage` (spec 10), `check`, `config`, git sync, the lock, and the printed guide exist. The repository gates include ruff,
 mypy, bandit, pip-audit, deptry, Sonar, CodeScene, Semgrep, and gitleaks. The repository has end-to-end tests that drive the installed launcher against a local Git origin. This page makes no claim
 that any gate has produced a measured result.
 

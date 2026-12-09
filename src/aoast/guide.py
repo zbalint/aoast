@@ -16,6 +16,7 @@ GUIDE = (
     "  ./aoast task add|list|start|done|reopen ...          manage project tasks (planned, in-progress, done)\n"
     "  ./aoast check                                        publish pending changes, pull, rebuild index, report problems\n"
     "  ./aoast config set timezone <IANA name>              set the time zone once, e.g. Europe/Budapest\n"
+    "  ./aoast usage on|off|status|show|clear             local usage log (the owner may run ./aoast usage on; off by default, local only, time-limited)\n"
     "\n"
     "Notes are Markdown files in memory/. Link a note to another with [[<id>]] in the body.\n"
     "get shows what replaced a superseded note (and what a note supersedes), and search puts a matching replacement before the note it replaced.\n"

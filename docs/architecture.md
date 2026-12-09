@@ -15,6 +15,7 @@ aoast                  the launcher, aoast-owned, mode 0755
 .aoast/config.toml     settings, committed, owned by the user
 .aoast/tool/aoast/     copied aoast package, aoast-owned
 .aoast/index.db        gitignored FTS5 cache (created on first index build)
+.aoast/usage/          optional local retrieval log (self-ignoring via .gitignore `*`, never synced)
 memory/                notes, one Markdown file each (created on first store)
 memory/archive/        archived notes
 ```
@@ -75,7 +76,7 @@ the tester on 5,000 generated notes of about 1 KB with 8 tags each, on a local d
 (medians): the first full build takes about 1.0 s, a refresh with nothing changed about 110 ms, a two-word
 search about 3 ms, `recent` about 18 ms, and the backlinks of a note linked from 4,999 notes about 68 ms. A
 one-letter prefix query against a vocabulary where most words share the letter took about 21 ms with the
-prefix index (113 ms without it). With Porter stemming and the partial-match fallback at 5,000 notes (also excluding `git fetch`), the first index build took about 1.3 s (1.04x before Porter), a 20-word partial query about 44 ms, a selective exact search about 3 ms, and a common-word AND search about 12 ms. With supersession (5,000 notes, all matching a two-word query): the first build 2.04 s (HEAD 2.03 s), a search with no superseded notes 84 ms (HEAD 85 ms), and a search with 500 superseded notes, 5 of the 10 hits among them, 101 ms. With relations (5,000 notes, two relations each): the first build 2.72 s (2.34 s without relations, a 16% cost for 10,000 relation rows), `get` of a note with 4,999 incoming relations 0.24 s (HEAD 0.25 s), and a two-word search 0.173 s (HEAD 0.172 s). With tasks (5,000 notes, 200 of them tasks, whole launcher command, warm index): the first build 2.29 s (HEAD 2.40 s), a two-word search 0.367 s (HEAD 0.358 s), and `task list` 0.344 s against 0.340 s for `recent`. These numbers exclude `git fetch`, which dominates a whole command (a
+prefix index (113 ms without it). With Porter stemming and the partial-match fallback at 5,000 notes (also excluding `git fetch`), the first index build took about 1.3 s (1.04x before Porter), a 20-word partial query about 44 ms, a selective exact search about 3 ms, and a common-word AND search about 12 ms. With supersession (5,000 notes, all matching a two-word query): the first build 2.04 s (HEAD 2.03 s), a search with no superseded notes 84 ms (HEAD 85 ms), and a search with 500 superseded notes, 5 of the 10 hits among them, 101 ms. With relations (5,000 notes, two relations each): the first build 2.72 s (2.34 s without relations, a 16% cost for 10,000 relation rows), `get` of a note with 4,999 incoming relations 0.24 s (HEAD 0.25 s), and a two-word search 0.173 s (HEAD 0.172 s). With tasks (5,000 notes, 200 of them tasks, whole launcher command, warm index): the first build 2.29 s (HEAD 2.40 s), a two-word search 0.367 s (HEAD 0.358 s), and `task list` 0.344 s against 0.340 s for `recent`. With usage logging (5,000 notes, whole launcher command, warm index, medians): logging off cost search +1.9%, recent +1.0% and get +1.3%; logging on cost search +2.2%, recent +1.7% and get +1.1%. These numbers exclude `git fetch`, which dominates a whole command (a
 `search` through the launcher took about 250 ms). Without embeddings, retrieval depends on good titles,
 tags, and links.
 
@@ -89,11 +90,13 @@ body, a title over 120 characters, tags not matching lowercase `a-z0-9-`, more t
 over 20,000 UTF-8 bytes, an unparseable expiry, or an expiry in the past; they warn on a `[[id]]`
 that points nowhere or a duplicate title.
 
-`init`, `store`, `edit`, `get`, `archive`, `unarchive`, `supersede`, `relate`, `unrelate`, `task`, `search`, `recent`, `check`, `config` and git sync exist now; `upgrade` is deferred. The existing commands are
+`init`, `store`, `edit`, `get`, `archive`, `unarchive`, `supersede`, `relate`, `unrelate`, `task`, `search`, `recent`, `usage`, `check`, `config` and git sync exist now; `upgrade` is deferred. The existing commands are
 `init <path>`, `store "<title>" [--tag <tag>]... [--tags a,b] --body <text>|- [--expiry <when>]`,
 `edit <id> [--title T] [--body TEXT|-] [--append TEXT|-] [--tag T]... [--tags a,b] [--expiry WHEN|none]`,
-`get <id>`, `archive <id>`, `unarchive <id>`, `supersede <old> <new> --reason <text>`, `relate <from> <to> [--kind rationale|evidence|related] [--why <text>]`, `unrelate <from> <to>`, `task add "<title>" [--tag T]... [--body TEXT|-]`, `task list [--status open|all|planned|in-progress|done] [--limit N]`, `task start|done|reopen <id>`, `search "<query>" [--limit N] [--tag TAG] [--expired]`, `recent [--limit N] [--tag TAG]`,
+`get <id>`, `archive <id>`, `unarchive <id>`, `supersede <old> <new> --reason <text>`, `relate <from> <to> [--kind rationale|evidence|related] [--why <text>]`, `unrelate <from> <to>`, `task add "<title>" [--tag T]... [--body TEXT|-]`, `task list [--status open|all|planned|in-progress|done] [--limit N]`, `task start|done|reopen <id>`, `search "<query>" [--limit N] [--tag TAG] [--expired]`, `recent [--limit N] [--tag TAG]`, `usage on [--days N]|off|status|show [--limit N]|clear`,
 `check`, `config`, and `config set <key> <value>`.
+
+Opt-in local usage logging (`usage`) is off by default and configured per clone in `.aoast/usage/state.json` (never in `.aoast/config.toml`), inside `.aoast/usage/` with its own `.gitignore` (`*`) so git ignores it and the bridge never publishes it. When active (`usage on`, 1–30 days, default 7), retrieval commands (`search`, `recent`, `get`) append one ASCII JSON line to `.aoast/usage/events.jsonl` recording timestamp, command, exact query (queries over 1,000 characters are refused by `search` itself, and the log truncates defensively at 1,000 characters), options (`tag`, `limit`, `expired`, `partial`), and ordered canonical note ids (`get` means opened, not useful; titles, snippets, and bodies are never logged). Capture stops automatically at window expiry, and the log trims to at most 786,432 bytes when it exceeds 1 MiB. Nothing leaves the machine.
 Names are chosen to be self-explanatory; the intent is that every result names the next command.
 Results are short, because command output beyond a token budget is truncated on Dots.
 

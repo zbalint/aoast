@@ -4,10 +4,23 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from pathlib import Path
 import sys
 
-from aoast import bridge, commands, lock, maintain, notes, relations, repo, sync, tasks, timeutil
+from aoast import (
+    bridge,
+    commands,
+    lock,
+    maintain,
+    notes,
+    relations,
+    repo,
+    sync,
+    tasks,
+    timeutil,
+    usage,
+)
 from aoast.errors import AoastError
 from aoast.guide import GUIDE
 from aoast.scaffold import init_repo
@@ -159,6 +172,22 @@ def _add_task_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPar
         verb_p.add_argument("prefix", help=_PREFIX_HELP)
 
 
+def _add_usage_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    usage_parser = subparsers.add_parser("usage", help="manage local retrieval usage logging")
+    usage_sub = usage_parser.add_subparsers(dest="usage_command", required=True)
+    on_p = usage_sub.add_parser("on", help="enable local usage logging")
+    on_p.add_argument(
+        "--days",
+        default=str(usage.DEFAULT_DAYS),
+        help=f"logging window in days (1..{usage.MAX_DAYS}, default {usage.DEFAULT_DAYS})",
+    )
+    usage_sub.add_parser("off", help="disable local usage logging")
+    usage_sub.add_parser("status", help="show usage logging status")
+    show_p = usage_sub.add_parser("show", help="show recent usage events")
+    show_p.add_argument("--limit", type=int, default=20, help="maximum events (1..50)")
+    usage_sub.add_parser("clear", help="delete the local usage log")
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="aoast")
     subparsers = parser.add_subparsers(dest="command")
@@ -178,6 +207,7 @@ def _build_parser() -> argparse.ArgumentParser:
         _add_config_parser,
         _add_sync_parser,
         _add_task_parser,
+        _add_usage_parser,
     ):
         builder(subparsers)
     return parser
@@ -382,10 +412,17 @@ def _run_check(_args: argparse.Namespace, root: Path) -> int:
     return 0
 
 
+def _record_usage(root: Path, output: commands.Output, event: usage.UsageEvent) -> None:
+    recorded = replace(event, ids=output.ids, partial=output.partial)
+    _emit_warning(usage.record(root, recorded, timeutil.utcnow()))
+
+
 def _run_get(args: argparse.Namespace, root: Path) -> int:
     with lock.hold(root):
         _emit_warning(sync.pull(root))
-        _emit_output(commands.get_note(root, args.prefix))
+        output = commands.get_note(root, args.prefix)
+        _emit_output(output)
+        _record_usage(root, output, usage.UsageEvent(kind="get", ids=()))
     return 0
 
 
@@ -397,14 +434,33 @@ def _run_search(args: argparse.Namespace, root: Path) -> int:
             tag=args.tag,
             include_expired=args.expired,
         )
-        _emit_output(commands.search_notes(root, args.query, options))
+        output = commands.search_notes(root, args.query, options)
+        _emit_output(output)
+        _record_usage(
+            root,
+            output,
+            usage.UsageEvent(
+                kind="search",
+                ids=(),
+                query=args.query,
+                tag=args.tag,
+                limit=args.limit,
+                expired=args.expired,
+            ),
+        )
     return 0
 
 
 def _run_recent(args: argparse.Namespace, root: Path) -> int:
     with lock.hold(root):
         _emit_warning(sync.pull(root))
-        _emit_output(commands.recent_notes(root, limit=args.limit, tag=args.tag))
+        output = commands.recent_notes(root, limit=args.limit, tag=args.tag)
+        _emit_output(output)
+        _record_usage(
+            root,
+            output,
+            usage.UsageEvent(kind="recent", ids=(), tag=args.tag, limit=args.limit),
+        )
     return 0
 
 
@@ -508,6 +564,19 @@ def _run_task(args: argparse.Namespace, root: Path) -> int:
     return handlers[args.task_command](args, root)
 
 
+def _run_usage(args: argparse.Namespace, root: Path) -> int:
+    handlers: dict[str, Callable[[argparse.Namespace], str]] = {
+        "on": lambda a: usage.enable(root, a.days, timeutil.utcnow()),
+        "off": lambda _a: usage.disable(root),
+        "status": lambda _a: usage.status(root, timeutil.utcnow()),
+        "show": lambda a: usage.show(root, a.limit),
+        "clear": lambda _a: usage.clear(root),
+    }
+    with lock.hold(root):
+        sys.stdout.write(handlers[args.usage_command](args))
+    return 0
+
+
 def _dispatch(args: argparse.Namespace, root: Path | None) -> int:
     if args.command == "init":
         return _run_init(args)
@@ -527,6 +596,7 @@ def _dispatch(args: argparse.Namespace, root: Path | None) -> int:
         "config": _run_config,
         "sync": _run_sync,
         "task": _run_task,
+        "usage": _run_usage,
     }
     return handlers[args.command](args, resolved_root)
 

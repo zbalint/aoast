@@ -17,6 +17,8 @@ class Output:
 
     text: str
     warnings: tuple[str, ...]
+    ids: tuple[str, ...] = ()
+    partial: bool = False
 
 
 @dataclass(frozen=True)
@@ -483,7 +485,7 @@ def get_note(root: Path, prefix: str) -> Output:
 
     lines.append("---")
     lines.append(note.body)
-    return Output(text="\n".join(lines) + "\n", warnings=tuple(warnings))
+    return Output(text="\n".join(lines) + "\n", warnings=tuple(warnings), ids=(note.id,))
 
 
 _PARTIAL_HEADER = "No exact match; partial matches (each contains at least 2 of your words):"
@@ -525,11 +527,17 @@ def search_notes(
     )
     hits = index.search(root, query, filt)
     if hits:
-        return Output(text=_format_hits(hits, "./aoast recent"), warnings=tuple(warnings))
+        return Output(
+            text=_format_hits(hits, "./aoast recent"),
+            warnings=tuple(warnings),
+            ids=tuple(hit.id for hit in hits),
+        )
     partial_hits = index.search_partial(root, query, filt)
     return Output(
         text=_format_hits(partial_hits, "./aoast recent", _PARTIAL_HEADER),
         warnings=tuple(warnings),
+        ids=tuple(hit.id for hit in partial_hits),
+        partial=True,
     )
 
 
@@ -546,6 +554,7 @@ def recent_notes(root: Path, *, limit: int = 10, tag: str | None = None) -> Outp
     return Output(
         text=_format_hits(hits, './aoast store "<title>" --body <text>'),
         warnings=tuple(warnings),
+        ids=tuple(hit.id for hit in hits),
     )
 
 
