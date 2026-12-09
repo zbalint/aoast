@@ -119,3 +119,12 @@ Logging write commands, per-note usefulness scoring, aggregate reports, export, 
 ## 10. Lock record
 
 Baseline at lock (HEAD 2015a9e plus the spec 9 code at fc07caa): `./verify` passes, 400 tests. Scratch files go in the gitignored `.tmp/`. Consultant pre-lock review done (3 high, 9 medium, 6 low findings, all dispositioned in this text: stale O_EXCL temp file, no file-mode claim, `ensure_ascii=True`, fixed key sets, `partial` semantics, `--days` parsing, anchors, four returns, killable ordering mutant, bounded O_NOFOLLOW state read, mid-file read, hostile log rendering, non-regular files, valid-event count, guide wording, README notes, CodeScene split). Git behavior of a self-ignoring `.aoast/usage/.gitignore` with `*` verified by the consultant in a scratch repo (ignored including itself; `git add -A` stages nothing; `add -f` and `clean -X` still reach it). Client defaults sent to Majel (m_12146, no objection received at lock).
+
+## Amendment 1 (architect, after the tester pass)
+
+Decisions that govern where they differ from sections 2 and 5:
+1. `show` slices the newest `limit` raw lines (blank lines included) before parsing; the `skipped <N> unreadable lines` count covers only that window. A blank line is an unreadable line.
+2. The path guard of section 2 (symlink and non-regular checks over the directory, `state.json` and `events.jsonl`) runs at the entry of all four of `on`, `off`, `show` and `clear`; `record` still returns a warning and `status` still reports without raising.
+3. A trim failure after a successful append returns `warning: usage log not trimmed: <reason>` (the event is written); an append failure keeps `warning: usage log not written: <reason>`.
+4. `record` no longer catches `UnicodeError` (unreachable with `ensure_ascii=True`), and `show` has no separate empty-output branch (unreachable); both would be dead code.
+5. `search` itself refuses a query over 1,000 characters (`queryterms`), so the log's 1,000-character truncation and `query_truncated` key are a defensive bound on `usage.record`, tested directly, not reachable through the launcher; the docs say so.
