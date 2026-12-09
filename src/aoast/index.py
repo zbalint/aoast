@@ -475,12 +475,16 @@ def _rows_to_hits(rows: Sequence[_HitRow], sorted_ids: Sequence[str]) -> list[Hi
     return hits
 
 
+def _sorted_listed_ids(conn: sqlite3.Connection) -> tuple[str, ...]:
+    return tuple(row[0] for row in conn.execute("SELECT id FROM listed ORDER BY id"))
+
+
 def _query_rows(root: Path, sql: str, params: dict[str, object] | Sequence[object]) -> list[Hit]:
     db_path = _db_path(root)
     try:
         with closing(sqlite3.connect(db_path)) as conn:
             rows = conn.execute(sql, params).fetchall()
-            sorted_ids = [row[0] for row in conn.execute("SELECT id FROM listed ORDER BY id")]
+            sorted_ids = _sorted_listed_ids(conn)
     except sqlite3.Error as exc:
         raise AoastError(f"search index failed: {exc}") from exc
     return _rows_to_hits(rows, sorted_ids)
@@ -553,7 +557,7 @@ def search(root: Path, text: str, filt: Filter) -> list[Hit]:
             ordered = _order_search_rows(
                 _ChainQuery(conn, _SEARCH_CHAIN_SQL, params), rows, filt.limit
             )
-            sorted_ids = [row[0] for row in conn.execute("SELECT id FROM listed ORDER BY id")]
+            sorted_ids = _sorted_listed_ids(conn)
     except sqlite3.Error as exc:
         raise AoastError(f"search index failed: {exc}") from exc
     return _rows_to_hits(ordered, sorted_ids)
@@ -602,7 +606,7 @@ def search_partial(root: Path, text: str, filt: Filter) -> list[Hit]:
             ordered = _order_search_rows(
                 _ChainQuery(conn, _PARTIAL_SEARCH_CHAIN_SQL, params), rows, filt.limit
             )
-            sorted_ids = [row[0] for row in conn.execute("SELECT id FROM listed ORDER BY id")]
+            sorted_ids = _sorted_listed_ids(conn)
     except sqlite3.Error as exc:
         raise AoastError(f"search index failed: {exc}") from exc
     return _rows_to_hits(ordered, sorted_ids)
@@ -641,7 +645,7 @@ def read_check_snapshot(root: Path) -> CheckSnapshot:
     db_path = _db_path(root)
     try:
         with closing(sqlite3.connect(db_path)) as conn:
-            listed_ids = tuple(row[0] for row in conn.execute("SELECT id FROM listed ORDER BY id"))
+            listed_ids = _sorted_listed_ids(conn)
             note_rows = tuple(
                 CheckNote(id=row[0], title=row[1], expiry=row[2], superseded_by=row[3])
                 for row in conn.execute(

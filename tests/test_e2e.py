@@ -642,7 +642,8 @@ def test_supersede_git_and_rebuild_e2e(workspace: tuple[Path, Path], tmp_path: P
     origin, clone_a = workspace
     s1 = run_aoast(clone_a, "store", "Old policy", "--body", "mercury policy")
     s2 = run_aoast(clone_a, "store", "New policy", "--body", "mercury")
-    assert s1.returncode == 0 and s2.returncode == 0
+    assert s1.returncode == 0
+    assert s2.returncode == 0
     p1, p2 = _short_id(s1.stdout), _short_id(s2.stdout)
 
     sup = run_aoast(clone_a, "supersede", p1, p2, "--reason", "updated policy")

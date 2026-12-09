@@ -220,15 +220,15 @@ class _SuccessorContext:
 
 def _classify_successor(target: str, ctx: _SuccessorContext) -> tuple[str, str] | None:
     if target in ctx.archived_only:
-        return "archived", "unarchive"
+        return "archived", "./aoast unarchive {target}"
     if target in ctx.indexed_by_id:
         t_note = ctx.indexed_by_id[target]
         if t_note.expiry is not None and t_note.expiry <= ctx.cutoff:
-            return "expired", "get_src"
+            return "expired", "./aoast get {source}"
         return None
     if target in ctx.listed_set:
-        return "unreadable", "get_target"
-    return "no such note", "get_src"
+        return "unreadable", "./aoast get {target}"
+    return "no such note", "./aoast get {source}"
 
 
 def _unavailable_successor_problem(
@@ -240,19 +240,14 @@ def _unavailable_successor_problem(
     classified = _classify_successor(target, ctx)
     if classified is None:
         return None
-    why, next_kind = classified
+    why, next_template = classified
     short = _short_for(note.id, listed_ids)
     t_short = _short_for(target, listed_ids)
-    next_cmd = (
-        f"./aoast unarchive {t_short}"
-        if next_kind == "unarchive"
-        else f"./aoast get {t_short if next_kind == 'get_target' else short}"
-    )
     return _Problem(
         "unavailable successor",
         note.id,
         f"unavailable successor {short} -> {t_short} ({why})",
-        next_cmd,
+        next_template.format(source=short, target=t_short),
     )
 
 
