@@ -35,7 +35,7 @@ _MAX_REASON_LEN = 200
 MAX_CHAIN_HOPS = 100
 RELATION_KINDS = ("rationale", "evidence", "related")
 MAX_RELATIONS = 20
-_RELATION_ITEM_RE = re.compile(r"^  - (\S+) (\S+)(?: - (.+))?$")
+_RELATION_ITEM_RE = re.compile(r"^ {2}- (\S+) (\S+)(?: - (.+))?$")
 
 
 @dataclass(frozen=True)

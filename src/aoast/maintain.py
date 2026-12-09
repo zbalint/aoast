@@ -13,6 +13,7 @@ import subprocess  # nosec B404
 from aoast import bridge, commands, gitsync, index, notes, repo, scope, sync, timeutil
 from aoast.errors import AoastError
 
+_NO_SUCH_NOTE = "no such note"
 _MAX_PROBLEMS = 50
 _CHECK_COMMAND = "./aoast check"
 _SYNC_PLAN_NEXT = "./aoast sync plan"
@@ -182,7 +183,7 @@ def _classify_link_target(
     hi = bisect_left(compact_keys, target + "g")
     matches = hi - lo
     if matches == 0:
-        return "no such note"
+        return _NO_SUCH_NOTE
     if matches > 1:
         return "ambiguous"
     if compact_pairs[lo][1] in archived_only:
@@ -221,13 +222,13 @@ class _SuccessorContext:
 _SUCCESSOR_NEXT = {
     "archived": "./aoast unarchive {target}",
     "unreadable": "./aoast get {target}",
-    "no such note": "./aoast get {source}",
+    _NO_SUCH_NOTE: "./aoast get {source}",
 }
 
 _RELATION_NEXT = {
     "archived": "./aoast unarchive {target}",
     "unreadable": "./aoast get {target}",
-    "no such note": "./aoast unrelate {source} {target}",
+    _NO_SUCH_NOTE: "./aoast unrelate {source} {target}",
 }
 
 
@@ -238,7 +239,7 @@ def _classify_target(target: str, ctx: _SuccessorContext) -> str | None:
         return None
     if target in ctx.listed_set:
         return "unreadable"
-    return "no such note"
+    return _NO_SUCH_NOTE
 
 
 def _classify_successor(target: str, ctx: _SuccessorContext) -> tuple[str, str] | None:
