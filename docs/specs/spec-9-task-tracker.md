@@ -120,3 +120,10 @@ A separate tasks store, boards, due dates, priorities, assignees, subtasks, task
 ## 11. Lock record
 
 Baseline at lock (HEAD e030097): `./verify` passes, 376 tests. Scratch files go in the gitignored `.tmp/`. Consultant pre-lock review done (3 high, 7 medium, 5 low findings, all dispositioned in this text: eight SQL feeders of `_rows_to_hits`, equivalent mutant replaced, acceptance 5 lists every `commands.py` touch, CodeScene branch-free helpers and dict dispatch, superseded tasks, reopen from in-progress, concurrent-change outcome, e2e file precedent, measurement definition, limit cap, helper reuse). Client decisions (Majel m_12124): tasks as notes, visible and status-labelled in search and recent, no due date or priority, state commands reject ordinary notes, bridge recovery scenario required. Architect additions: `reopen` from in-progress, superseded tasks listed with their suffix. No second consultant round: no fix changed a rule the consultant had not seen except `reopen` and the superseded rule, both walked through the transition table by the architect.
+
+## Amendment 1 (architect, after the tester pass)
+
+Decisions that govern where they differ from sections 3 and 5:
+1. `index.TaskRow` has a fifth field `superseded_by: str | None = None`, so `list` can print the `(superseded by <short>)` suffix required by section 4.2 without a per-row note load.
+2. `task add` also accepts `--tags` (comma-separated), reusing the existing tag collector like `store`; README documents it.
+3. The measured numbers for acceptance 4 go into `docs/architecture.md` at acceptance (tester: first build 0.95x, two-word search 1.02x, `task list` 1.01x of `recent`, 5,000 notes with 200 tasks).
