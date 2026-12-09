@@ -151,3 +151,11 @@ Evidence: `cs delta` flags `relate_notes` with 5 arguments (limit 4) and `comman
 3. The CodeScene limits in the developer's brief (function size, arguments, mean complexity 4) apply to the new module; a test function over 70 lines is split (helpers or parametrized tuples).
 Gate re-run for this amendment: steps 7 (grep for `commands.relate_notes` and `relate_notes(root, from_prefix` in this spec: sections 0, 4.1 and 7 name the seams; sections 0 and 4 are updated by this amendment, which governs where they differ), 14 (placement stated above) and 9 (the CodeScene output above).
 
+
+## Amendment 2 (architect, after the tester pass)
+
+Decisions that govern where they differ from sections 3.2, 4.1, 4.2 and 7:
+1. `StoreResult` carries a third field, `replaced: bool`, so the CLI prints `Updated` for an in-place replacement and `Related` for a new relation.
+2. `index.relations_in` runs two statements: the incoming-relation query and the listed-ids lookup that supplies `IncomingRelation.short`. There is no per-row Python note load.
+3. The relate end-to-end scenarios live in `tests/test_e2e_relate.py` (`tests/test_e2e.py` is already 696 lines); the launcher-level coverage is the same.
+4. The `Next:` line of a `broken relation` problem names the full canonical target id, so it stays runnable when two dangling targets share the displayed 13-character short id. The problem line keeps the short form.

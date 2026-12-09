@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 import sys
 
-from aoast import bridge, commands, lock, maintain, repo, sync, timeutil
+from aoast import bridge, commands, lock, maintain, notes, relations, repo, sync, timeutil
 from aoast.errors import AoastError
 from aoast.guide import GUIDE
 from aoast.scaffold import init_repo
@@ -70,6 +70,25 @@ def _add_supersede_parser(subparsers: argparse._SubParsersAction[argparse.Argume
     supersede_parser.add_argument("--reason", required=True, help="one-line reason")
 
 
+def _add_relate_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    relate_parser = subparsers.add_parser("relate", help="relate two notes")
+    relate_parser.add_argument("from_prefix", metavar="from", help=_PREFIX_HELP)
+    relate_parser.add_argument("to_prefix", metavar="to", help=_PREFIX_HELP)
+    relate_parser.add_argument(
+        "--kind",
+        choices=notes.RELATION_KINDS,
+        default="related",
+        help="relation kind (default: related)",
+    )
+    relate_parser.add_argument("--why", default=None, help="optional one-line explanation")
+
+
+def _add_unrelate_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    unrelate_parser = subparsers.add_parser("unrelate", help="remove a relation between two notes")
+    unrelate_parser.add_argument("from_prefix", metavar="from", help=_PREFIX_HELP)
+    unrelate_parser.add_argument("to_prefix", metavar="to", help=_PREFIX_HELP)
+
+
 def _add_search_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     search_parser = subparsers.add_parser("search", help="search notes by text")
     search_parser.add_argument("query", help="search query")
@@ -125,6 +144,8 @@ def _build_parser() -> argparse.ArgumentParser:
         _add_archive_parser,
         _add_unarchive_parser,
         _add_supersede_parser,
+        _add_relate_parser,
+        _add_unrelate_parser,
         _add_search_parser,
         _add_recent_parser,
         _add_check_parser,
@@ -283,6 +304,51 @@ def _run_supersede(args: argparse.Namespace, root: Path) -> int:
     return 0
 
 
+def _run_relate(args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        request = relations.RelateRequest(
+            from_prefix=args.from_prefix,
+            to_prefix=args.to_prefix,
+            kind=args.kind,
+            why=args.why,
+        )
+        result = relations.relate_notes(root, request)
+        to_short = result.target_short or ""
+        if not result.written:
+            sys.stdout.write(f"Already related: {result.short} and {to_short}\n")
+        else:
+            verb = "Updated" if result.replaced else "Related"
+            safe_title = commands.clean_title(result.note.title)
+            sys.stdout.write(f"{verb} {result.short} -> {to_short} ({args.kind}): {safe_title}\n")
+            _emit_warning(
+                sync.publish(
+                    root,
+                    [f"memory/{nid}.md" for nid in result.written],
+                    f"Relate {result.short} to {to_short}",
+                )
+            )
+        sys.stdout.write(f"Next: ./aoast get {result.short}\n")
+    return 0
+
+
+def _run_unrelate(args: argparse.Namespace, root: Path) -> int:
+    with lock.hold(root):
+        _emit_warning(sync.pull(root))
+        result = relations.unrelate_notes(root, args.from_prefix, args.to_prefix)
+        to_short = result.target_short or ""
+        sys.stdout.write(f"Unrelated {result.short} and {to_short}\n")
+        _emit_warning(
+            sync.publish(
+                root,
+                [f"memory/{nid}.md" for nid in result.written],
+                f"Unrelate {result.short} and {to_short}",
+            )
+        )
+        sys.stdout.write(f"Next: ./aoast get {result.short}\n")
+    return 0
+
+
 def _run_check(_args: argparse.Namespace, root: Path) -> int:
     with lock.hold(root):
         _emit_output(maintain.check_repository(root, timeutil.utcnow()))
@@ -360,6 +426,8 @@ def _dispatch(args: argparse.Namespace, root: Path | None) -> int:
         "archive": _run_archive,
         "unarchive": _run_unarchive,
         "supersede": _run_supersede,
+        "relate": _run_relate,
+        "unrelate": _run_unrelate,
         "search": _run_search,
         "recent": _run_recent,
         "check": _run_check,

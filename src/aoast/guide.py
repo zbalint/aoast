@@ -9,6 +9,8 @@ GUIDE = (
     "  ./aoast get <id>                                     show a note; <id> is any prefix of 8 or more hex digits\n"
     "  ./aoast archive <id> / ./aoast unarchive <id>        retire a note to memory/archive/ or restore it\n"
     '  ./aoast supersede <old> <new> --reason "<text>"      mark an old note as replaced by a newer one\n'
+    '  ./aoast relate <from> <to> [--kind K] [--why "T"]    add or replace a relation (rationale, evidence, related)\n'
+    "  ./aoast unrelate <from> <to>                         remove a relation between two notes\n"
     '  ./aoast search "<query>" [--tag t] [--limit N]       search notes; add --expired to include expired notes\n'
     "  ./aoast recent [--tag t] [--limit N]                 show recently updated notes\n"
     "  ./aoast check                                        publish pending changes, pull, rebuild index, report problems\n"
@@ -16,8 +18,10 @@ GUIDE = (
     "\n"
     "Notes are Markdown files in memory/. Link a note to another with [[<id>]] in the body.\n"
     "get shows what replaced a superseded note (and what a note supersedes), and search puts a matching replacement before the note it replaced.\n"
+    "Relations are rationale, evidence, or symmetric related (up to 20 per note), and get shows both outgoing and incoming relations.\n"
+    "Every clone and bridge folder must run this version before the first relate (an older copy reads a note with relations as unreadable).\n"
     "Add --expiry <YYYY-MM-DD> to a note that is true only for a while (needs the time zone set).\n"
-    "store, edit, archive, unarchive, supersede, get, search, recent, check and config set sync with the remote by themselves: never run git for memory yourself.\n"
+    "store, edit, archive, unarchive, supersede, relate, unrelate, get, search, recent, check and config set sync with the remote by themselves: never run git for memory yourself.\n"
     'The line "warning: saved locally but not pushed" (or "unpushed" in check) means a note is saved locally; the next write command or check pushes it.\n'
     'If "warning: could not sync with origin (rebase ... failed)" is followed by "diverged" in check, two agents edited the same note and an owner must resolve it.\n'
     "Hosts without git: the bridge runs the sync steps in docs/bridge-protocol.md after each write; ./aoast sync status shows what is still only local.\n"

@@ -23,7 +23,9 @@ _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 _MS_DELTA = timedelta(milliseconds=1)
 
 _REQUIRED_KEYS = frozenset({"id", "title", "tags", "created", "updated"})
-_ALLOWED_KEYS = _REQUIRED_KEYS | frozenset({"expiry", "superseded_by", "supersede_reason"})
+_ALLOWED_KEYS = _REQUIRED_KEYS | frozenset(
+    {"expiry", "superseded_by", "supersede_reason", "relations"}
+)
 _SHORT_LENGTHS = (13, *range(16, 37))
 
 _MAX_TITLE_LEN = 120
@@ -31,6 +33,18 @@ _MAX_TAGS = 8
 _MAX_BODY_BYTES = 20_000
 _MAX_REASON_LEN = 200
 MAX_CHAIN_HOPS = 100
+RELATION_KINDS = ("rationale", "evidence", "related")
+MAX_RELATIONS = 20
+_RELATION_ITEM_RE = re.compile(r"^  - (\S+) (\S+)(?: - (.+))?$")
+
+
+@dataclass(frozen=True)
+class Relation:
+    """Typed outgoing relation from one note to another."""
+
+    kind: str
+    target: str
+    why: str | None = None
 
 
 @dataclass(frozen=True)
@@ -46,6 +60,7 @@ class Note:
     body: str
     superseded_by: str | None = None
     supersede_reason: str | None = None
+    relations: tuple[Relation, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -106,6 +121,11 @@ def render_note(note: Note) -> str:
         lines.append(f"superseded_by: {note.superseded_by}")
     if note.supersede_reason is not None:
         lines.append(f"supersede_reason: {note.supersede_reason}")
+    if note.relations:
+        lines.append("relations:")
+        for rel in note.relations:
+            suffix = f" - {rel.why}" if rel.why is not None else ""
+            lines.append(f"  - {rel.kind} {rel.target}{suffix}")
     lines.append("---")
     lines.append(note.body)
     return "\n".join(lines) + "\n"
@@ -163,23 +183,58 @@ def _parse_timestamp_field(raw: str, field: str, source: str) -> datetime:
         raise AoastError(f"{source}: invalid {field}: {exc}") from exc
 
 
-def _add_field(fields: dict[str, str], line: str, source: str) -> None:
+def _add_field(fields: dict[str, str], line: str, source: str) -> tuple[str, str]:
     key, value = _parse_kv_line(line, source)
     if key not in _ALLOWED_KEYS:
         raise AoastError(f"{source}: unknown front-matter key {key!r}")
     if key in fields:
         raise AoastError(f"{source}: duplicate front-matter key {key!r}")
     fields[key] = value
+    return key, value
 
 
-def _parse_fields(fm_lines: list[str], source: str) -> dict[str, str]:
+def _parse_relation_item(line: str, source: str) -> tuple[str, str, str | None]:
+    match = _RELATION_ITEM_RE.fullmatch(line)
+    if match is None:
+        raise AoastError(f"{source}: malformed relation line {line!r}")
+    return match.group(1), match.group(2), match.group(3)
+
+
+def _parse_relation_header(value: str, source: str) -> bool:
+    if value != "":
+        raise AoastError(f"{source}: malformed relations {value!r}")
+    return True
+
+
+def _handle_indented_line(
+    line: str, in_relations: bool, raw_relations: list[tuple[str, str, str | None]], source: str
+) -> bool:
+    if in_relations:
+        raw_relations.append(_parse_relation_item(line, source))
+        return True
+    raise AoastError(f"{source}: malformed relation line {line!r}")
+
+
+def _is_block_line(line: str, in_relations: bool) -> bool:
+    return line.startswith(" ") or (in_relations and line == "")
+
+
+def _parse_fields(
+    fm_lines: list[str], source: str
+) -> tuple[dict[str, str], list[tuple[str, str, str | None]]]:
     fields: dict[str, str] = {}
+    raw_relations: list[tuple[str, str, str | None]] = []
+    in_relations = False
     for line in fm_lines:
-        _add_field(fields, line, source)
+        if _is_block_line(line, in_relations):
+            in_relations = _handle_indented_line(line, in_relations, raw_relations, source)
+            continue
+        key, value = _add_field(fields, line, source)
+        in_relations = key == "relations" and _parse_relation_header(value, source)
     missing = sorted(_REQUIRED_KEYS - fields.keys())
     if missing:
         raise AoastError(f"{source}: missing front-matter key(s): {', '.join(missing)}")
-    return fields
+    return fields, raw_relations
 
 
 def _validate_superseded_by(superseded_by: str, note_id: str, source: str) -> None:
@@ -207,10 +262,56 @@ def _parse_supersession(
     return superseded_by, fields["supersede_reason"]
 
 
+def _validate_relation_explanation(why: str | None, source: str) -> None:
+    if why is None:
+        return
+    try:
+        validate_explanation(why)
+    except AoastError as exc:
+        raise AoastError(f"{source}: invalid relation explanation: {exc}") from exc
+
+
+def _validate_relation_target(target: str, seen: set[str], note_id: str, source: str) -> None:
+    if not is_canonical_id(target):
+        raise AoastError(f"{source}: invalid relation target {target!r}")
+    if target == note_id:
+        raise AoastError(f"{source}: note cannot relate to itself")
+    if target in seen:
+        raise AoastError(f"{source}: duplicate relation target {target}")
+    seen.add(target)
+
+
+def _validate_relation_item(
+    item: tuple[str, str, str | None], seen: set[str], note_id: str, source: str
+) -> Relation:
+    kind, target, why = item
+    if kind not in RELATION_KINDS:
+        raise AoastError(f"{source}: invalid relation kind {kind!r}")
+    _validate_relation_target(target, seen, note_id, source)
+    _validate_relation_explanation(why, source)
+    return Relation(kind=kind, target=target, why=why)
+
+
+def _parse_relations(
+    fields: dict[str, str],
+    raw_relations: list[tuple[str, str, str | None]],
+    note_id: str,
+    source: str,
+) -> tuple[Relation, ...]:
+    if "relations" not in fields:
+        return ()
+    if not raw_relations:
+        raise AoastError(f"{source}: empty relations block")
+    if len(raw_relations) > MAX_RELATIONS:
+        raise AoastError(f"{source}: more than {MAX_RELATIONS} relations")
+    seen: set[str] = set()
+    return tuple(_validate_relation_item(item, seen, note_id, source) for item in raw_relations)
+
+
 def parse_note(text: str, source: str) -> Note:
     """Parse a note from `text`, attributing any format error to `source`."""
     fm_lines, body = _split_front_matter(text, source)
-    fields = _parse_fields(fm_lines, source)
+    fields, raw_relations = _parse_fields(fm_lines, source)
     note_id = fields["id"]
     if not is_canonical_id(note_id):
         raise AoastError(f"{source}: invalid note id {note_id!r}")
@@ -218,6 +319,7 @@ def parse_note(text: str, source: str) -> Note:
         _parse_timestamp_field(fields["expiry"], "expiry", source) if "expiry" in fields else None
     )
     superseded_by, supersede_reason = _parse_supersession(fields, note_id, source)
+    relations = _parse_relations(fields, raw_relations, note_id, source)
     return Note(
         id=note_id,
         title=fields["title"],
@@ -228,6 +330,7 @@ def parse_note(text: str, source: str) -> Note:
         body=body,
         superseded_by=superseded_by,
         supersede_reason=supersede_reason,
+        relations=relations,
     )
 
 
@@ -273,11 +376,20 @@ def _validate_body(body: str) -> None:
         raise AoastError("body must not contain control characters other than newline and tab")
 
 
+def _validate_one_line(text: str, label: str) -> None:
+    _validate_short_line(text, label, _MAX_REASON_LEN)
+    if text != text.strip():
+        raise AoastError(f"{label} must not have leading or trailing whitespace")
+
+
 def validate_reason(reason: str) -> None:
     """Validate a one-line supersession reason."""
-    _validate_short_line(reason, "supersede reason", _MAX_REASON_LEN)
-    if reason != reason.strip():
-        raise AoastError("supersede reason must not have leading or trailing whitespace")
+    _validate_one_line(reason, "supersede reason")
+
+
+def validate_explanation(explanation: str) -> None:
+    """Validate a one-line relation explanation."""
+    _validate_one_line(explanation, "explanation")
 
 
 def follow_successors(start: str, lookup: Callable[[str], str | None]) -> SuccessorChain:

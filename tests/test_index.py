@@ -488,7 +488,7 @@ def test_schema_version_2_porter_and_v1_rebuild(tmp_path: Path) -> None:
     assert index.refresh(clone) == []
     db_path = clone / index.INDEX_PATH
     with sqlite3.connect(db_path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
         row = conn.execute(
             "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'fts'"
         ).fetchone()
@@ -500,7 +500,7 @@ def test_schema_version_2_porter_and_v1_rebuild(tmp_path: Path) -> None:
         conn.execute("PRAGMA user_version = 1")
     assert index.refresh(clone) == []
     with sqlite3.connect(db_path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
     filt = index.Filter(limit=5, tag=None, include_expired=False, now=_NOW)
     assert [h.id for h in index.search(clone, "running", filt)] == [nid]
 
@@ -527,7 +527,7 @@ def test_v2_rebuild_predecessors_and_archived_successor_short_id(tmp_path: Path)
         conn.execute("PRAGMA user_version = 2")
     assert index.refresh(clone) == []
     with sqlite3.connect(db_path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
 
     preds = index.predecessors(clone, new_id)
     assert [h.id for h in preds] == [old_id]
@@ -539,3 +539,76 @@ def test_v2_rebuild_predecessors_and_archived_successor_short_id(tmp_path: Path)
     hits = index.search(clone, "Old", filt)
     assert len(hits) == 1
     assert hits[0].superseded_by == new_id[:13]
+
+
+def test_relations_in_order_v3_rebuild_and_reindex_delete(tmp_path: Path) -> None:
+    clone = init_clone(tmp_path / "clone")
+    target_id = "019a0001-0000-7000-8000-000000000001"
+    src_older = "019a0002-0000-7000-8000-000000000002"
+    src_newer = "019a0003-0000-7000-8000-000000000003"
+    repo.write_note_file(clone, _note(target_id, "Target", "t"))
+    repo.write_note_file(
+        clone,
+        notes.Note(
+            id=src_older,
+            title="Older",
+            tags=(),
+            created=_NOW,
+            updated=datetime(2026, 12, 3, 10, 0, 0, tzinfo=UTC),
+            expiry=None,
+            body="body",
+            relations=(notes.Relation("rationale", target_id, "why older"),),
+        ),
+    )
+    repo.write_note_file(
+        clone,
+        notes.Note(
+            id=src_newer,
+            title="Newer",
+            tags=(),
+            created=_NOW,
+            updated=datetime(2026, 12, 3, 11, 0, 0, tzinfo=UTC),
+            expiry=None,
+            body="body",
+            relations=(notes.Relation("evidence", target_id, None),),
+        ),
+    )
+    assert index.refresh(clone) == []
+
+    # Simulate v3 cache and verify rebuild to v4 keeps relations
+    db_path = clone / index.INDEX_PATH
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("PRAGMA user_version = 3")
+    assert index.refresh(clone) == []
+    with sqlite3.connect(db_path) as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+
+    incoming = index.relations_in(clone, target_id)
+    assert incoming == [
+        index.IncomingRelation(short=src_newer[:13], title="Newer", kind="evidence", why=None),
+        index.IncomingRelation(
+            short=src_older[:13], title="Older", kind="rationale", why="why older"
+        ),
+    ]
+    snap = index.read_check_snapshot(clone)
+    assert snap.relations == (
+        (src_older, target_id, "rationale"),
+        (src_newer, target_id, "evidence"),
+    )
+
+    # Re-index after removing relations deletes relation rows
+    repo.write_note_file(
+        clone,
+        notes.Note(
+            id=src_newer,
+            title="Newer",
+            tags=(),
+            created=_NOW,
+            updated=datetime(2026, 12, 3, 12, 0, 0, tzinfo=UTC),
+            expiry=None,
+            body="body",
+            relations=(),
+        ),
+    )
+    assert index.refresh(clone) == []
+    assert [r.short for r in index.relations_in(clone, target_id)] == [src_older[:13]]

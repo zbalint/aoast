@@ -328,3 +328,133 @@ def test_follow_successors_chain_cycles_cap_and_none() -> None:
     assert capped.ids[0] == "n1"
     assert capped.ids[-1] == "n100"
     assert capped.cycle is False
+
+
+def _rel_id(n: int) -> str:
+    return f"019a0000-{n:04x}-7000-8000-000000000001"
+
+
+def test_relation_constants_and_round_trip() -> None:
+    assert notes.RELATION_KINDS == ("rationale", "evidence", "related")
+    assert notes.MAX_RELATIONS == 20
+    note = notes.Note(
+        id=_VALID_ID,
+        title="Decision",
+        tags=("arch",),
+        created=_STAMP,
+        updated=_STAMP,
+        expiry=None,
+        body="body",
+        superseded_by=_OTHER_ID,
+        supersede_reason="newer",
+        relations=(
+            notes.Relation(kind="rationale", target=_rel_id(1), why="key: value in explanation"),
+            notes.Relation(kind="related", target=_rel_id(2), why=None),
+        ),
+    )
+    rendered = notes.render_note(note)
+    expected_block = (
+        f"supersede_reason: newer\n"
+        f"relations:\n"
+        f"  - rationale {_rel_id(1)} - key: value in explanation\n"
+        f"  - related {_rel_id(2)}\n"
+        f"---"
+    )
+    assert expected_block in rendered
+    assert notes.parse_note(rendered, "rel.md") == note
+
+
+def test_parse_note_relations_trailing_space_and_20_limit() -> None:
+    items = "\n".join(f"  - related {_rel_id(i + 1)}" for i in range(20))
+    text = (
+        f"---\nid: {_VALID_ID}\ntitle: T\ntags: []\n"
+        f"created: 2026-12-03T12:00:00Z\nupdated: 2026-12-03T12:00:00Z\n"
+        f"relations: \n{items}\n---\nhi\n"
+    )
+    parsed = notes.parse_note(text, "twenty.md")
+    assert len(parsed.relations) == 20
+
+
+@pytest.mark.parametrize(
+    ("extra_fm", "expected_msg"),
+    [
+        ("relations:\n", "bad.md: empty relations block"),
+        ("relations: []\n", "bad.md: malformed relations '[]'"),
+        (
+            f"relations:\n  - related {_OTHER_ID} \n",
+            f"bad.md: malformed relation line '  - related {_OTHER_ID} '",
+        ),
+        (
+            f"relations:\n\n  - related {_OTHER_ID}\n",
+            "bad.md: malformed relation line ''",
+        ),
+        (
+            f"  - related {_OTHER_ID}\n",
+            f"bad.md: malformed relation line '  - related {_OTHER_ID}'",
+        ),
+        ("  indented: val\n", "bad.md: malformed relation line '  indented: val'"),
+        (
+            f"relations:\n  - causes {_OTHER_ID}\n",
+            "bad.md: invalid relation kind 'causes'",
+        ),
+        (
+            "relations:\n  - related not-a-uuid\n",
+            "bad.md: invalid relation target 'not-a-uuid'",
+        ),
+        (
+            f"relations:\n  - related {_VALID_ID}\n",
+            "bad.md: note cannot relate to itself",
+        ),
+        (
+            f"relations:\n  - related {_OTHER_ID}\n  - evidence {_OTHER_ID}\n",
+            f"bad.md: duplicate relation target {_OTHER_ID}",
+        ),
+        (
+            "relations:\n" + "\n".join(f"  - related {_rel_id(i + 1)}" for i in range(21)) + "\n",
+            "bad.md: more than 20 relations",
+        ),
+        (
+            f"relations:\n  - related {_OTHER_ID} -  padded \n",
+            "bad.md: invalid relation explanation: explanation must not have leading or trailing whitespace",
+        ),
+        (
+            f"relations:\n  - related {_OTHER_ID} - {'x' * 201}\n",
+            "bad.md: invalid relation explanation: explanation must be at most 200 characters",
+        ),
+        (
+            f"relations:\n  - related {_OTHER_ID} - bad\x1b[0m\n",
+            "bad.md: invalid relation explanation: explanation must not contain control or line-break characters",
+        ),
+    ],
+)
+def test_parse_note_rejects_invalid_relations(extra_fm: str, expected_msg: str) -> None:
+    text = (
+        f"---\nid: {_VALID_ID}\ntitle: T\ntags: []\n"
+        f"created: 2026-12-03T12:00:00Z\nupdated: 2026-12-03T12:00:00Z\n"
+        f"{extra_fm}---\nhi\n"
+    )
+    with pytest.raises(AoastError) as exc_info:
+        notes.parse_note(text, "bad.md")
+    assert str(exc_info.value) == expected_msg
+
+
+@pytest.mark.parametrize(
+    ("bad_expl", "expected_msg"),
+    [
+        ("", "explanation must not be empty"),
+        ("x" * 201, "explanation must be at most 200 characters"),
+        (" leading", "explanation must not have leading or trailing whitespace"),
+        ("trailing ", "explanation must not have leading or trailing whitespace"),
+        ("bad\nline", "explanation must not contain control or line-break characters"),
+        ("bad\u2028line", "explanation must not contain control or line-break characters"),
+        ("bad\x1b[0m", "explanation must not contain control or line-break characters"),
+    ],
+)
+def test_validate_explanation_rejects_invalid(bad_expl: str, expected_msg: str) -> None:
+    with pytest.raises(AoastError) as exc_info:
+        notes.validate_explanation(bad_expl)
+    assert str(exc_info.value) == expected_msg
+
+
+def test_validate_explanation_accepts_exact_limit() -> None:
+    notes.validate_explanation("a" * 200)

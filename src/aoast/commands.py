@@ -1,7 +1,7 @@
 """Application commands for storing, reading, and configuring notes."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -40,12 +40,15 @@ class NewNote:
 
 @dataclass(frozen=True)
 class StoreResult:
-    """Outcome of `store_note`, `edit_note`, `archive_note`, or `supersede_note`."""
+    """Outcome of `store_note`, `edit_note`, `archive_note`, `supersede_note`, or relation commands."""
 
     note: notes.Note
     short: str
     warnings: tuple[str, ...]
     successor_short: str | None = None
+    target_short: str | None = None
+    written: tuple[str, ...] = ()
+    replaced: bool = False
 
 
 @dataclass(frozen=True)
@@ -173,16 +176,13 @@ def edit_note(root: Path, prefix: str, request: EditRequest) -> StoreResult:
         warnings.extend(_duplicate_title_warnings(root, title, exclude_id=note_id))
     warnings.extend(_link_warnings(body, ids))
 
-    updated_note = notes.Note(
-        id=existing.id,
+    updated_note = replace(
+        existing,
         title=title,
         tags=tags,
-        created=existing.created,
         updated=timeutil.truncate_seconds(now),
         expiry=expiry,
         body=body,
-        superseded_by=existing.superseded_by,
-        supersede_reason=existing.supersede_reason,
     )
     repo.write_note_file(root, updated_note)
     return StoreResult(note=updated_note, short=short, warnings=tuple(warnings))
@@ -260,14 +260,9 @@ def supersede_note(root: Path, old_prefix: str, new_prefix: str, reason: str) ->
     _check_existing_successor(root, old_note, ids, now)
     _check_no_cycle(root, old_id, new_id, ids)
 
-    updated_note = notes.Note(
-        id=old_note.id,
-        title=old_note.title,
-        tags=old_note.tags,
-        created=old_note.created,
+    updated_note = replace(
+        old_note,
         updated=timeutil.truncate_seconds(now),
-        expiry=old_note.expiry,
-        body=old_note.body,
         superseded_by=new_id,
         supersede_reason=clean_reason,
     )
@@ -317,20 +312,72 @@ def _format_ref_lines(label: str, hits: Sequence[index.Hit]) -> list[str]:
     return lines
 
 
-def _backlink_and_predecessor_lines(
-    root: Path, note_id: str
-) -> tuple[list[str], list[str], list[str]]:
+_INCOMING_LABELS = {
+    "rationale": "rationale for",
+    "evidence": "evidence for",
+    "related": "related",
+}
+
+
+def _format_outgoing_relation(
+    root: Path, rel: notes.Relation, ids: Sequence[str], now: datetime
+) -> str:
+    located = repo.locate_note(root, rel.target)
+    if located is None:
+        base = f"{rel.kind}: {rel.target[:13]} unknown (not found)"
+    else:
+        t_short = notes.short_id(rel.target, ids)
+        try:
+            target = repo.load_note(root, rel.target)
+        except AoastError:
+            base = f"{rel.kind}: {t_short} unknown (unreadable)"
+        else:
+            suffix = _successor_suffix(located[1], target, now)
+            base = f"{rel.kind}: {t_short} {clean_title(target.title)}{suffix}"
+    if rel.why is not None:
+        return f"{base} - {clean_title(rel.why)}"
+    return base
+
+
+def _format_incoming_relations(
+    incoming: Sequence[index.IncomingRelation], outgoing_related_shorts: set[str]
+) -> list[str]:
+    filtered = [
+        inc
+        for inc in incoming
+        if not (inc.kind == "related" and inc.short in outgoing_related_shorts)
+    ]
+    lines: list[str] = []
+    for inc in filtered[:_MAX_BACKLINKS]:
+        label = _INCOMING_LABELS[inc.kind]
+        line = f"{label}: {inc.short} {clean_title(inc.title)}"
+        if inc.why is not None:
+            line = f"{line} - {clean_title(inc.why)}"
+        lines.append(line)
+    if len(filtered) > _MAX_BACKLINKS:
+        lines.append(f"incoming relations: and {len(filtered) - _MAX_BACKLINKS} more")
+    return lines
+
+
+def _index_ref_lines(
+    root: Path, note: notes.Note, ids: Sequence[str]
+) -> tuple[list[str], list[str], list[str], list[str]]:
     warnings: list[str] = []
     try:
         warnings.extend(index.refresh(root))
-        preds = index.predecessors(root, note_id)
-        backlinks = index.backlinks(root, note_id)
+        preds = index.predecessors(root, note.id)
+        incoming = index.relations_in(root, note.id)
+        backlinks = index.backlinks(root, note.id)
     except AoastError as exc:
         warnings.append(f"warning: backlinks unavailable ({sync.clean_reason(str(exc))})")
-        return [], [], warnings
+        return [], [], [], warnings
 
+    outgoing_related_shorts = {
+        notes.short_id(rel.target, ids) for rel in note.relations if rel.kind == "related"
+    }
     return (
         _format_ref_lines("supersedes", preds),
+        _format_incoming_relations(incoming, outgoing_related_shorts),
         _format_ref_lines("linked from", backlinks),
         warnings,
     )
@@ -410,8 +457,11 @@ def get_note(root: Path, prefix: str) -> Output:
         lines.append(f"expiry: {exp_text}")
 
     lines.extend(_supersession_lines(root, note, ids, now))
-    pred_lines, backlink_lines, warnings = _backlink_and_predecessor_lines(root, note_id)
+    pred_lines, incoming_rel_lines, backlink_lines, warnings = _index_ref_lines(root, note, ids)
     lines.extend(pred_lines)
+    for rel in note.relations:
+        lines.append(_format_outgoing_relation(root, rel, ids, now))
+    lines.extend(incoming_rel_lines)
 
     seen_links = dict.fromkeys(m.group(1) for m in notes.LINK_PATTERN.finditer(note.body))
     for link_text in seen_links:

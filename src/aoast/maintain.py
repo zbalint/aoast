@@ -218,17 +218,37 @@ class _SuccessorContext:
     cutoff: str
 
 
-def _classify_successor(target: str, ctx: _SuccessorContext) -> tuple[str, str] | None:
+_SUCCESSOR_NEXT = {
+    "archived": "./aoast unarchive {target}",
+    "unreadable": "./aoast get {target}",
+    "no such note": "./aoast get {source}",
+}
+
+_RELATION_NEXT = {
+    "archived": "./aoast unarchive {target}",
+    "unreadable": "./aoast get {target}",
+    "no such note": "./aoast unrelate {source} {target}",
+}
+
+
+def _classify_target(target: str, ctx: _SuccessorContext) -> str | None:
     if target in ctx.archived_only:
-        return "archived", "./aoast unarchive {target}"
+        return "archived"
     if target in ctx.indexed_by_id:
-        t_note = ctx.indexed_by_id[target]
-        if t_note.expiry is not None and t_note.expiry <= ctx.cutoff:
-            return "expired", "./aoast get {source}"
         return None
     if target in ctx.listed_set:
-        return "unreadable", "./aoast get {target}"
-    return "no such note", "./aoast get {source}"
+        return "unreadable"
+    return "no such note"
+
+
+def _classify_successor(target: str, ctx: _SuccessorContext) -> tuple[str, str] | None:
+    reason = _classify_target(target, ctx)
+    if reason is not None:
+        return reason, _SUCCESSOR_NEXT[reason]
+    t_note = ctx.indexed_by_id[target]
+    if t_note.expiry is not None and t_note.expiry <= ctx.cutoff:
+        return "expired", "./aoast get {source}"
+    return None
 
 
 def _unavailable_successor_problem(
@@ -268,6 +288,27 @@ def _cycle_problem(
     )
 
 
+def _broken_relation_problems(
+    snapshot: index.CheckSnapshot, ctx: _SuccessorContext
+) -> list[_Problem]:
+    problems: list[_Problem] = []
+    for src, target, kind in snapshot.relations:
+        reason = _classify_target(target, ctx)
+        if reason is None:
+            continue
+        short = _short_for(src, snapshot.listed_ids)
+        t_short = _short_for(target, snapshot.listed_ids)
+        problems.append(
+            _Problem(
+                "broken relation",
+                src,
+                f"broken relation {short} -> {kind} {t_short} ({reason})",
+                _RELATION_NEXT[reason].format(source=short, target=target),
+            )
+        )
+    return problems
+
+
 def _supersession_problems(
     snapshot: index.CheckSnapshot, archived_only: set[str], now: datetime
 ) -> list[_Problem]:
@@ -285,6 +326,7 @@ def _supersession_problems(
         cycle = _cycle_problem(note, ctx, snapshot.listed_ids)
         if cycle is not None:
             problems.append(cycle)
+    problems.extend(_broken_relation_problems(snapshot, ctx))
     return problems
 
 

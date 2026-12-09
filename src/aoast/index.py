@@ -17,7 +17,7 @@ from aoast import notes, queryterms, repo, sync, timeutil
 from aoast.errors import AoastError
 
 INDEX_PATH = ".aoast/index.db"
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 MAX_LIMIT = 50
 SNIPPET_CHARS = 160
 SAME_TITLE_MAX = 3
@@ -61,8 +61,15 @@ CREATE TABLE link (
     target TEXT NOT NULL
 );
 CREATE INDEX idx_link_target ON link(target);
+CREATE TABLE relation (
+    src TEXT NOT NULL,
+    target TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    why TEXT
+);
+CREATE INDEX idx_relation_target ON relation(target);
 CREATE VIRTUAL TABLE fts USING fts5(title, tags, body, tokenize='porter unicode61', prefix='1 2 3');
-PRAGMA user_version = 3;
+PRAGMA user_version = 4;
 COMMIT;
 """
 
@@ -154,6 +161,14 @@ WHERE note.superseded_by = ?
 ORDER BY note.updated DESC, note.id DESC
 """
 
+_RELATIONS_IN_SQL = """
+SELECT note.id, note.title, relation.kind, relation.why
+FROM relation
+JOIN note ON note.id = relation.src
+WHERE relation.target = ?
+ORDER BY note.updated DESC, note.id DESC
+"""
+
 _SAME_TITLE_SQL = """
 SELECT note.id, note.title, note.tags, note.updated, fts.body, note.superseded_by
 FROM note
@@ -188,6 +203,16 @@ class Hit:
 
 
 @dataclass(frozen=True)
+class IncomingRelation:
+    """Indexed incoming relation to a note."""
+
+    short: str
+    title: str
+    kind: str
+    why: str | None
+
+
+@dataclass(frozen=True)
 class CheckNote:
     """Indexed note metadata needed by repository health checks."""
 
@@ -207,6 +232,7 @@ class CheckSnapshot:
     listed_ids: tuple[str, ...]
     notes: tuple[CheckNote, ...]
     links: tuple[tuple[str, str], ...]
+    relations: tuple[tuple[str, str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -309,6 +335,7 @@ def _delete_note_rows(conn: sqlite3.Connection, note_id: str, rowid: int) -> Non
     conn.execute("DELETE FROM note WHERE id = ?", (note_id,))
     conn.execute("DELETE FROM tag WHERE note_id = ?", (note_id,))
     conn.execute("DELETE FROM link WHERE src = ?", (note_id,))
+    conn.execute("DELETE FROM relation WHERE src = ?", (note_id,))
 
 
 def _insert_note_rows(conn: sqlite3.Connection, note: notes.Note, meta: _NoteStat) -> None:
@@ -346,6 +373,11 @@ def _insert_note_rows(conn: sqlite3.Connection, note: notes.Note, meta: _NoteSta
         conn.executemany(
             "INSERT INTO link (src, target) VALUES (?, ?)",
             [(note.id, target) for target in targets],
+        )
+    if note.relations:
+        conn.executemany(
+            "INSERT INTO relation (src, target, kind, why) VALUES (?, ?, ?, ?)",
+            [(note.id, rel.target, rel.kind, rel.why) for rel in note.relations],
         )
 
 
@@ -635,6 +667,26 @@ def predecessors(root: Path, note_id: str) -> list[Hit]:
     return _query_rows(root, _PREDECESSORS_SQL, (note_id,))
 
 
+def relations_in(root: Path, note_id: str) -> list[IncomingRelation]:
+    """Return all indexed incoming relations targeting `note_id`, ordered newest first."""
+    db_path = _db_path(root)
+    try:
+        with closing(sqlite3.connect(db_path)) as conn:
+            rows = conn.execute(_RELATIONS_IN_SQL, (note_id,)).fetchall()
+            sorted_ids = _sorted_listed_ids(conn)
+    except sqlite3.Error as exc:
+        raise AoastError(f"search index failed: {exc}") from exc
+    return [
+        IncomingRelation(
+            short=_short_from_sorted(src_id, sorted_ids),
+            title=title,
+            kind=kind,
+            why=why,
+        )
+        for src_id, title, kind, why in rows
+    ]
+
+
 def same_title(root: Path, title: str) -> list[Hit]:
     """Return up to `SAME_TITLE_MAX` indexed notes with the same normalized title."""
     return _query_rows(root, _SAME_TITLE_SQL, (title_key(title), SAME_TITLE_MAX))
@@ -656,6 +708,14 @@ def read_check_snapshot(root: Path) -> CheckSnapshot:
                 (row[0], row[1])
                 for row in conn.execute("SELECT src, target FROM link ORDER BY src, target")
             )
+            relation_rows = tuple(
+                (row[0], row[1], row[2])
+                for row in conn.execute(
+                    "SELECT src, target, kind FROM relation ORDER BY src, target"
+                )
+            )
     except sqlite3.Error as exc:
         raise AoastError(f"search index failed: {exc}") from exc
-    return CheckSnapshot(listed_ids=listed_ids, notes=note_rows, links=link_rows)
+    return CheckSnapshot(
+        listed_ids=listed_ids, notes=note_rows, links=link_rows, relations=relation_rows
+    )
