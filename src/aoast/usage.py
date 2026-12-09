@@ -22,6 +22,8 @@ MAX_SHOW = 50
 
 _MAX_STATE_BYTES = 4096
 _DEFAULT_SHOW_LIMIT = 20
+_LOG_EMPTY = "Log: empty"
+_NO_EVENTS = "No usage events.\n"
 _DIR_MODE = 0o700
 _FILE_MODE = 0o644
 _GITIGNORE_BYTES = b"*\n"
@@ -224,17 +226,17 @@ def _status_state_line(root: Path, now: datetime) -> str:
 def _status_log_line(root: Path) -> str:
     try:
         if not _check_dir(_usage_dir(root)):
-            return "Log: empty"
+            return _LOG_EMPTY
         fd = _open_regular_ro(_log_path(root))
         if fd is None:
-            return "Log: empty"
+            return _LOG_EMPTY
         with os.fdopen(fd, "rb") as handle:
             raw = handle.read()
     except (AoastError, OSError, UnicodeError):
         return "Log: unreadable"
     valid = sum(1 for line in raw.splitlines() if _parse_event_line(line) is not None)
     if valid == 0:
-        return "Log: empty"
+        return _LOG_EMPTY
     return f"Log: {valid} events, {len(raw)} bytes"
 
 
@@ -441,13 +443,13 @@ def show(root: Path, limit: int = _DEFAULT_SHOW_LIMIT) -> str:
     """Format up to `limit` newest valid usage events, oldest first."""
     _validate_show_limit(limit)
     if not _check_usage_paths(root):
-        return "No usage events.\n"
+        return _NO_EVENTS
     log_path = _log_path(root)
     if not _check_regular_file(log_path):
-        return "No usage events.\n"
+        return _NO_EVENTS
     raw = _read_log_tail(log_path)
     lines = raw.splitlines()[-limit:]
     if not lines:
-        return "No usage events.\n"
+        return _NO_EVENTS
     events, skipped = _collect_events(lines)
     return _format_show_output(events, skipped)

@@ -23,9 +23,12 @@ def test_e2e_usage_lifecycle_and_git_ignore(tmp_path: Path) -> None:
     assert show_res.returncode == 0, show_res.stderr
     lines = show_res.stdout.splitlines()
     assert len(lines) == 3
-    assert "  search  " in lines[0] and '"Zirconium"' in lines[0] and sid in lines[0]
+    assert "  search  " in lines[0]
+    assert '"Zirconium"' in lines[0]
+    assert sid in lines[0]
     assert f"  get  {sid}" in lines[1]
-    assert "  recent  " in lines[2] and sid in lines[2]
+    assert "  recent  " in lines[2]
+    assert sid in lines[2]
 
     status_res = run_aoast(clone, "usage", "status")
     assert status_res.returncode == 0
