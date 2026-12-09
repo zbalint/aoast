@@ -14,6 +14,7 @@ from aoast.scaffold import init_repo
 
 _MAX_STDIN_BYTES = 65_536
 _PREFIX_HELP = "8 to 32 hex-digit id prefix"
+_TAG_HELP = "add a tag (repeatable)"
 
 
 def _add_init_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -24,7 +25,7 @@ def _add_init_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPar
 def _add_store_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     store_parser = subparsers.add_parser("store", help="store a new note")
     store_parser.add_argument("title", help="note title")
-    store_parser.add_argument("--tag", action="append", default=[], help="add a tag (repeatable)")
+    store_parser.add_argument("--tag", action="append", default=[], help=_TAG_HELP)
     store_parser.add_argument("--tags", default=None, help="comma-separated tags")
     store_parser.add_argument("--body", default=None, help="note body, or - to read from stdin")
     store_parser.add_argument("--expiry", default=None, help="optional expiry timestamp or date")
@@ -39,7 +40,7 @@ def _add_edit_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPar
     body_group.add_argument(
         "--append", default=None, help="append to body, or - to read from stdin"
     )
-    edit_parser.add_argument("--tag", action="append", default=[], help="add a tag (repeatable)")
+    edit_parser.add_argument("--tag", action="append", default=[], help=_TAG_HELP)
     edit_parser.add_argument("--tags", default=None, help='comma-separated tags ("" clears)')
     edit_parser.add_argument("--expiry", default=None, help="new expiry or 'none' to clear")
 
@@ -138,7 +139,7 @@ def _add_task_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPar
     task_sub = task_parser.add_subparsers(dest="task_command", required=True)
     add_p = task_sub.add_parser("add", help="create a new planned task")
     add_p.add_argument("title", help="task title")
-    add_p.add_argument("--tag", action="append", default=[], help="add a tag (repeatable)")
+    add_p.add_argument("--tag", action="append", default=[], help=_TAG_HELP)
     add_p.add_argument("--tags", default=None, help="comma-separated tags")
     add_p.add_argument("--body", default=None, help="task body, or - to read from stdin")
     list_p = task_sub.add_parser("list", help="list tasks")
