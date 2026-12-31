@@ -716,6 +716,7 @@ def test_usage_event_label_and_report_e2e(workspace: tuple[Path, Path]) -> None:
     rep = run_aoast(clone, "usage", "report")
     assert rep.returncode == 0
     assert "With a handle: 1, labelled 1, not labelled 0" in rep.stdout
+    assert "Without a usable handle: no handle 0, ambiguous handle 0" in rep.stdout
     assert "Judged precision: 1/1" in rep.stdout
     assert "Cobalt signal" not in rep.stdout
     assert eid not in rep.stdout

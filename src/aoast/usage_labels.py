@@ -57,6 +57,7 @@ class _ScanSummary:
     exact: int = 0
     partial: int = 0
     no_results: int = 0
+    no_handle: int = 0
     by_eid: dict[str, _SearchEntry] = field(default_factory=dict)
     eid_counts: dict[str, int] = field(default_factory=dict)
     labels: dict[str, _LabelSnapshot] = field(default_factory=dict)
@@ -122,6 +123,7 @@ def _record_search(summary: _ScanSummary, event: dict[str, Any]) -> None:
         summary.exact += 1
     eid = event.get("eid")
     if not usage.is_valid_eid(eid):
+        summary.no_handle += 1
         return
     count = summary.eid_counts.get(eid, 0) + 1
     summary.eid_counts[eid] = count
@@ -225,8 +227,6 @@ def _append_label_line(root: Path, eid: str, resolved: _ResolvedLabel, now: date
         ),
         now,
     )
-    if len(line_bytes) > usage.SHOW_WINDOW_BYTES:
-        raise AoastError("label line exceeds maximum log line size")
     try:
         usage.append_line(root, line_bytes)
     except OSError as exc:
@@ -306,10 +306,12 @@ def _accumulate_label(totals: _ReportTotals, entry: _SearchEntry, snap: _LabelSn
 def _format_report(summary: _ScanSummary, totals: _ReportTotals) -> str:
     with_handle = len(summary.by_eid)
     labelled = len(summary.labels)
+    ambiguous = sum(count for count in summary.eid_counts.values() if count > 1)
     return (
         f"Searches: {summary.total_searches} "
         f"(exact {summary.exact}, partial {summary.partial}, no results {summary.no_results})\n"
         f"With a handle: {with_handle}, labelled {labelled}, not labelled {with_handle - labelled}\n"
+        f"Without a usable handle: no handle {summary.no_handle}, ambiguous handle {ambiguous}\n"
         f"Returned results in labelled searches: {totals.returned} "
         f"(useful {totals.useful}, irrelevant {totals.irrelevant}, unjudged {totals.unjudged})\n"
         f"Fully judged labelled searches: {totals.fully_judged} of {totals.with_results}\n"

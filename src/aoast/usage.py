@@ -413,6 +413,8 @@ def _rollback_short_write(fd: int, size_before: int, written: int, expected: int
 
 
 def _append_line(log_path: Path, line_bytes: bytes) -> None:
+    if len(line_bytes) > SHOW_WINDOW_BYTES:
+        raise AoastError("usage log line exceeds maximum log line size")
     _check_regular_file(log_path)
     fd = os.open(log_path, os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, _FILE_MODE)
     try:

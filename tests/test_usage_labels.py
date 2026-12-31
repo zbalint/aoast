@@ -1,42 +1,27 @@
 """Tests for optional local usage outcome labels and report (spec 14)."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 
 import pytest
 
 from aoast import cli, commands, timeutil, usage
 from helpers import init_clone
-
-_NOW = datetime(2026, 12, 31, 9, 0, 0, tzinfo=UTC)
-_EID_LINE_RE = re.compile(r"^Usage event: ([0-9a-f]{16})$", re.MULTILINE)
-
-
-def _store(clone: Path, title: str, body: str, *, tags: tuple[str, ...] = ()) -> str:
-    return commands.store_note(clone, commands.NewNote(title=title, tags=tags, body=body)).note.id
-
-
-def _log_path(clone: Path) -> Path:
-    return clone / ".aoast" / "usage" / "events.jsonl"
-
-
-def _state_path(clone: Path) -> Path:
-    return clone / ".aoast" / "usage" / "state.json"
+from usage_log_helpers import (
+    NOW as _NOW,
+    extract_eid as _extract_eid,
+    log_path as _log_path,
+    search_entry as _search_entry,
+    store as _store,
+)
 
 
 def _read_lines(clone: Path) -> list[dict[str, object]]:
     return [json.loads(line) for line in _log_path(clone).read_text(encoding="utf-8").splitlines()]
-
-
-def _extract_eid(stdout: str) -> str:
-    match = _EID_LINE_RE.search(stdout)
-    assert match is not None, f"missing Usage event line in:\n{stdout}"
-    return match.group(1)
 
 
 def _run_launcher(clone: Path, *args: str) -> subprocess.CompletedProcess[str]:
@@ -183,40 +168,6 @@ def test_event_flag_with_unsafe_log_path_and_failed_write_prints_no_handle(
     assert "Beacon note" in captured.out
     assert "Usage event:" not in captured.out
     assert captured.err.startswith("warning: usage log not written:")
-
-
-def _search_entry(
-    sec: int,
-    query: str,
-    ids: list[str],
-    **extra: object,
-) -> dict[str, object]:
-    entry: dict[str, object] = {
-        "t": f"2026-12-31T09:00:{sec:02d}Z",
-        "cmd": "search",
-        "query": query,
-        "tag": None,
-        "limit": 5,
-        "expired": False,
-        "partial": False,
-        "ids": ids,
-    }
-    entry.update(extra)
-    return entry
-
-
-def _label_entry(sec: int, eid: str, **fields: object) -> dict[str, object]:
-    entry: dict[str, object] = {
-        "t": f"2026-12-31T09:00:{sec:02d}Z",
-        "cmd": "label",
-        "eid": eid,
-        "useful": [],
-        "irrelevant": [],
-        "missed": [],
-        "no_answer": False,
-    }
-    entry.update(fields)
-    return entry
 
 
 def _assert_refused_unchanged(
@@ -378,87 +329,6 @@ def test_unjudged_relabel_and_identical_relabel(
     )
 
 
-def test_search_older_than_1mib_can_be_labelled_and_reported(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    clone = init_clone(tmp_path / "repo")
-    id1 = _store(clone, "Deep note", "topaz")
-    assert cli.main(["usage", "on"], root=clone) == 0
-    capsys.readouterr()
-    assert cli.main(["search", "--event", "topaz"], root=clone) == 0
-    eid = _extract_eid(capsys.readouterr().out)
-
-    filler_line = (
-        json.dumps({"t": "2026-12-31T09:00:00Z", "cmd": "get", "ids": [id1]}) + "\n"
-    ).encode("ascii")
-    repeats = (usage.SHOW_WINDOW_BYTES // len(filler_line)) + 50
-    with _log_path(clone).open("ab") as fh:
-        fh.write(filler_line * repeats)
-
-    assert cli.main(["usage", "label", eid, "--useful", id1[:13]], root=clone) == 0
-    assert "useful 1" in capsys.readouterr().out
-    assert cli.main(["usage", "report"], root=clone) == 0
-    rep = capsys.readouterr().out
-    assert "With a handle: 1, labelled 1, not labelled 0" in rep
-    assert "Judged precision: 1/1" in rep
-
-
-def _mixed_log_entries(ids: list[str]) -> list[dict[str, object]]:
-    id1, id2, id3, id4, id5, id6 = ids
-    return [
-        _label_entry(0, "1111111111111111", useful=[id1]),
-        _search_entry(1, "SecretQueryLegacy", [id1]),
-        _search_entry(2, "SecretQueryBadEid", [id1, id2], eid="NOTHEX", partial=True),
-        _search_entry(3, "SecretQueryOne", [id1, id2], eid="1111111111111111"),
-        _label_entry(4, "1111111111111111", useful=[id1], irrelevant=[id2]),
-        _label_entry(5, "1111111111111111", useful=[id1], irrelevant=[id1]),
-        _search_entry(6, "SecretQueryTwo", ids, eid="2222222222222222", partial=True),
-        _label_entry(7, "2222222222222222", useful=[id6]),
-        _search_entry(8, "SecretQueryThree", [], eid="3333333333333333"),
-        _label_entry(9, "3333333333333333", no_answer=True),
-        _search_entry(10, "SecretQueryFour", [id1], eid="4444444444444444"),
-        _label_entry(11, "4444444444444444", irrelevant=[id1], no_answer=True),
-        _search_entry(12, "SecretQueryFive", [id1], eid="5555555555555555"),
-        _search_entry(13, "SecretQueryDup", [id1], eid="9999999999999999"),
-        _search_entry(14, "SecretQueryDup", [id1], eid="9999999999999999"),
-        _label_entry(15, "9999999999999999", useful=[id1]),
-        _search_entry(16, "SecretQuerySix", [id1, id2], eid="6666666666666666", partial=True),
-        _label_entry(17, "6666666666666666", useful=[id2], missed=[id3]),
-    ]
-
-
-def test_report_mixed_log_doubled_and_inapplicable_labels_and_privacy(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    clone = init_clone(tmp_path / "repo")
-    names = ("One", "Two", "Three", "Four", "Five", "Six")
-    ids = [_store(clone, f"SecretTitle{name}", name.lower()) for name in names]
-
-    assert cli.main(["usage", "report"], root=clone) == 0
-    assert capsys.readouterr().out == "No usage events.\n"
-
-    usage_dir = clone / ".aoast" / "usage"
-    usage_dir.mkdir(mode=0o700)
-    _log_path(clone).write_text(
-        "\n".join(json.dumps(item) for item in _mixed_log_entries(ids)) + "\n", encoding="utf-8"
-    )
-
-    assert cli.main(["usage", "report"], root=clone) == 0
-    rep = capsys.readouterr().out
-    assert rep == (
-        "Searches: 10 (exact 6, partial 3, no results 1)\n"
-        "With a handle: 6, labelled 5, not labelled 1\n"
-        "Returned results in labelled searches: 11 (useful 3, irrelevant 2, unjudged 6)\n"
-        "Fully judged labelled searches: 2 of 4\n"
-        "Judged precision: 3/5\n"
-        "First useful result at position: 1: 1, 2-5: 1, 6 or later: 1\n"
-        "Labelled searches reporting a missed note: 1 (notes reported 1)\n"
-        'Labelled "no answer": 1 returned results, 1 returned nothing\n'
-    )
-    for secret in ("SecretQuery", "SecretTitle", "1111111111111111", ids[0]):
-        assert secret not in rep
-
-
 def test_usage_show_and_status_with_label_lines(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -484,133 +354,6 @@ def test_usage_show_and_status_with_label_lines(
     assert cli.main(["usage", "status"], root=clone) == 0
     status_out = capsys.readouterr().out
     assert "Log: 4 events," in status_out
-
-
-def test_report_ignores_hand_written_outside_returned_label(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    clone = init_clone(tmp_path / "repo")
-    id_hit = _store(clone, "Hit note", "cobalt")
-    id_other = _store(clone, "Other note", "zircon")
-    eid_useful = "1111111111111111"
-    eid_irrelevant = "2222222222222222"
-
-    usage_dir = clone / ".aoast" / "usage"
-    usage_dir.mkdir(mode=0o700)
-    entries = [
-        _search_entry(0, "q1", [id_hit], eid=eid_useful),
-        _label_entry(1, eid_useful, useful=[id_hit]),
-        _label_entry(2, eid_useful, useful=[id_other]),
-        _search_entry(3, "q2", [id_hit], eid=eid_irrelevant),
-        _label_entry(4, eid_irrelevant, irrelevant=[id_other]),
-    ]
-    _log_path(clone).write_text(
-        "\n".join(json.dumps(item) for item in entries) + "\n", encoding="utf-8"
-    )
-
-    assert cli.main(["usage", "report"], root=clone) == 0
-    rep = capsys.readouterr().out
-    assert "With a handle: 2, labelled 1, not labelled 1" in rep
-    assert "Returned results in labelled searches: 1 (useful 1, irrelevant 0, unjudged 0)" in rep
-    assert "Judged precision: 1/1" in rep
-
-
-def _padded_search_line(sec: int, eid: str, ids: list[str], target_len: int) -> bytes:
-    base = json.dumps(_search_entry(sec, "", ids, eid=eid), separators=(",", ":")) + "\n"
-    pad_len = target_len - len(base)
-    assert pad_len >= 0, f"target_len {target_len} smaller than base {len(base)}"
-    line = (
-        json.dumps(_search_entry(sec, "q" * pad_len, ids, eid=eid), separators=(",", ":")).encode(
-            "ascii"
-        )
-        + b"\n"
-    )
-    assert len(line) == target_len
-    return line
-
-
-def test_oversized_valid_line_skipped_by_report_and_label(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    clone = init_clone(tmp_path / "repo")
-    id_hit = _store(clone, "Hit note", "cobalt")
-    usage.enable(clone, None, _NOW)
-    eid_ok = "1111111111111111"
-    eid_big_search = "2222222222222222"
-
-    window = 220
-    monkeypatch.setattr(usage, "SHOW_WINDOW_BYTES", window)
-    ok_search = (
-        json.dumps(_search_entry(0, "ok", [id_hit], eid=eid_ok), separators=(",", ":")).encode(
-            "ascii"
-        )
-        + b"\n"
-    )
-    assert len(ok_search) < window
-    big_search = _padded_search_line(1, eid_big_search, [id_hit], window + 40)
-    big_label_base = (
-        json.dumps(_label_entry(2, eid_ok, irrelevant=[id_hit]), separators=(",", ":")) + "\n"
-    )
-    pad_len = (window + 40) - len(big_label_base)
-    big_label_obj = _label_entry(2, eid_ok, irrelevant=[id_hit])
-    big_label_obj["pad"] = "x" * (pad_len - len(',"pad":""'))
-    big_label = json.dumps(big_label_obj, separators=(",", ":")).encode("ascii") + b"\n"
-    assert len(big_label) == window + 40
-    _log_path(clone).write_bytes(ok_search + big_search + big_label)
-
-    assert cli.main(["usage", "report"], root=clone) == 0
-    rep = capsys.readouterr().out
-    assert "Searches: 1 (exact 1, partial 0, no results 0)" in rep
-    assert "With a handle: 1, labelled 0, not labelled 1" in rep
-
-    assert cli.main(["usage", "label", eid_big_search, "--useful", id_hit[:13]], root=clone) == 1
-    assert capsys.readouterr().err == f"error: unknown usage event: {eid_big_search}\n"
-
-
-def test_log_line_length_boundary_exact_vs_plus_one(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    clone = init_clone(tmp_path / "repo")
-    usage.enable(clone, None, _NOW)
-    eid_exact = "3333333333333333"
-    eid_over = "4444444444444444"
-
-    window = 200
-    monkeypatch.setattr(usage, "SHOW_WINDOW_BYTES", window)
-    exact_line = _padded_search_line(0, eid_exact, [], window)
-    over_line = _padded_search_line(1, eid_over, [], window + 1)
-    _log_path(clone).write_bytes(exact_line + over_line)
-
-    assert cli.main(["usage", "report"], root=clone) == 0
-    rep = capsys.readouterr().out
-    assert "Searches: 1 (exact 0, partial 0, no results 1)" in rep
-    assert "With a handle: 1, labelled 0, not labelled 1" in rep
-
-    assert cli.main(["usage", "label", eid_over, "--no-answer"], root=clone) == 1
-    assert capsys.readouterr().err == f"error: unknown usage event: {eid_over}\n"
-
-    assert cli.main(["usage", "label", eid_exact, "--no-answer"], root=clone) == 0
-    assert "Labelled 3333333333333333:" in capsys.readouterr().out
-
-
-def test_report_drops_label_when_its_handle_appears_again(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    clone = init_clone(tmp_path / "repo")
-    nid = _store(clone, "Note", "body")
-    eid = "1234567890abcdef"
-    entries = [
-        _search_entry(0, "q", [nid], eid=eid),
-        _label_entry(1, eid, useful=[nid]),
-        _search_entry(2, "q", [nid], eid=eid),
-    ]
-    (clone / ".aoast" / "usage").mkdir(mode=0o700)
-    _log_path(clone).write_text(
-        "".join(json.dumps(item) + "\n" for item in entries), encoding="utf-8"
-    )
-
-    assert cli.main(["usage", "report"], root=clone) == 0
-    assert "With a handle: 0, labelled 0, not labelled 0" in capsys.readouterr().out
 
 
 def _search_eids(parsed: list[dict[str, object]]) -> list[object]:

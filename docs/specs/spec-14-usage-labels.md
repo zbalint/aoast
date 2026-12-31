@@ -201,7 +201,8 @@ estimate of their input sizes.
 **Scope:** `src/aoast/usage.py`, `src/aoast/usage_labels.py`, `tests/test_usage_labels.py`,
 `docs/architecture.md`, `README.md`, and new `tests/test_usage_report.py` and
 `tests/usage_log_helpers.py` (the report tests and the helpers both test files share move there, so
-that no file is over CodeScene's size limit; no test is dropped or weakened). Nothing else.
+that no file is over CodeScene's size limit; no test is dropped or weakened).
+`tests/test_e2e.py` gains one assertion for the new line in the existing usage scenario. Nothing else.
 
 **Report (replaces part of section 4).** One new line, always present, directly after
 `With a handle`:
