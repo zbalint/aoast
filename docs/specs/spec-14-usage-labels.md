@@ -199,7 +199,9 @@ line without trace. The 1 MiB line bound is enforced for label lines only; searc
 estimate of their input sizes.
 
 **Scope:** `src/aoast/usage.py`, `src/aoast/usage_labels.py`, `tests/test_usage_labels.py`,
-`docs/architecture.md`, `README.md`. Nothing else.
+`docs/architecture.md`, `README.md`, and new `tests/test_usage_report.py` and
+`tests/usage_log_helpers.py` (the report tests and the helpers both test files share move there, so
+that no file is over CodeScene's size limit; no test is dropped or weakened). Nothing else.
 
 **Report (replaces part of section 4).** One new line, always present, directly after
 `With a handle`:
