@@ -46,22 +46,27 @@ def normalize_query_text(text: str) -> str:
     return " ".join(text.casefold().split())
 
 
-def _require_nonempty_str(obj: dict[str, object], field: str, ref: data.EntryRef) -> str:
+def require_nonempty_str(obj: dict[str, object], field: str, ref: data.EntryRef) -> str:
+    """Return a required non-empty string field from `obj`."""
     val = data.require_str(obj, field, ref)
     if not val:
         raise ref.fail(f"{field!r} must not be empty")
     return val
 
 
-def _load_query_text(obj: dict[str, object], ref: data.EntryRef) -> str:
-    text = data.require_str(obj, "text", ref)
+def check_query_text(text: str, field: str, ref: data.EntryRef) -> str:
+    """Reject NUL characters and strings rejected by `queryterms.parse_query`."""
     if "\x00" in text:
-        raise ref.fail("'text' must not contain NUL character")
+        raise ref.fail(f"{field!r} must not contain NUL character")
     try:
         queryterms.parse_query(text)
     except AoastError as exc:
-        raise ref.fail(f"invalid query text: {exc}") from exc
+        raise ref.fail(f"invalid {field}: {exc}") from exc
     return text
+
+
+def _load_query_text(obj: dict[str, object], ref: data.EntryRef) -> str:
+    return check_query_text(data.require_str(obj, "text", ref), "text", ref)
 
 
 def _load_query_class(obj: dict[str, object], ref: data.EntryRef) -> str:
@@ -75,9 +80,9 @@ def _parse_query_entry(raw: object, ref: data.EntryRef, rules: gold.GoldRules) -
     obj = data.require_entry_keys(raw, _QUERY_ALLOWED, _QUERY_REQUIRED, ref)
     query_class = _load_query_class(obj, ref)
     return Query(
-        id=_require_nonempty_str(obj, "id", ref),
+        id=require_nonempty_str(obj, "id", ref),
         query_class=query_class,
-        family=_require_nonempty_str(obj, "family", ref),
+        family=require_nonempty_str(obj, "family", ref),
         text=_load_query_text(obj, ref),
         gold=gold.parse_gold(obj["gold"], query_class, ref, rules),
         include_expired=data.parse_optional_bool(obj, "include_expired", ref),

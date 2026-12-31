@@ -25,19 +25,19 @@ _SEARCH_LIMIT = 5
 _LAUNCHER_TIMEOUT = 60
 
 
-class _UsageError(ValueError):
+class UsageError(ValueError):
     """Invalid command-line arguments."""
 
 
-class _SilentArgumentParser(argparse.ArgumentParser):
+class SilentArgumentParser(argparse.ArgumentParser):
     """ArgumentParser that never echoes argument values or prints usage itself."""
 
     def error(self, message: str) -> NoReturn:
-        raise _UsageError(message)
+        raise UsageError(message)
 
     def exit(self, status: int = 0, message: str | None = None) -> NoReturn:
         del status
-        raise _UsageError(message or "invalid arguments")
+        raise UsageError(message or "invalid arguments")
 
     def print_help(self, file: object = None) -> None:
         del file
@@ -57,8 +57,8 @@ class _CliArgs:
     queries_file: Path | None = None
 
 
-def _build_parser() -> _SilentArgumentParser:
-    parser = _SilentArgumentParser(add_help=False, allow_abbrev=False, exit_on_error=False)
+def _build_parser() -> SilentArgumentParser:
+    parser = SilentArgumentParser(add_help=False, allow_abbrev=False, exit_on_error=False)
     parser.add_argument("--split", default=None)
     parser.add_argument("--data", default=None)
     parser.add_argument("--snapshot", default=None)
@@ -73,7 +73,7 @@ def _parse_args(argv: Sequence[str]) -> _CliArgs:
     try:
         ns = parser.parse_args(list(argv))
     except argparse.ArgumentError as exc:
-        raise _UsageError("invalid arguments") from exc
+        raise UsageError("invalid arguments") from exc
     args = _CliArgs(
         split="tuning" if ns.split is None else str(ns.split),
         split_explicit=ns.split is not None,
@@ -89,9 +89,9 @@ def _parse_args(argv: Sequence[str]) -> _CliArgs:
 
 def _validate_private_args(args: _CliArgs) -> None:
     if args.snapshot is None or args.queries_file is None:
-        raise _UsageError("snapshot and queries must be given together")
+        raise UsageError("snapshot and queries must be given together")
     if args.split_explicit or args.latency:
-        raise _UsageError("split and latency are not allowed with snapshot")
+        raise UsageError("split and latency are not allowed with snapshot")
 
 
 def _validate_args(args: _CliArgs) -> None:
@@ -99,7 +99,7 @@ def _validate_args(args: _CliArgs) -> None:
         _validate_private_args(args)
         return
     if args.split not in ("tuning", "holdout", "diagnostic"):
-        raise _UsageError("invalid split")
+        raise UsageError("invalid split")
 
 
 def _run_queries(
@@ -322,7 +322,7 @@ def main(argv: list[str] | None = None) -> int:
     tokens = sys.argv[1:] if argv is None else argv
     try:
         args = _parse_args(tokens)
-    except _UsageError:
+    except UsageError:
         sys.stderr.write(_USAGE_LINE + "\n")
         return 2
 

@@ -194,3 +194,55 @@ Of the 60 answerable queries, 41 had the answer at rank 1, 14 at ranks 2-5 and 5
 By class, ranks 2-5: paraphrase 4, current 9, history 1; absent: paraphrase 5 (all five of the
 queries sharing at most one content-word stem with the answer), current 0, history 0. The
 `rank2_5` trigger (11 or more) is met; the `absent` trigger is not.
+
+## Cue and multiquery experiment
+
+Spec 16 defines a separate, frozen experiment measuring write-time cues and multiple lexical
+queries without changing `src/`:
+
+```sh
+PYTHONPATH=scripts .venv/bin/python -m retrieval_bench.cues [--data <dir>] [--latency] [--json]
+```
+
+The default data directory is `benchmarks/retrieval/cues`. Its four input files (`notes.json`,
+`questions.json`, `cues.json`, `rewrites.json`) and their SHA-256 manifest are authored and frozen
+before the first run; no results exist until that run completes.
+
+### Arms
+
+Every call uses `commands.search_notes` with `limit=10` and `include_expired=False`, except `A0`
+which uses `limit=5`. Multi-call arms fuse results by exact tier first, then reciprocal-rank sum
+`1 / (60 + rank)` computed with `fractions.Fraction`, then best rank, then note id, followed by
+supersession reordering and cut to 5.
+
+| Arm | Store | Calls |
+| --- | --- | --- |
+| `A0` | `plain` | Question only (`limit=5`) |
+| `A1` (baseline) | `plain` | Question; then `retry` if the first result is empty or `partial` |
+| `B` | `field` (separate FTS `cues` column, weight 1) | Same as `A1` |
+| `C` | `plain` | Question and both rewrites |
+| `D` | `field` | Question and both rewrites |
+| `Bb` (sensitivity) | `body` (cues appended after a blank line) | Same as `A1` |
+| `C2` (two-call) | `plain` | Question and first rewrite, always two calls |
+
+`A1`'s retry rule (empty or `partial`) is a reproducible stand-in, not the owner's rule (the
+owner's assistant retries when results are empty or irrelevant; a partial result can be useful and
+an exact one irrelevant).
+
+### Primary measure and verdicts
+
+- **Primary measure:** `success` — answerable questions where every required note key appears in
+  the top 5 returned results.
+- **Comparisons:** Paired on `success` against `A1` with an exact two-sided sign test (`p = 1` when
+  `wins + losses == 0`), plus `D_vs_C` and `D_vs_B` win/loss counts.
+- **Verdicts** (`B`, `C`, `D`, `Bb`; `C2` gets no verdict): with `misses` = `A1` answerable
+  failures and `threshold = max(6, ceil(misses / 3))`, every verdict is `inconclusive` when
+  `misses < 12`. Otherwise an arm is `helps` only when all six rules hold (else `does-not-help`):
+  1. `wins - losses >= threshold`;
+  2. `p` passes Holm step-down at `.05` over `{B, C, D}` (stopping at the first failure), or
+     `p <= .05` for `Bb` (sensitivity);
+  3. no-answer questions returning any result are at most `A1`'s;
+  4. in each of `current` and `history`, required notes found are at least `A1`'s;
+  5. `rank1` is at least `A1`'s minus 2;
+  6. unrounded `graded_p5` is at least `A1`'s minus `.03` (passes if `A1`'s is `null`; fails if
+     only the arm's is `null`).

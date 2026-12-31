@@ -46,6 +46,11 @@ class EntryRef:
         """Build a `DataError` anchored at this file and entry index."""
         return DataError(self.filename, message, self.index)
 
+    def require(self, condition: bool, message: str) -> None:
+        """Raise `self.fail(message)` when `condition` is false."""
+        if not condition:
+            raise self.fail(message)
+
 
 @dataclass(frozen=True)
 class CorpusNote:
