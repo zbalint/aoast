@@ -55,7 +55,7 @@ def _stem_overlap(
     grade2_keys: Sequence[str],
 ) -> str:
     stems = queryterms.distinct_stems(queryterms.content_words(queryterms.parse_query(text)))
-    counts = {key: 0 for key in grade2_keys}
+    counts = dict.fromkeys(grade2_keys, 0)
     for stem in stems:
         matched = {
             row[0]
