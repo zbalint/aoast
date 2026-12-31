@@ -308,3 +308,30 @@ How the data was authored, and where it departed from the plan:
 - Latencies were measured while another process was building and testing on the same machine; do
   not compare them with other runs.
 - Synthetic data says little about a real store.
+
+## Agent follow-up advice pilot (spec 17)
+
+Question: do two advisory sentences (follow `supersedes` for an earlier state; a shared name in a
+partial match is not evidence) change what an agent answers? Protocol:
+[spec 17](specs/spec-17-agent-followup-trial.md), staged pilot of Amendment 2; cases in
+`benchmarks/retrieval/followup/`. One run of isolated `claude-sonnet-5-6` sessions over the spec 16
+synthetic store: 6 cases each of history, unknown, answerable and exact-but-irrelevant, both arms.
+
+**Result: every one of the 48 sessions was correct, so the pilot found no effect to measure.** No
+session was invalid. The current guide made no errors, so the rule for stage 2 was not met and the
+larger run was not started. No guide or output change follows.
+
+| Class (6 cases per arm) | Correct, current / advice | Calls | Output bytes |
+| --- | --- | --- | --- |
+| history | 6 / 6 | 17 / 18 | 10607 / 10426 |
+| unknown | 6 / 6 | 20 / 20 | 22300 / 18436 |
+| answerable | 6 / 6 | 16 / 13 | 11823 / 7508 |
+| exact-but-irrelevant | 6 / 6 | 19 / 20 | 11195 / 9901 |
+
+- In 3 of 6 history cases per arm the newer note first appeared without the old one; the agent went
+  on to the old note in both arms.
+- Wrong confident answers and wrong abstentions: none in either arm.
+- Cost: $0.69 at list price, including 3 unscored harness sessions.
+- Limits: one model, a small synthetic store, cases written by a model, 6 cases per class. It says
+  nothing about weaker models or large real stores. The case author's session may not have been
+  emptied by its reset (it had written cues for the same notes before).
