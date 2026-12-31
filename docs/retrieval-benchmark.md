@@ -205,8 +205,8 @@ PYTHONPATH=scripts .venv/bin/python -m retrieval_bench.cues [--data <dir>] [--la
 ```
 
 The default data directory is `benchmarks/retrieval/cues`. Its four input files (`notes.json`,
-`questions.json`, `cues.json`, `rewrites.json`) and their SHA-256 manifest are authored and frozen
-before the first run; no results exist until that run completes.
+`questions.json`, `cues.json`, `rewrites.json`) and their SHA-256 manifest were authored and frozen
+before the single run reported under "Results" below.
 
 ### Arms
 
@@ -246,3 +246,65 @@ an exact one irrelevant).
   5. `rank1` is at least `A1`'s minus 2;
   6. unrounded `graded_p5` is at least `A1`'s minus `.03` (passes if `A1`'s is `null`; fails if
      only the arm's is `null`).
+
+### Results
+
+One run over 180 synthetic notes and 160 questions (120 answerable, 40 no-answer), data committed
+in `04268f6`, harness `5e78489`.
+
+**Every verdict is `inconclusive`.** `A1` missed 3 answerable questions; the rules need at least
+12 misses before any arm can be judged. No guide or tool change follows from this run.
+
+| Arm | All required in top 5 | Rank 1 | Graded p@5 | No-answer with results | Calls | Output bytes | ms p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `A0` | 116/120 | 94 | 0.287 | 39/40 | 160 | 208600 | 9.5 / 11.5 |
+| `A1` | 117/120 | 95 | 0.290 | 39/40 | 312 | 411697 | 17.8 / 20.7 |
+| `B` | 117/120 | 97 | 0.291 | 39/40 | 311 | 417764 | 19.6 / 23.3 |
+| `C` | 120/120 | 96 | 0.276 | 40/40 | 480 | 979969 | 29.6 / 33.3 |
+| `D` | 120/120 | 96 | 0.276 | 40/40 | 480 | 1016700 | 33.1 / 37.6 |
+| `Bb` | 117/120 | 97 | 0.291 | 39/40 | 311 | 424324 | 18.1 / 21.1 |
+| `C2` | 120/120 | 91 | 0.277 | 40/40 | 320 | 711870 | 20.1 / 24.3 |
+
+Paired against `A1` (wins / losses on the primary measure):
+
+| Arm | Wins | Losses | p |
+| --- | --- | --- | --- |
+| `B` | 1 | 1 | 1.00 |
+| `Bb` | 1 | 1 | 1.00 |
+| `C` | 3 | 0 | 0.25 |
+| `D` | 3 | 0 | 0.25 |
+| `C2` | 3 | 0 | 0.25 |
+
+`D` against `C`: 0 / 0. `D` against `B`: 3 / 0.
+
+- **Where the differences are.** `A1`'s 3 misses were all `history` questions (17 of 20 required
+  notes found). `C`, `D` and `C2` found all 20. `B` and `Bb` found 18, and lost one `multi-note`
+  required note (39 of 40). Why those questions were missed was not diagnosed.
+- **No-answer.** Nearly every no-answer question returned something in every arm. `C`, `D` and
+  `C2` each returned results for one more of them than `A1`, so `C` and `D` would also have failed
+  rule 3, and their margin of 3 is below the threshold of 6.
+- **Cost.** `C` and `D` made 480 calls to `A1`'s 312 and returned about 2.4 times the bytes. `C2`
+  made 320 calls, returned about 1.7 times the bytes and ranked a required note first 91 times to
+  `A1`'s 95. Cues averaged 197 characters per note; the index was 487424 bytes plain,
+  692224 with the `cues` field and 552960 with cues in the body.
+- **The retry proxy barely selects.** `A1` retried on 152 of 160 questions, mostly because the first
+  result was `partial`; a partial first result still held a required note on 110 of the 120
+  answerable questions.
+- **The set was too easy to test the idea.** A single question (`A0`) already succeeded on 116 of
+  120. Probably the model-written questions share too many words with their notes; this was not
+  measured.
+
+How the data was authored, and where it departed from the plan:
+
+- One model family wrote the notes and questions and, in fresh sessions, relabelled the gold and
+  audited the cues; another wrote the cues and rewrites. Isolation rested on instructions.
+- The relabel matched the required notes of all 160 questions. 11 differed only in secondary notes
+  and were settled by also listing the replaced or replacing version (this affects graded p@5 only).
+  The architect had seen a few sample cues and rewrites by then, none for those questions.
+- The audit flagged 78 of 900 cues as adding facts; 71 were reworded and 7 removed. The reworded
+  cues were not audited again.
+- A session hook made each of the three cue and rewrite sessions run one unrelated memory search
+  before it could write. The result was a note about that hook, older than this data.
+- Latencies were measured while another process was building and testing on the same machine; do
+  not compare them with other runs.
+- Synthetic data says little about a real store.
