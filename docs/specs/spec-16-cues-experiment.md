@@ -246,3 +246,20 @@ score; moving the four small methods lowers its mean complexity score. There is 
 `__main__.py` keeps the parser and usage error, renamed to the public `SilentArgumentParser` and
 `UsageError`, and `cues.py` imports them from `retrieval_bench.__main__`. Nothing else in
 `__main__.py` changes.
+
+## Amendment 3: shared validation helpers in the loader
+
+`cues_data.py` repeats checks that already exist and is mostly one-line guards. Scope adds
+`data.py` and `queries.py` under `scripts/retrieval_bench/`, for these changes only:
+
+- `data.EntryRef.require(condition: bool, message: str) -> None` raises `self.fail(message)` when
+  the condition is false. `cues_data.py` writes each guard as this call, with the condition stated
+  as what must hold (not a negated copy of the old `if`). Existing callers of `fail` do not change.
+- `queries.py`: the body of `_load_query_text` becomes the public
+  `check_query_text(text, field, ref)` (NUL and `parse_query`), which `_load_query_text` calls;
+  `_require_nonempty_str` becomes public `require_nonempty_str`. `cues_data.py` uses both, and
+  `normalize_query_text` in place of its own copy.
+- `cues_data.py` checks the manifest's key set with `data.require_entry_keys`, and compares each
+  computed hash with the manifest value directly (no separate type check).
+
+Every validation rule in section 2.1 keeps its rejecting test.
