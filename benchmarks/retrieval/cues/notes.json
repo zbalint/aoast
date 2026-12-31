@@ -1,0 +1,2030 @@
+[
+  {
+    "key": "n001",
+    "title": "Pharmacy prescription refills",
+    "tags": [
+      "home",
+      "pharmacy",
+      "prescriptions"
+    ],
+    "body": "Repeat prescriptions are ordered every eight weeks when tablets are running low. Oakfield Pharmacy on Station Road needs two working days to prepare the box, and the owner collects it on the way home. A text tells the owner when the order is ready. If the owner is away, the pharmacy will hold the pack for one week. The pharmacy phone number is in the green contacts list.",
+    "updated": "2026-05-25T09:20:00Z"
+  },
+  {
+    "key": "n002",
+    "title": "Room 2 door code",
+    "tags": [
+      "bed-and-breakfast",
+      "access",
+      "keypad"
+    ],
+    "body": "Room 2 has a four-digit keypad lock. The code is 1357, and it is given to guests by text on the morning of arrival. Housekeeping uses the same code during the day and presses the red button inside to lock the door when leaving. If a guest forgets the number, the host resets the code after checking the booking name. The code is changed at the start of each season.",
+    "updated": "2025-05-15T12:00:00Z",
+    "superseded_by": "n043"
+  },
+  {
+    "key": "n003",
+    "title": "Brake pad minimum stock",
+    "tags": [
+      "bicycle",
+      "stock",
+      "brake-pads"
+    ],
+    "body": "The workshop aims to keep at least fifteen sets of rim brake pads and twenty sets of disc brake pads in stock. The mechanic adds a note to the order sheet when either count falls below that level. Disc pads are sorted by shape in the small grey bins, and each bin is labelled with the compatible caliper model. Pads older than two years or with damaged backing plates are discarded rather than used on a customer bike.",
+    "updated": "2026-05-12T11:30:00Z"
+  },
+  {
+    "key": "n004",
+    "title": "Annual concert venue (St Martin's Church)",
+    "tags": [
+      "choir",
+      "concert",
+      "venue"
+    ],
+    "body": "The 2026 spring concert moved to St Martin's Church on Cedar Road, chosen after Hillcrest Hall raised its weekend hire charge. The church seats 180 people and lends the choir access to a grand piano for a 40 pound tuning contribution. The concert stays on the second Saturday of May at 19:00, with doors at 18:30. Tickets remain through the parent committee.",
+    "updated": "2026-02-18T12:30:00Z"
+  },
+  {
+    "key": "n005",
+    "title": "Standard consultation fee",
+    "tags": [
+      "veterinary",
+      "fees",
+      "consultation"
+    ],
+    "body": "A standard consultation at Maple & Main costs 38 pounds. The fee includes a basic examination and a written treatment plan, but not medicines, laboratory tests, or surgery. Emergency visits outside normal hours carry an additional 45 pound triage charge. Clients receive an estimate before any procedure costing more than 100 pounds. The reception team should explain payment terms before booking.",
+    "updated": "2026-06-30T12:00:00Z"
+  },
+  {
+    "key": "n006",
+    "title": "Studio booking system",
+    "tags": [
+      "radio",
+      "booking",
+      "studio"
+    ],
+    "body": "Volunteers book the broadcast studio by writing their name and slot on the paper wall planner outside the control room. The planner runs Monday to Sunday and is checked each Friday by the duty manager. Changes are made in pen with the old entry crossed out and initialled. Two volunteers cannot hold the same slot without the manager's approval.",
+    "updated": "2025-03-12T10:00:00Z",
+    "superseded_by": "n116"
+  },
+  {
+    "key": "n007",
+    "title": "Kitchen lease renewal",
+    "tags": [
+      "meal-delivery",
+      "kitchen",
+      "lease"
+    ],
+    "body": "The Cinder & Sage kitchen is leased from Brookfield Properties until 31 August 2027. The rent is 1,650 pounds a month, with the landlord covering the extractor fan service and structural repairs. The tenant pays for deep cleaning and pest control. The lease allows a three-month break clause with six months' written notice. The director should tell the solicitor by February 2027 whether the company intends to renew or move.",
+    "updated": "2026-07-17T15:00:00Z"
+  },
+  {
+    "key": "n008",
+    "title": "Guest booking platform",
+    "tags": [
+      "bed-and-breakfast",
+      "booking",
+      "platform"
+    ],
+    "body": "Bluebell House takes bookings through Roost & Rest. The room calendar is kept in the host's notebook, and each platform booking is copied into it by hand. Guests pay a deposit through Roost & Rest and the balance on arrival. The platform charges 12 percent commission. Direct inquiries are handled by email, with a bank transfer for the deposit. Breakfast choices are collected by email one day before arrival.",
+    "updated": "2025-03-10T10:00:00Z",
+    "superseded_by": "n123"
+  },
+  {
+    "key": "n009",
+    "title": "Patient appointment portal (EnamelPortal)",
+    "tags": [
+      "dental",
+      "patient-portal",
+      "booking"
+    ],
+    "body": "Patients can now view and change appointments through EnamelPortal. Existing patients receive an invitation code at their next visit, and new patients request access after their first appointment. Online changes must be made at least twenty-four hours before the visit. Reception still handles urgent requests by phone and checks the portal list every morning. The practice manager reviews messages from the portal once daily.",
+    "updated": "2026-02-16T14:20:00Z"
+  },
+  {
+    "key": "n010",
+    "title": "Pool membership fees",
+    "tags": [
+      "pool",
+      "membership",
+      "pricing"
+    ],
+    "body": "An adult monthly membership at Clearwater Pool costs 32 pounds and includes lane swimming and open sessions. Junior membership is 18 pounds, and a family membership covering two adults and two children is 58 pounds. There is no joining fee. Members sign in at the turnstile with their blue card. Lost cards cost 5 pounds to replace at the desk. Council-funded concession rates are available on proof of benefit.",
+    "updated": "2025-03-03T09:00:00Z",
+    "superseded_by": "n146"
+  },
+  {
+    "key": "n011",
+    "title": "Allergen record method",
+    "tags": [
+      "meal-delivery",
+      "allergens",
+      "records"
+    ],
+    "body": "The kitchen keeps a printed allergen matrix on the wall beside the dispatch bench. Each dish has a column listing the main allergens, and the supervisor highlights any recipe change by hand. Before a courier leaves, a dispatcher checks the relevant label sticker against the matrix. Printed sheets are reprinted whenever the menu changes. A copy of the current matrix is placed in the front of the delivery folder.",
+    "updated": "2025-05-22T14:00:00Z",
+    "superseded_by": "n029"
+  },
+  {
+    "key": "n012",
+    "title": "Music library backup routine",
+    "tags": [
+      "radio",
+      "backup",
+      "music-library"
+    ],
+    "body": "The music library is copied to an external drive every Sunday evening. A volunteer runs the copy from the studio computer, checks that the folder size matches the previous week, and then stores the drive in the office safe. Only one drive is used, and it is replaced every two years. The library is not backed up between weekly copies.",
+    "updated": "2025-05-20T19:00:00Z",
+    "superseded_by": "n103"
+  },
+  {
+    "key": "n013",
+    "title": "Production release window",
+    "tags": [
+      "analytics",
+      "releases",
+      "deployment"
+    ],
+    "body": "Production changes are deployed on Friday at 16:00 after the weekly customer report is sent. The engineer on release duty runs the test suite, tags the build, and watches the dashboard for thirty minutes. Any rollback needs agreement from the platform lead. Teams are asked to submit changes by Thursday noon so the release checklist can be completed before Friday.",
+    "updated": "2025-06-11T14:00:00Z",
+    "superseded_by": "n175"
+  },
+  {
+    "key": "n014",
+    "title": "Allergen snack policy",
+    "tags": [
+      "nursery",
+      "allergens",
+      "policy"
+    ],
+    "body": "The nursery is a nut-free setting. Parents must not send snacks containing peanuts or tree nuts, and staff check lunch boxes at morning registration. Packaged foods without a clear ingredient label are returned home. The cook displays the week's menu on the noticeboard and keeps a list of each child's allergies in the kitchen folder. Any reaction is treated as an emergency and the parents and office are called immediately.",
+    "updated": "2025-09-01T08:00:00Z",
+    "superseded_by": "n066"
+  },
+  {
+    "key": "n015",
+    "title": "Workshop booking diary",
+    "tags": [
+      "bicycle",
+      "booking",
+      "appointments"
+    ],
+    "body": "Workshop appointments are written in the paper diary behind the counter. Customers can book by phone or in person, and each slot is forty-five minutes long. The mechanic writes the customer name and bike description in pencil so changes are easy to make. The diary is closed after the last appointment on Saturday. Jobs that need parts are not booked until the part has been ordered.",
+    "updated": "2025-03-06T11:00:00Z",
+    "superseded_by": "n164"
+  },
+  {
+    "key": "n016",
+    "title": "Emergency dental rota",
+    "tags": [
+      "dental",
+      "emergency",
+      "rota"
+    ],
+    "body": "One dentist covers urgent dental problems each weekday and Saturday morning on a rota published four weeks ahead. The duty dentist's mobile number is kept in the reception binder and given only to patients who call for an emergency. The receptionist triages facial swelling, severe pain, and knocked-out teeth as priority. Out-of-area emergency numbers are displayed on the front door and on the practice website.",
+    "updated": "2026-03-12T10:00:00Z"
+  },
+  {
+    "key": "n017",
+    "title": "On-call rotation",
+    "tags": [
+      "analytics",
+      "on-call",
+      "staffing"
+    ],
+    "body": "One platform engineer covers the week-long on-call rota from Monday morning to the following Monday. The same engineer handles alerts, failed backups, and customer portal incidents for the whole period. Handover happens at the Monday stand-up. If the on-call engineer expects to be unavailable for an evening, they arrange cover and tell the platform lead.",
+    "updated": "2025-08-04T09:00:00Z",
+    "superseded_by": "n180"
+  },
+  {
+    "key": "n018",
+    "title": "Workshop finish supplier",
+    "tags": [
+      "furniture",
+      "supplier",
+      "finishes"
+    ],
+    "body": "Copperleaf buys hardwax oil and wood soap from Marlowe Coatings. Orders placed before Tuesday noon arrive within two days. The studio keeps one unopened tin of clear oil and one of white oil as buffer stock. Invoices go to the office folder, and the supervisor checks the tint against the sample board before opening a new tin. Rush orders are not available from this supplier.",
+    "updated": "2025-04-15T10:00:00Z",
+    "superseded_by": "n132"
+  },
+  {
+    "key": "n019",
+    "title": "Autoclave validation frequency (daily check)",
+    "tags": [
+      "dental",
+      "autoclave",
+      "infection-control"
+    ],
+    "body": "From January 2026 the autoclave receives a steam penetration check each morning before the first treatment cycle, plus the weekly spore test on Friday. The dental nurse records the daily result in the infection control log and scans the printout into the practice drive. If the check fails, instruments are quarantined and the practice manager is told before the first appointment. Dated strips are still kept for twelve months.",
+    "updated": "2026-01-09T08:15:00Z"
+  },
+  {
+    "key": "n020",
+    "title": "Insulated bag replacement",
+    "tags": [
+      "meal-delivery",
+      "equipment",
+      "insulated-bags"
+    ],
+    "body": "The delivery team uses twelve large insulated bags and six smaller bags for side dishes. Bags are wiped inside and out at the end of every shift and left open to dry on the rack. Any bag with a torn lining, a broken zip, or a worn handle is retired. The supervisor inspects the set each Friday and orders replacements when fewer than three spare bags remain in the storeroom.",
+    "updated": "2026-05-01T17:00:00Z"
+  },
+  {
+    "key": "n021",
+    "title": "Waiting room music licence",
+    "tags": [
+      "veterinary",
+      "music",
+      "licence"
+    ],
+    "body": "The waiting room plays music from the clinic's streaming account under a Larkspur Music licence covering the building. Music is kept at a low volume, and the radio is switched off during quiet consultations when requested. The licence certificate sits in the blue folder behind the reception desk and is renewed each January. Staff must not connect personal music accounts to the waiting room speaker.",
+    "updated": "2026-05-16T13:20:00Z"
+  },
+  {
+    "key": "n022",
+    "title": "Parts cage access",
+    "tags": [
+      "bicycle",
+      "parts",
+      "access"
+    ],
+    "body": "The parts cage beside the workshop is locked, and the key is kept on the hook inside the office. Staff must sign the key out on the clipboard before opening the cage and return it before locking up. Only the mechanic and the shop manager may take parts for a job without a written ticket. High-value components, including wheelsets and suspension forks, stay in the small cabinet inside the office.",
+    "updated": "2026-04-14T10:00:00Z"
+  },
+  {
+    "key": "n023",
+    "title": "Appointment reminder service",
+    "tags": [
+      "dental",
+      "appointments",
+      "reminders"
+    ],
+    "body": "The practice receptionist phones each patient on the day before their appointment. If there is no answer, she leaves a voicemail and tries once more in the afternoon. Paper appointment cards are handed out at reception for visits booked more than six weeks ahead. The reminder log is kept by the phone and marked once a call is made. Patients who cancel late are asked to contact the practice.",
+    "updated": "2025-03-27T09:00:00Z",
+    "superseded_by": "n059"
+  },
+  {
+    "key": "n024",
+    "title": "CNC router bit inventory",
+    "tags": [
+      "furniture",
+      "cnc",
+      "tooling"
+    ],
+    "body": "The CNC router has six 6 mm downcut bits and four 3 mm tapered bits in the tool drawer. The supervisor checks cutting edges each Monday morning and retires any bit that feels dull or has a chipped flute. Bits are stored in their labelled slots with a thin coat of oil. New bits are ordered when only two spares remain. Staff must not use damaged bits or cut materials other than wood and approved board.",
+    "updated": "2026-03-31T09:00:00Z"
+  },
+  {
+    "key": "n025",
+    "title": "X-ray machine service",
+    "tags": [
+      "veterinary",
+      "x-ray",
+      "maintenance"
+    ],
+    "body": "Medivane Radiology services the X-ray machine every six months, in March and September. The engineer checks tube output, collimator alignment, and the emergency stop, then leaves a service label on the console. The clinic must not use the machine while the inspection is in progress. The practice manager keeps the radiation safety file and the service certificates in the locked cabinet in the office.",
+    "updated": "2026-03-08T09:00:00Z"
+  },
+  {
+    "key": "n026",
+    "title": "Soldering iron tip size",
+    "tags": [
+      "robotics",
+      "soldering",
+      "tools"
+    ],
+    "body": "The main soldering iron at the electronics bench uses a 2.4 mm chisel tip for the battery leads and a 1.2 mm conical tip for the sensor boards. Both tips are kept in the small tin beside the iron holder. The tip is wiped on the brass wool before tinning. A corroded tip is replaced from the drawer and the iron is switched off after every session.",
+    "updated": "2026-05-08T14:30:00Z"
+  },
+  {
+    "key": "n027",
+    "title": "Minibus hire for club trips",
+    "tags": [
+      "kayaking",
+      "transport",
+      "minibus"
+    ],
+    "body": "Harborview Kayak Club hires a twelve-seat minibus from Bayshore Minibuses for away paddles when more than six members confirm. The club books at least ten days ahead and invoices each participant a share of the cost. The lead driver collects the vehicle from the depot on the morning of the trip and returns it with a full fuel tank by 20:00.",
+    "updated": "2026-06-16T13:10:00Z"
+  },
+  {
+    "key": "n028",
+    "title": "Compostable container supplier",
+    "tags": [
+      "meal-delivery",
+      "packaging",
+      "supplier"
+    ],
+    "body": "Cinder & Sage buys compostable meal boxes, soup lids, and paper bags from Fernhill Packaging. The usual delivery is two pallets every third Tuesday, and the driver brings the invoice for the supervisor to sign. Boxes are stored on the dry rack away from the main hob, and the stack is rotated so older stock is used first. The supplier needs seven days' notice to add an extra pallet before a large event.",
+    "updated": "2026-02-27T09:15:00Z"
+  },
+  {
+    "key": "n029",
+    "title": "Allergen record method (MenuGuard)",
+    "tags": [
+      "meal-delivery",
+      "allergens",
+      "records"
+    ],
+    "body": "Allergen records now live in a MenuGuard spreadsheet on the kitchen tablet. The head chef updates the sheet before any new dish is added, and the dispatcher checks every label against the tablet before a bag is sealed. A printed backup copy hangs beside the dispatch bench in case the tablet loses connection. The spreadsheet is exported to the operations folder every Sunday evening. Staff should never alter an allergen entry without the head chef's sign-off.",
+    "updated": "2026-04-03T13:30:00Z"
+  },
+  {
+    "key": "n030",
+    "title": "Fire risk assessment at Cedar Court",
+    "tags": [
+      "apartments",
+      "fire-safety",
+      "assessment"
+    ],
+    "body": "Tarn Safety completes the building's fire risk assessment every twelve months, usually in November. The assessor inspects the corridors, bin store, and emergency lighting, then updates the action list in the management office. The caretaker tests the smoke alarms on the first Monday of each month and records the result. Any missing extinguisher sign must be reported to the building manager the same day.",
+    "updated": "2026-08-12T09:45:00Z"
+  },
+  {
+    "key": "n031",
+    "title": "Outdoor play gate latch check",
+    "tags": [
+      "nursery",
+      "safety",
+      "gate-check"
+    ],
+    "body": "Staff check the outdoor play gate latch every Monday morning before the children go outside. The latch must close firmly and cannot be lifted by a child. The deputy manager records the result on the outdoor safety checklist. A loose hinge or worn latch is reported to the office immediately, and the yard stays closed until the repair is complete. The gate is never left open during sessions.",
+    "updated": "2026-03-23T08:45:00Z"
+  },
+  {
+    "key": "n032",
+    "title": "Pool water testing schedule",
+    "tags": [
+      "pool",
+      "water-testing",
+      "schedule"
+    ],
+    "body": "Clearwater Pool staff test the main pool water twice a day, at 07:00 and 17:00. The duty lifeguard measures free chlorine, pH, and temperature with the handheld kit and writes the results on the clipboard in the plant room. The target free chlorine range is 1 to 3 parts per million and pH is 7.2 to 7.8. If a result is outside range, the lifeguard closes the pool and calls the manager.",
+    "updated": "2025-04-07T07:00:00Z",
+    "superseded_by": "n110"
+  },
+  {
+    "key": "n033",
+    "title": "Club parts budget",
+    "tags": [
+      "robotics",
+      "budget",
+      "parts"
+    ],
+    "body": "The club allocates 600 pounds for parts each term. The treasurer keeps a running sheet of receipts and marks each purchase against a build team. Anything over 80 pounds needs agreement from two team captains before ordering. Unspent money does not roll into the next term unless the committee approves it at the final meeting. Orders are placed on Fridays so deliveries arrive during the week.",
+    "updated": "2026-01-22T11:30:00Z"
+  },
+  {
+    "key": "n034",
+    "title": "Boiler service contractor",
+    "tags": [
+      "apartments",
+      "boiler",
+      "contractor"
+    ],
+    "body": "The communal boiler at Cedar Court is serviced once a year in September by Northway Heating. The engineer checks the burner, flue, and pressure vessel, then leaves a report in the management office. Residents receive notice of the shutdown twenty-four hours ahead. Any fault between services goes to Northway on their weekday number; outside those hours the caretaker calls the emergency contractor.",
+    "updated": "2025-01-20T09:00:00Z",
+    "superseded_by": "n114"
+  },
+  {
+    "key": "n035",
+    "title": "Membership prices at Quarry Lane",
+    "tags": [
+      "climbing",
+      "membership",
+      "pricing"
+    ],
+    "body": "An adult monthly membership at Quarry Lane costs 42 pounds with no joining fee. Off-peak access, before 15:00 on weekdays, is included rather than sold as a separate product. Students pay 36 pounds and juniors 28 pounds. Members receive a blue tag for the entry gate and can bring one guest for half the usual day pass once a month.",
+    "updated": "2025-02-01T09:00:00Z",
+    "superseded_by": "n039"
+  },
+  {
+    "key": "n036",
+    "title": "Resident parking permits",
+    "tags": [
+      "apartments",
+      "parking",
+      "permits"
+    ],
+    "body": "Each flat may hold one resident parking permit for the rear court. Permit applications go to the management office with a copy of the tenancy agreement and vehicle registration. Visitor permits are issued from a tear-off book at reception and last one calendar day. Permits must be displayed on the dashboard. The office keeps a waiting list for second permits and reviews it each quarter.",
+    "updated": "2026-03-27T12:30:00Z"
+  },
+  {
+    "key": "n037",
+    "title": "Film selection committee",
+    "tags": [
+      "film-society",
+      "committee",
+      "meetings"
+    ],
+    "body": "The film selection committee meets on the first Thursday of each month at the Northfield Café to choose the next season's programme. Members bring two or three suggestions each, and the chair checks the screening rights before putting a title on the shortlist. The final list is voted on at the June meeting and sent to the membership before the summer break. Notes from each meeting are kept in the blue ring binder.",
+    "updated": "2026-05-07T20:00:00Z"
+  },
+  {
+    "key": "n038",
+    "title": "Refrigerator temperature log (ColdTag sensors)",
+    "tags": [
+      "meal-delivery",
+      "fridge",
+      "temperature"
+    ],
+    "body": "Since June 2026 the kitchen fridges must stay between 0 and 4 degrees Celsius, monitored by ColdTag sensors every four hours. A dashboard alert is sent to the supervisor if a fridge reaches 5 degrees. Staff still take a manual reading at 07:00 and 18:00 and log it in the operations folder. Any food held above 7 degrees is discarded. The probe is calibrated each quarter as part of the maintenance check.",
+    "updated": "2026-06-08T09:30:00Z"
+  },
+  {
+    "key": "n039",
+    "title": "Membership prices at Quarry Lane (2026)",
+    "tags": [
+      "climbing",
+      "membership",
+      "pricing"
+    ],
+    "body": "From January 2026 the adult membership is 48 pounds a month. Off-peak membership is now a separate 32 pound option covering weekdays before 15:00, and peak-only members pay 42 pounds. Student and junior rates remain 36 and 28 pounds. The guest discount is one half-price day pass each month. Staff explain the difference between the off-peak and peak memberships before signing anyone up.",
+    "updated": "2026-01-12T10:00:00Z"
+  },
+  {
+    "key": "n040",
+    "title": "Passport renewal",
+    "tags": [
+      "home",
+      "passport",
+      "renewal"
+    ],
+    "body": "The owner's passport expires on 3 August 2027 and should be renewed early in 2027 before the summer travel plans begin. The old passport, two photographs, and the completed form are kept in the grey document folder in the study desk. The renewal fee is budgeted at 94 pounds by post. The owner should allow at least eight weeks from posting the application. The travel agent has a note to ask for the new number before booking the autumn flight.",
+    "updated": "2026-10-02T12:45:00Z"
+  },
+  {
+    "key": "n041",
+    "title": "Dust extractor filter cleaning",
+    "tags": [
+      "furniture",
+      "workshop",
+      "dust-extractor"
+    ],
+    "body": "Clean the dust extractor filter every Friday after the last cutting session. Open the lower drum, shake the filter bag into the bin, then wipe the rubber seal with a dry cloth. If the pressure gauge stays in the red after cleaning, leave the extractor switched off and tell the workshop supervisor. The maintenance sheet hangs on the side of the collector and must be initialled each week.",
+    "updated": "2025-05-09T16:00:00Z",
+    "superseded_by": "n101"
+  },
+  {
+    "key": "n042",
+    "title": "Customer loyalty scheme (BrewPoint app)",
+    "tags": [
+      "cafe",
+      "loyalty",
+      "app"
+    ],
+    "body": "The café now runs its loyalty scheme through the BrewPoint app. Customers scan the counter code and receive one point per drink, with the eighth drink free. Paper cards were retired in April 2026. Staff should check the app screen before making the reward drink and can add points manually only if the code reader fails. The account email is kept in the manager folder.",
+    "updated": "2026-04-22T10:30:00Z"
+  },
+  {
+    "key": "n043",
+    "title": "Room 2 door code (2026 season)",
+    "tags": [
+      "bed-and-breakfast",
+      "access",
+      "keypad"
+    ],
+    "body": "For the 2026 season Room 2 uses the keypad code 2469. Guests receive it by message on arrival morning, and housekeeping keeps a separate master card. The host changes the code at least twice a year and after any lost key fob. The internal red button must be pressed when staff leave the room. Guests should not give the code to visitors, and the host records the code change in the maintenance diary.",
+    "updated": "2026-05-18T14:00:00Z"
+  },
+  {
+    "key": "n044",
+    "title": "Staff training day",
+    "tags": [
+      "dental",
+      "staff",
+      "training"
+    ],
+    "body": "The practice closes on the first Friday afternoon of each quarter for staff training. The session covers infection control updates, medical emergencies, and patient confidentiality. The principal dentist prepares the hands-on resuscitation drill, and the practice manager records attendance in the staff file. Patients are offered an alternative morning appointment or the following week. The next training afternoon is on the first Friday in October.",
+    "updated": "2026-07-08T12:30:00Z"
+  },
+  {
+    "key": "n045",
+    "title": "Club kayak rack allocation (named slots)",
+    "tags": [
+      "kayaking",
+      "storage",
+      "racks"
+    ],
+    "body": "Since July 2026 every rack slot has a white number plate and an assigned member. The assignment list is posted inside the boathouse door and maintained by the gear officer. Members may swap slots only by telling the gear officer so the list can be updated. Boats left in the wrong slot are moved to the temporary rack and the owner is contacted. Unclaimed boats stay there for fourteen days.",
+    "updated": "2026-07-11T10:00:00Z"
+  },
+  {
+    "key": "n046",
+    "title": "Audio guide device stock",
+    "tags": [
+      "museum",
+      "audio-guide",
+      "inventory"
+    ],
+    "body": "The museum owns forty handheld audio guide devices. They are stored in the cabinet behind the ticket desk and charged overnight on two multi-point cradles. Visitors leave a driving licence or bank card as security and receive a numbered device. Staff count the devices at opening and closing. Any missing device must be noted in the desk diary before the museum closes.",
+    "updated": "2025-08-11T10:00:00Z",
+    "superseded_by": "n128"
+  },
+  {
+    "key": "n047",
+    "title": "Buildings insurance for Bluebell House",
+    "tags": [
+      "bed-and-breakfast",
+      "insurance",
+      "buildings"
+    ],
+    "body": "The guest house buildings and contents policy is held with Lindenworth Insurance. It renews on 12 January each year, and the annual premium is 1,240 pounds. The policy covers accidental damage by guests, loss of rental income for up to six months, and public liability up to two million pounds. The host reviews the rebuild sum every two years with the broker and keeps the schedule in the office safe.",
+    "updated": "2026-08-20T14:00:00Z"
+  },
+  {
+    "key": "n048",
+    "title": "Climbing chalk supplier",
+    "tags": [
+      "climbing",
+      "supplier",
+      "chalk"
+    ],
+    "body": "Bouldering chalk is bought from Cairn Sports Supply in 200 g bags. The usual order is two boxes of loose chalk and one box of chalk balls, placed at the start of each month. The desk team refills the communal bowls every evening and checks the stock before reordering. Loose chalk is also sold at the counter in small paper bags.",
+    "updated": "2026-02-11T12:30:00Z"
+  },
+  {
+    "key": "n049",
+    "title": "Cloud backup schedule (hourly snapshots)",
+    "tags": [
+      "analytics",
+      "backup",
+      "cloud"
+    ],
+    "body": "Since July 2026 Fernway backs up customer data hourly as incremental snapshots in CloudHaven, with a full copy each night at 01:00. Snapshots are kept for thirty days. The on-call engineer checks the backup dashboard at 08:30, and a failed job must be rerun within two hours. Quarterly restore tests use a separate staging project and are signed off by the platform lead.",
+    "updated": "2026-07-23T10:15:00Z"
+  },
+  {
+    "key": "n050",
+    "title": "Screening licence provider",
+    "tags": [
+      "film-society",
+      "screening-licence",
+      "film"
+    ],
+    "body": "The film society screens films under a community licence from ScreenRights Co-op. The licence covers up to twelve public screenings a season and requires the film title and date to be logged seven days before each show. A single annual fee is paid in September. The licence does not cover charging admission without keeping a membership list, so the society checks every attendee against the season membership register.",
+    "updated": "2025-09-08T09:00:00Z",
+    "superseded_by": "n142"
+  },
+  {
+    "key": "n051",
+    "title": "Music librarian duties",
+    "tags": [
+      "choir",
+      "music-library",
+      "volunteer"
+    ],
+    "body": "The volunteer music librarian keeps the choir's score folders in the tall cupboard beside the rehearsal room door. After each concert, every borrowed copy is counted against the master list, and missing scores are reported to the director within one week. New copies are stamped with the choir name on the cover. Original copies are not lent to singers overnight; they are kept in the cupboard.",
+    "updated": "2026-03-10T14:00:00Z"
+  },
+  {
+    "key": "n052",
+    "title": "Customer loyalty scheme",
+    "tags": [
+      "cafe",
+      "loyalty",
+      "procedure"
+    ],
+    "body": "The café uses a paper stamp card. Customers collect one stamp for each hot drink and get the tenth drink free. Cards are kept behind the till in the small wooden box, and staff write the date on the card when it is opened. Lost cards cannot be replaced, and stamps are not given for bottled water or packaged snacks.",
+    "updated": "2025-04-03T09:10:00Z",
+    "superseded_by": "n042"
+  },
+  {
+    "key": "n053",
+    "title": "Breakfast service hours (2026)",
+    "tags": [
+      "bed-and-breakfast",
+      "breakfast",
+      "hours"
+    ],
+    "body": "From Easter 2026 breakfast service runs from 08:00 to 10:00 each day. Guests still choose a serving time on arrival and mark a hot menu card by 20:00 the night before. The buffet stays out until 09:45 and the host clears it at 10:00. Early breakfast trays for departing guests must be requested by 18:00 and are left in the hallway fridge. The dining room is not used for lunch.",
+    "updated": "2026-04-06T08:30:00Z"
+  },
+  {
+    "key": "n054",
+    "title": "Museum AV projector lamp",
+    "tags": [
+      "museum",
+      "projector",
+      "av"
+    ],
+    "body": "The projector in the Pine Ridge lecture room takes a Torrance AV-L8 lamp. Keep one sealed spare in the equipment cupboard next to the remote controls. The duty technician replaces the lamp when the projected image dims noticeably or the projector displays its lamp warning, then resets the lamp timer in the menu. Used lamps go in the returns box for the supplier.",
+    "updated": "2026-05-22T11:15:00Z"
+  },
+  {
+    "key": "n055",
+    "title": "Loaner bike policy",
+    "tags": [
+      "bicycle",
+      "loaner-bikes",
+      "policy"
+    ],
+    "body": "When a customer's bike stays in the workshop overnight, they may borrow a loaner bike at no charge for up to three days. The borrower signs the loan form and leaves a debit or credit card number as security; no charge is made unless the bike is not returned or comes back damaged beyond fair wear. Each loaner has a numbered yellow tag and its own lock. The shop manager approves any longer loan.",
+    "updated": "2026-05-21T15:00:00Z"
+  },
+  {
+    "key": "n056",
+    "title": "Emergency plumber for Cedar Court",
+    "tags": [
+      "apartments",
+      "plumber",
+      "emergency"
+    ],
+    "body": "Darrow 24h Plumbing handles urgent leaks and blocked drains at Cedar Court. The caretaker calls their emergency line first and gives the building code and flat number. Residents should not call contractors directly unless the caretaker is unavailable. Darrow charges a call-out fee that the management office recovers from the responsible flat where possible. A copy of the call-out report must be left in the office.",
+    "updated": "2026-02-07T08:15:00Z"
+  },
+  {
+    "key": "n057",
+    "title": "Walk-in fridge temperature limit",
+    "tags": [
+      "bakery",
+      "fridge",
+      "temperature"
+    ],
+    "body": "The walk-in fridge must stay between 1 and 5 degrees Celsius. Staff check and record the display at 07:00 and 16:00. If the reading reaches 6 degrees or higher, close the door, move butter and cream to the basement chiller, and call Darrow Refrigeration immediately. The temperature log is kept on a clipboard beside the office door.",
+    "updated": "2026-01-19T08:00:00Z"
+  },
+  {
+    "key": "n058",
+    "title": "Choir uniform supplier",
+    "tags": [
+      "choir",
+      "uniform",
+      "supplier"
+    ],
+    "body": "Choir uniforms are ordered from Blue Thread Garments. The standard set is a navy shirt and black trousers for junior singers, with a navy jacket for the concert group. Parents place orders through the parent committee by the end of September, and delivery takes three weeks. Second-hand uniforms are collected at the first rehearsal and sold at half price from the rack in the hall foyer.",
+    "updated": "2026-08-19T11:45:00Z"
+  },
+  {
+    "key": "n059",
+    "title": "Appointment reminder service (SmileText)",
+    "tags": [
+      "dental",
+      "appointments",
+      "reminders"
+    ],
+    "body": "Since May 2026 the practice uses SmileText to send reminders seventy-two hours and twenty-four hours before each appointment. The text includes a link to confirm or reschedule. Reception checks the response list at 09:00 each morning and calls patients with no mobile number. Booking staff still give a paper card for visits more than eight weeks ahead. Each reminder carries the practice main line for cancellations.",
+    "updated": "2026-05-04T10:30:00Z"
+  },
+  {
+    "key": "n060",
+    "title": "Parent consent forms",
+    "tags": [
+      "choir",
+      "consent",
+      "parents"
+    ],
+    "body": "Every singer needs a signed parent consent form before attending an off-site rehearsal or concert. Forms are distributed at the first rehearsal and kept in the director's blue folder. The form covers emergency contact details, medical notes, photograph permission, and travel arrangements. A singer without a current form cannot board a hired bus; the director contacts the parent to obtain consent before the next event.",
+    "updated": "2026-09-01T16:20:00Z"
+  },
+  {
+    "key": "n061",
+    "title": "Music licence for the café",
+    "tags": [
+      "cafe",
+      "music",
+      "licence"
+    ],
+    "body": "The café holds a Larkspur Music licence covering recorded background music in the seating area and on the patio. The licence number is kept in the manager folder and renewed each January. Staff may play café playlists from the tablet at a volume that allows conversation across a table. Live performances are not covered and need a separate written request to the manager.",
+    "updated": "2026-02-09T14:00:00Z"
+  },
+  {
+    "key": "n062",
+    "title": "Appointment reminder method",
+    "tags": [
+      "veterinary",
+      "appointments",
+      "reminders"
+    ],
+    "body": "The clinic sends appointment reminders by postcard five days before the booked visit. Reception prints the cards at the end of each Friday afternoon and puts them in the post tray. Clients can call to change an appointment, but the clinic does not send text messages. The reminder includes the practice phone number and the appointment date and time, with a caution to bring the pet's vaccination card.",
+    "updated": "2025-02-24T10:00:00Z",
+    "superseded_by": "n097"
+  },
+  {
+    "key": "n063",
+    "title": "Delivery fleet insurance (Kestrel Mutual)",
+    "tags": [
+      "meal-delivery",
+      "insurance",
+      "fleet"
+    ],
+    "body": "Cinder & Sage moved its van insurance to Kestrel Mutual in March 2026. The commercial fleet policy covers three vans, including the new electric van, and reduces the accident excess to 200 pounds. The policy also includes hired van cover for up to fourteen days. Drivers must still be over 21 and named on the schedule. Renewal is 1 March, and the manager reviews the schedule each January.",
+    "updated": "2026-03-04T11:20:00Z"
+  },
+  {
+    "key": "n064",
+    "title": "Club kayak rack allocation",
+    "tags": [
+      "kayaking",
+      "storage",
+      "racks"
+    ],
+    "body": "Boat rack spaces are available on a first-come basis each Saturday morning. Members write their name on the chalkboard beside the doorway and move a boat into any free slot. Spaces are not reserved during the week, and a boat left in a slot claimed by another member may be moved to the yard. The gear officer clears the board every Saturday evening.",
+    "updated": "2025-05-03T08:00:00Z",
+    "superseded_by": "n045"
+  },
+  {
+    "key": "n065",
+    "title": "VHF radio monitoring policy (2026)",
+    "tags": [
+      "kayaking",
+      "radio",
+      "safety"
+    ],
+    "body": "Club paddles now monitor channel 16 and channel 82. The lead paddler switches to 82 for group coordination and keeps 16 open for distress traffic. A radio check is required before every launch, even for small groups. The duty leader logs the check result on the trip sheet. Spare radios and charged battery packs are kept in the boathouse cabinet.",
+    "updated": "2026-05-09T14:20:00Z"
+  },
+  {
+    "key": "n066",
+    "title": "Allergen snack policy (expanded)",
+    "tags": [
+      "nursery",
+      "allergens",
+      "policy"
+    ],
+    "body": "The snack policy now excludes nuts, sesame, and whole grapes. Grapes sent in packed lunches are cut lengthways by staff before the children sit down, and any sesame snacks are returned home with a note. The weekly menu is posted at the entrance and on the parent portal. The kitchen folder records each child's allergies, and the room leader checks the folder before serving any birthday cake or unusual food.",
+    "updated": "2026-03-02T08:15:00Z"
+  },
+  {
+    "key": "n067",
+    "title": "Projector lamp for the Northfield hall (L-4600)",
+    "tags": [
+      "film-society",
+      "projector",
+      "lamp"
+    ],
+    "body": "The projector was serviced in January 2026 and now uses an L-4600 lamp. The spare is kept in the blue box on the top shelf of the projection cupboard. Replace it when the picture dims noticeably or the counter reaches 2,200 hours, then reset the counter and note the reading in the maintenance sheet. Used lamps go in the returns box for Northfield Audio Visual.",
+    "updated": "2026-01-20T11:30:00Z"
+  },
+  {
+    "key": "n068",
+    "title": "Minibus hire for choir outings",
+    "tags": [
+      "choir",
+      "transport",
+      "minibus"
+    ],
+    "body": "Hillcrest Youth Choir hires a sixteen-seat minibus from Greenline Coaches for festival visits and summer outings. The director books at least two weeks in advance and collects the keys from the depot with the signed driver list. The bus must be returned by 19:00 with at least half a tank of fuel. Parents pay a 12 pound contribution per singer toward the hire and driver.",
+    "updated": "2026-06-04T10:30:00Z"
+  },
+  {
+    "key": "n069",
+    "title": "Lane rope replacement plan",
+    "tags": [
+      "pool",
+      "equipment",
+      "lane-ropes"
+    ],
+    "body": "The pool's floating lane ropes were installed in 2021 and are checked each summer. Three ropes with faded floats are due for replacement before the autumn swimming gala. The manager plans to replace two lane ropes a year and has priced a quote from Poolside Supplies for next season. Damaged sections are clipped out and replaced with spare floats from the equipment store. The replacement schedule is kept in the manager's maintenance file.",
+    "updated": "2026-07-01T13:15:00Z"
+  },
+  {
+    "key": "n070",
+    "title": "Front door keypad code (spring update)",
+    "tags": [
+      "nursery",
+      "access",
+      "keypad"
+    ],
+    "body": "The front entrance code changed to 5713 followed by the tick key in April 2026. Families received the new number by email, and the office explains it again at settling-in visits. The nursery manager reviews the code at the start of each term and changes it whenever a staff member leaves. Visitors still press the buzzer; the door must not be propped open at drop-off.",
+    "updated": "2026-04-13T09:30:00Z"
+  },
+  {
+    "key": "n071",
+    "title": "Studio evacuation procedure",
+    "tags": [
+      "radio",
+      "safety",
+      "evacuation"
+    ],
+    "body": "If the fire alarm sounds during a broadcast, the presenter fades the programme, plays the pre-recorded emergency announcement, and leaves the desk switched on. Everyone exits through the rear corridor to the assembly point beside the loading gate. The duty manager takes the visitor sheet and confirms who is present. Nobody returns for personal belongings, and the presenter must not re-enter the studio until the fire officer gives clearance.",
+    "updated": "2026-07-03T13:00:00Z"
+  },
+  {
+    "key": "n072",
+    "title": "Sourdough starter feeding routine (2026)",
+    "tags": [
+      "bakery",
+      "sourdough",
+      "routine"
+    ],
+    "body": "The starter is now fed once each day at 07:00 with 80 percent strong white flour and 20 percent wholegrain wheat flour. Retain 150 g, mix in 150 g flour and 150 g water, and leave the jar at room temperature until 11:00 before moving it to the fridge. Record the feed in the blue binder. This replaced the twice-daily white and rye method.",
+    "updated": "2026-05-18T09:15:00Z"
+  },
+  {
+    "key": "n073",
+    "title": "Choir rehearsal time (Thursday)",
+    "tags": [
+      "choir",
+      "rehearsal",
+      "schedule"
+    ],
+    "body": "From January 2026 the choir rehearses on Thursdays from 17:00 to 18:30 in the same Hillcrest Hall side room. Singers sign the roll at the door, and the room is cleared by 19:00. The director posts the rehearsal plan on Wednesday evening. The earlier finish helps younger members catch the 19:10 bus home; section leaders still prefer notice of absences by Wednesday.",
+    "updated": "2026-01-07T10:00:00Z"
+  },
+  {
+    "key": "n074",
+    "title": "Museum ticket booking platform (Tandem Tickets)",
+    "tags": [
+      "museum",
+      "tickets",
+      "booking"
+    ],
+    "body": "The museum switched to Tandem Tickets in February 2026. Visitors choose a timed slot online and receive a QR code by email. The front desk scans the code with the tablet at the entrance, and Tandem sends the daily attendance report at 17:30. Group bookings are now entered through the group form in the same system. Paper confirmations are issued only when a visitor has no email address.",
+    "updated": "2026-02-23T09:20:00Z"
+  },
+  {
+    "key": "n075",
+    "title": "Studio showroom opening hours",
+    "tags": [
+      "furniture",
+      "showroom",
+      "hours"
+    ],
+    "body": "The Copperleaf showroom is open to visitors on Thursday and Saturday from 10:00 to 16:00, and at other times by appointment. The workshop itself is closed to the public. Visitors should use the side door on Copperleaf Yard and sign in at the desk. During busy commission periods the supervisor may shorten Saturday opening and post a notice on the door. Contact details and the appointment form are on the studio website.",
+    "updated": "2026-05-26T15:00:00Z"
+  },
+  {
+    "key": "n076",
+    "title": "Client deposit terms",
+    "tags": [
+      "furniture",
+      "clients",
+      "deposit"
+    ],
+    "body": "Copperleaf asks for a 40 percent deposit when a client accepts a commission quote. The deposit covers the timber order and drawing time and is non-refundable once cutting begins. The balance is due on delivery, before the piece leaves the studio. Clients receive a written quote and payment schedule by email. The supervisor marks deposits in the commission folder, and no cutting starts until the money has cleared.",
+    "updated": "2026-01-28T10:30:00Z"
+  },
+  {
+    "key": "n077",
+    "title": "Allergen binder and ingredient updates",
+    "tags": [
+      "cafe",
+      "allergens",
+      "procedure"
+    ],
+    "body": "The allergen binder sits on the shelf below the espresso machine. It lists every food item sold at the counter and notes the major allergens in each recipe. The kitchen lead updates the relevant page whenever a supplier changes a recipe, signs and dates the revision, and tells the front counter team before the next shift. Staff must offer the binder to any customer who asks about ingredients.",
+    "updated": "2026-02-09T14:00:00Z"
+  },
+  {
+    "key": "n078",
+    "title": "Front door keypad code",
+    "tags": [
+      "nursery",
+      "access",
+      "keypad"
+    ],
+    "body": "The front entrance keypad at Sunflower Nursery uses code 2468 followed by the tick key. Parents were given the code in the autumn newsletter, and staff must not write it on the sign-in sheet. The manager changes the code each term or when a staff member leaves. The door stays locked during sessions, and visitors must press the buzzer before the office lets them in.",
+    "updated": "2025-08-28T10:00:00Z",
+    "superseded_by": "n070"
+  },
+  {
+    "key": "n079",
+    "title": "Wood moisture meter target",
+    "tags": [
+      "furniture",
+      "timber",
+      "moisture-meter"
+    ],
+    "body": "Before timber is cut for a commission, the workshop supervisor checks it with the pin moisture meter. The target range is 8 to 10 percent moisture content. Boards outside that range are moved to the drying rack and retested after seven days. The reading is written on the timber tag with the date and the supplier's batch number. The meter's battery is replaced at the start of each quarter, and the calibration block is kept in the top drawer.",
+    "updated": "2026-04-07T09:45:00Z"
+  },
+  {
+    "key": "n080",
+    "title": "Roof inspection schedule",
+    "tags": [
+      "apartments",
+      "roof",
+      "inspection"
+    ],
+    "body": "The flat roof over the stairwell and the rear extension is inspected every spring and autumn by Calder Building Care. The inspector checks drains, flashing, and surface bubbling, then photographs any defects for the management file. The caretaker arranges access through the top-floor stairwell. Small repairs are approved by the building manager; larger work needs a resident committee vote at the next monthly meeting.",
+    "updated": "2026-04-05T16:00:00Z"
+  },
+  {
+    "key": "n081",
+    "title": "Audio editing software",
+    "tags": [
+      "radio",
+      "software",
+      "audio-editing"
+    ],
+    "body": "Volunteers use WaveCraft on the two edit-bay computers to cut interviews and prepare promos. The installed version is 4.2, with the station licence key saved in the password manager. Recordings are imported from the recorder's memory card and exported as 192 kbps MP3 files. The project folder keeps source audio for ninety days, after which it is deleted from the edit bay.",
+    "updated": "2026-04-17T11:20:00Z"
+  },
+  {
+    "key": "n082",
+    "title": "Volunteer induction schedule",
+    "tags": [
+      "museum",
+      "volunteers",
+      "training"
+    ],
+    "body": "New volunteers attend a two-hour induction on the first Wednesday of each month at 10:00 in the education room. The session covers floor routes, handling rules, emergency exits, and the till refund process. Each new volunteer receives a lanyard and the information booklet, then shadows an experienced guide for two shifts before being rostered alone. The volunteer coordinator books places by email.",
+    "updated": "2026-01-14T10:00:00Z"
+  },
+  {
+    "key": "n083",
+    "title": "Workshop lease expiry and rent",
+    "tags": [
+      "furniture",
+      "workshop",
+      "lease"
+    ],
+    "body": "The studio lease at Copperleaf Yard runs until 30 September 2027. The current rent is 1,150 pounds per month, paid by standing order on the first working day of each month. The landlord handles structural repairs and roof maintenance. The studio is responsible for roller-door servicing and interior painting. A renewal conversation should begin six months before the expiry date, and the solicitor holds the signed original.",
+    "updated": "2026-06-10T13:00:00Z"
+  },
+  {
+    "key": "n084",
+    "title": "Safety goggles replacement",
+    "tags": [
+      "robotics",
+      "safety-equipment",
+      "goggles"
+    ],
+    "body": "Every member must wear safety goggles at the soldering and cutting benches. The club replaces scratched or cloudy goggles from the box in the cupboard marked Safety. The build captain checks the stock at the start of each term and orders at least twelve pairs. Goggles are wiped with the lens cloths after use and returned to the numbered rack. Visitors use the clear spare pair in a sealed bag.",
+    "updated": "2026-04-02T16:00:00Z"
+  },
+  {
+    "key": "n085",
+    "title": "Contractor laptop policy",
+    "tags": [
+      "analytics",
+      "contractors",
+      "laptops"
+    ],
+    "body": "Contractors connecting to Fernway systems must use a company-supplied laptop with full-disk encryption, automatic screen lock, and the endpoint agent installed. Local administrator access is disabled. Before the first login, the platform team registers the device serial number and enables multi-factor authentication. Contractors may not copy customer data to personal storage or unapproved cloud accounts. Devices are returned to reception at the end of the engagement.",
+    "updated": "2026-05-27T14:40:00Z"
+  },
+  {
+    "key": "n086",
+    "title": "Workshop hourly labour rate (2026)",
+    "tags": [
+      "bicycle",
+      "workshop",
+      "pricing"
+    ],
+    "body": "From February 2026 the workshop labour rate is 55 pounds per hour, still billed in fifteen-minute units. The minimum workshop charge rises to 20 pounds. Diagnostic checks remain free when the customer approves the repair, and parts are billed separately. Staff must give a written estimate for jobs expected to take over ninety minutes. The new rate is printed on the counter card and on the booking confirmation.",
+    "updated": "2026-02-09T09:30:00Z"
+  },
+  {
+    "key": "n087",
+    "title": "Lifejacket monthly inspection",
+    "tags": [
+      "kayaking",
+      "lifejackets",
+      "inspection"
+    ],
+    "body": "Club lifejackets are checked on the first Sunday of every month at 10:00. Two volunteers inspect the straps, buckles, and inflatable cylinders, then inflate each jacket overnight before returning it to service. Any jacket with a worn strap or failed inflation test is tagged and removed from the rack. The inspection record is kept in the boathouse binder.",
+    "updated": "2026-02-02T10:45:00Z"
+  },
+  {
+    "key": "n088",
+    "title": "Flour deliveries from Harrow Gate",
+    "tags": [
+      "bakery",
+      "flour",
+      "supplier"
+    ],
+    "body": "Harrow Gate Flour delivers every Tuesday and Friday between 07:00 and 09:00. The standard order is twelve 25 kg bags of strong white flour, four bags of wholemeal, and two bags of rye. The delivery driver leaves invoices in the office tray. Check bag weights and flour temperature before signing. Any short delivery must be reported to the supplier before noon.",
+    "updated": "2026-04-08T07:45:00Z"
+  },
+  {
+    "key": "n089",
+    "title": "Patient appointment portal",
+    "tags": [
+      "dental",
+      "patient-portal",
+      "booking"
+    ],
+    "body": "Patients book and change appointments by calling reception during opening hours. The practice has no online booking system and does not send appointment links by email. Reception keeps the daybook in the office and reads out available slots from the screen. Cancellations are accepted by voicemail outside hours and confirmed by phone the next working day. Emergency requests are always triaged first.",
+    "updated": "2025-07-14T11:00:00Z",
+    "superseded_by": "n009"
+  },
+  {
+    "key": "n090",
+    "title": "Linden Radio website domain renewal",
+    "tags": [
+      "radio",
+      "domain",
+      "website"
+    ],
+    "body": "The station's website domain linden-radio.example is registered with NameShelf. It renews automatically on 15 September each year for 18 pounds, charged to the station card on file. The web coordinator checks the renewal receipt in October. Whoever holds the NameShelf login must keep the recovery email current; details are in the website folder in the office safe.",
+    "updated": "2026-08-01T10:15:00Z"
+  },
+  {
+    "key": "n091",
+    "title": "Sourdough starter feeding routine",
+    "tags": [
+      "bakery",
+      "sourdough",
+      "routine"
+    ],
+    "body": "Feed the sourdough starter twice each day at 06:00 and 18:00, using equal weights of strong white flour and wholemeal rye flour with warm water. Discard all but 200 g before feeding. Keep the starter beside the cold oven overnight and label the jar with the time of the last feed. Bakery staff should record the rise in the morning log.",
+    "updated": "2025-02-10T08:30:00Z",
+    "superseded_by": "n072"
+  },
+  {
+    "key": "n092",
+    "title": "Annual concert venue",
+    "tags": [
+      "choir",
+      "concert",
+      "venue"
+    ],
+    "body": "The choir's annual spring concert is held in Hillcrest Hall on the second Saturday of May. The hall seats 240 people and has a tuned upright piano backstage. The choir pays a reduced hire fee because the venue is also its rehearsal home. Doors open at 18:30 and the concert begins at 19:00. Families reserve tickets through the parent committee.",
+    "updated": "2025-10-12T11:00:00Z",
+    "superseded_by": "n004"
+  },
+  {
+    "key": "n093",
+    "title": "Car insurance renewal",
+    "tags": [
+      "home",
+      "insurance",
+      "car"
+    ],
+    "body": "The owner's car insurance policy is with Larch Insurance and renews on 12 April each year. The annual premium is 620 pounds, paid by direct debit in monthly instalments. The policy covers comprehensive damage, roadside assistance, and a courtesy car for up to seven days. The broker reviews the premium each March and reminds the owner to check the estimated annual mileage before renewal. The certificate is kept in the glovebox.",
+    "updated": "2026-08-14T11:00:00Z"
+  },
+  {
+    "key": "n094",
+    "title": "Sound system subwoofer level",
+    "tags": [
+      "film-society",
+      "sound",
+      "subwoofer"
+    ],
+    "body": "The hall sound system's subwoofer is set at minus 6 decibels for the society's screenings. This avoids rumbling in the back rows while keeping dialogue clear. The projectionist checks the setting before the first film of the season and leaves the dial marked with a small strip of white tape. If a film's music sounds boomy, the projectionist may lower the subwoofer, but must note it in the sound log.",
+    "updated": "2026-02-03T19:15:00Z"
+  },
+  {
+    "key": "n095",
+    "title": "Studio acoustic panels (replacement specification)",
+    "tags": [
+      "radio",
+      "studio",
+      "acoustic-panels"
+    ],
+    "body": "In February 2026 the studio foam was replaced with 75 mm fabric-covered acoustic panels set 40 mm off the wall. The installer aimed for a reverberation time of 0.35 seconds, measured in the centre of the room with a handheld meter. The new panels can be wiped clean, and posters may hang only on the noticeboard. A copy of the measurement report is in the office cabinet.",
+    "updated": "2026-02-28T16:30:00Z"
+  },
+  {
+    "key": "n096",
+    "title": "Club meeting venue (community workshop)",
+    "tags": [
+      "robotics",
+      "venue",
+      "meetings"
+    ],
+    "body": "The club now meets in room 2 of the community workshop on Wednesday evenings from 17:30 to 19:30. The room has a soldering bench, and the club pays a 15 pound evening fee from the term budget. The venue coordinator unlocks the side door at 17:15 and expects the room cleared by 19:45. Members must sign the visitor book at the entrance.",
+    "updated": "2026-01-15T10:10:00Z"
+  },
+  {
+    "key": "n097",
+    "title": "Appointment reminder method (text and email)",
+    "tags": [
+      "veterinary",
+      "appointments",
+      "reminders"
+    ],
+    "body": "Clients now receive a text message and email forty-eight hours before their appointment through the ClinicPing service. The message includes a link to confirm or reschedule. A second text goes out the evening before if the appointment is still unconfirmed. Reception checks the exception list each morning and phones anyone who has not replied. Postal reminders have been discontinued except for clients who request them.",
+    "updated": "2026-01-21T09:30:00Z"
+  },
+  {
+    "key": "n098",
+    "title": "Cloud backup schedule",
+    "tags": [
+      "analytics",
+      "backup",
+      "cloud"
+    ],
+    "body": "Fernway runs a full backup of customer data every night at 01:00 to CloudHaven's northern region. The backup takes about forty minutes and retains snapshots for fourteen days. The platform engineer checks the morning email report and reruns any failed job before the stand-up. Restore tests are carried out once a quarter and the result is recorded in the operations log.",
+    "updated": "2025-03-19T09:00:00Z",
+    "superseded_by": "n049"
+  },
+  {
+    "key": "n099",
+    "title": "Patio opening hours",
+    "tags": [
+      "cafe",
+      "hours",
+      "patio"
+    ],
+    "body": "The patio is open from 08:00 to 18:00 on weekdays and from 09:00 to 17:00 at weekends. Chairs are brought inside at closing, and the parasols are folded whenever wind is stronger than a light breeze. The patio remains closed when the paving is wet because the back path becomes slippery for staff carrying trays.",
+    "updated": "2025-06-01T16:00:00Z",
+    "superseded_by": "n140"
+  },
+  {
+    "key": "n100",
+    "title": "Nursery fire drill schedule",
+    "tags": [
+      "nursery",
+      "fire-safety",
+      "drill"
+    ],
+    "body": "The nursery holds a fire evacuation drill on the first Wednesday of each month. The room leader sounds the bell, staff lead the children to the assembly point by the cedar tree, and the manager calls the roll from the attendance sheets. The time to clear the building is recorded in the fire log. A full de-brief takes place at the afternoon team meeting, and any blocked exit is reported immediately.",
+    "updated": "2026-02-04T10:00:00Z"
+  },
+  {
+    "key": "n101",
+    "title": "Dust extractor filter cleaning (hours-based)",
+    "tags": [
+      "furniture",
+      "workshop",
+      "dust-extractor"
+    ],
+    "body": "The dust extractor filter is now cleaned after every eight hours of cutting rather than on a fixed weekday. A small timer on the collector records run hours, and the machine stops automatically at the eight-hour mark until the filter is emptied. Check the pressure gauge before restarting and initial the maintenance sheet. A blocked or torn filter must be replaced from the stock cupboard before the next job.",
+    "updated": "2026-02-13T15:30:00Z"
+  },
+  {
+    "key": "n102",
+    "title": "Fire risk assessment for the guest house",
+    "tags": [
+      "bed-and-breakfast",
+      "fire-safety",
+      "assessment"
+    ],
+    "body": "Ashby Safety carries out the guest house's fire risk assessment every twelve months, normally in February. The assessor checks the stairwell, emergency lighting, room doors, and fire blankets, then updates the action list in the host's office. The host tests each smoke alarm on the first Monday of the month and writes the result in the fire log. Any damaged fire door seal is reported to the maintenance contact the same day.",
+    "updated": "2026-07-09T11:30:00Z"
+  },
+  {
+    "key": "n103",
+    "title": "Music library backup routine (LindenVault)",
+    "tags": [
+      "radio",
+      "backup",
+      "music-library"
+    ],
+    "body": "The music library now runs an encrypted overnight backup to LindenVault after the last live show. The studio computer sends changes every night at 02:00, and a full copy is retained each Saturday. Volunteers check the green status tile at the start of the Monday meeting. The old Sunday external drive is kept in the safe only as an archive and is not updated.",
+    "updated": "2026-03-09T09:00:00Z"
+  },
+  {
+    "key": "n104",
+    "title": "Lost property handling",
+    "tags": [
+      "climbing",
+      "lost-property",
+      "procedure"
+    ],
+    "body": "Lost property is kept in the blue tub behind reception. Items containing names or phone numbers are logged in the desk book. Anything unclaimed after twenty-one days is donated or disposed of; climbing shoes and harnesses are cleaned before storage. Cash and bank cards are locked in the office drawer and handed to the manager at the end of the shift. Food and drink are discarded immediately.",
+    "updated": "2026-04-21T17:45:00Z"
+  },
+  {
+    "key": "n105",
+    "title": "Parent portal app",
+    "tags": [
+      "nursery",
+      "parents",
+      "portal"
+    ],
+    "body": "Parents use the LittleSteps app to see daily activity notes, photographs, and term dates. Each family receives one login when the child starts, and both parents may be added. The manager publishes the weekly newsletter every Friday afternoon. Absences should be reported through the app or by phone before 08:30. Staff do not share photographs from the app on personal social media accounts.",
+    "updated": "2026-05-05T14:30:00Z"
+  },
+  {
+    "key": "n106",
+    "title": "3D printer nozzle temperature (after thermistor swap)",
+    "tags": [
+      "robotics",
+      "3d-printer",
+      "settings"
+    ],
+    "body": "After the thermistor and heater were replaced in February 2026, the standard grey filament prints best at 215 degrees Celsius with the bed at 60 degrees. Keep the first-layer speed at 25 millimetres per second and the later layers at 45. The new profile is named MarkTwo-PLA on the workshop laptop. Any print with lifted corners should be reported to the build captain before adjusting the profile again.",
+    "updated": "2026-02-26T15:20:00Z"
+  },
+  {
+    "key": "n107",
+    "title": "Launch permit for club kayaks (season pass)",
+    "tags": [
+      "kayaking",
+      "permit",
+      "launch"
+    ],
+    "body": "The waterfront office replaced annual stickers with a season pass in 2026. Each club boat now has a small QR plate fixed behind the cockpit, linked to the club's pass record. Members scan the plate at the slipway kiosk before launching. Passes cover 1 April to 31 October. Report a missing plate to the gear officer before taking the boat out.",
+    "updated": "2026-03-18T09:30:00Z"
+  },
+  {
+    "key": "n108",
+    "title": "Beginner climbing course fee",
+    "tags": [
+      "climbing",
+      "course",
+      "pricing"
+    ],
+    "body": "The four-week beginner course costs 65 pounds and includes all equipment, instruction, and a free day pass for a later visit. Sessions run on Tuesday evenings from 18:30 to 20:00. Cancellations more than 48 hours before the first session receive a full refund; later cancellations can move to the next course once. Places are limited to eight people.",
+    "updated": "2026-01-30T10:00:00Z"
+  },
+  {
+    "key": "n109",
+    "title": "Breakfast service hours",
+    "tags": [
+      "bed-and-breakfast",
+      "breakfast",
+      "hours"
+    ],
+    "body": "Breakfast at Bluebell House is served in the dining room from 07:30 to 09:00 every day. Guests choose their time when they check in and pick a hot dish from the evening menu card. The host clears the buffet at 09:00 sharp. A cold breakfast tray can be left in the hallway fridge for guests who leave earlier, but it must be requested the night before. The kitchen closes after the last guest has been seated.",
+    "updated": "2025-06-01T08:00:00Z",
+    "superseded_by": "n053"
+  },
+  {
+    "key": "n110",
+    "title": "Pool water testing schedule (two-hourly)",
+    "tags": [
+      "pool",
+      "water-testing",
+      "schedule"
+    ],
+    "body": "Since May 2026 pool water is checked every two hours while the building is open. The duty lifeguard uses the AquaCheck probe for chlorine and pH and records each result on the tablet; the handheld kit is kept as a backup. Free chlorine must remain between 1 and 3 parts per million and pH between 7.2 and 7.8. Out-of-range readings close the pool until the manager records a corrective action.",
+    "updated": "2026-05-12T08:15:00Z"
+  },
+  {
+    "key": "n111",
+    "title": "Projector lamp for the Northfield hall",
+    "tags": [
+      "film-society",
+      "projector",
+      "lamp"
+    ],
+    "body": "The hall projector uses an L-4200 lamp. The society keeps one spare lamp in its original box in the projection cupboard and replaces it when the image flickers or the hour counter reaches 1,800 hours. The projectionist resets the counter after fitting the new lamp and writes the hour reading in the maintenance sheet. Used lamps are returned to Northfield Audio Visual for safe disposal.",
+    "updated": "2025-03-14T10:00:00Z",
+    "superseded_by": "n067"
+  },
+  {
+    "key": "n112",
+    "title": "Throw-bag inventory in the boathouse",
+    "tags": [
+      "kayaking",
+      "safety-equipment",
+      "inventory"
+    ],
+    "body": "The boathouse holds four throw bags: two 18-metre bags on the wall hooks and two 25-metre bags in the rescue locker. After each trip, the leader checks that the rope is dry, recoiled, and free of knots before hanging it back. The gear officer replaces any frayed bag before the next launch. A simple checklist taped to the locker records the four bags.",
+    "updated": "2026-04-29T16:40:00Z"
+  },
+  {
+    "key": "n113",
+    "title": "Box office cash float",
+    "tags": [
+      "film-society",
+      "box-office",
+      "cash"
+    ],
+    "body": "The front desk starts each screening with an 80 pound cash float in the tin. The float contains fives, tens, and coins for change. The treasurer and one committee member count it together before the doors open and sign the count sheet at the end of the night. Card payments are recorded separately on the reader. Any shortfall or surplus over two pounds is noted for review the same evening.",
+    "updated": "2026-04-28T18:30:00Z"
+  },
+  {
+    "key": "n114",
+    "title": "Boiler service contractor (Bellow & Roe)",
+    "tags": [
+      "apartments",
+      "boiler",
+      "contractor"
+    ],
+    "body": "Cedar Court now uses Bellow & Roe for boiler maintenance. The contract covers two visits a year, in March and September, and each visit includes a written pressure report. The engineer confirms the appointment with the caretaker one week ahead. The office keeps both reports in the building safety binder. For urgent faults out of hours, residents still call the caretaker, who contacts Bellow & Roe's duty line.",
+    "updated": "2026-03-16T10:20:00Z"
+  },
+  {
+    "key": "n115",
+    "title": "Storage room climate targets (tightened)",
+    "tags": [
+      "museum",
+      "climate",
+      "storage"
+    ],
+    "body": "Since March 2026 the map and textile store must stay between 19 and 21 degrees Celsius and 45 to 50 percent relative humidity. A digital sensor logs readings every fifteen minutes, and the conservator reviews the weekly chart. The duty officer still checks the display at 09:00 and notes any alarm. The tighter range replaced the earlier 18 to 22 degree and 45 to 55 percent target.",
+    "updated": "2026-03-14T09:00:00Z"
+  },
+  {
+    "key": "n116",
+    "title": "Studio booking system (AirSlot)",
+    "tags": [
+      "radio",
+      "booking",
+      "studio"
+    ],
+    "body": "Studio time is now booked through AirSlot, the web calendar used by Linden Community Radio. Every volunteer has an account and can reserve up to three future slots. Bookings open fourteen days ahead and close two hours before the session starts. The duty manager reviews conflicts in AirSlot each Friday. Paper wall planner entries are no longer accepted.",
+    "updated": "2026-01-26T11:00:00Z"
+  },
+  {
+    "key": "n117",
+    "title": "Autoclave validation frequency",
+    "tags": [
+      "dental",
+      "autoclave",
+      "infection-control"
+    ],
+    "body": "The autoclave is validated once a week on Friday morning before the first treatment cycle. The dental nurse records the test result in the infection control log and files the printout in the yellow folder. A failed test is repeated immediately, and the practice manager is informed before instruments are used. Dated strips from each cycle are kept for twelve months.",
+    "updated": "2025-06-05T08:00:00Z",
+    "superseded_by": "n019"
+  },
+  {
+    "key": "n118",
+    "title": "Controlled drugs cabinet",
+    "tags": [
+      "veterinary",
+      "medicines",
+      "cabinet"
+    ],
+    "body": "The controlled drugs cabinet in the dispensary has a double lock. The senior nurse keeps one key and the practice manager holds the other; both keys must be present to open the cabinet. Every entry is recorded in the log book with the quantity removed, the patient, and the initials of the person who took it. Stock is counted at the end of each month by two staff.",
+    "updated": "2026-04-25T17:00:00Z"
+  },
+  {
+    "key": "n119",
+    "title": "Pool chlorine supplier",
+    "tags": [
+      "pool",
+      "chlorine",
+      "supplier"
+    ],
+    "body": "ClearFlow Chemicals delivers chlorine and pH balancing chemicals to Clearwater Pool every Monday and Thursday morning. The plant operator checks the containers against the delivery note and stores them in the locked chemical store. Orders for the following week must be sent by Friday 12:00. The pool manager holds the ordering login and records batch numbers in the chemical log. Empty containers are returned on the next delivery.",
+    "updated": "2026-02-10T08:45:00Z"
+  },
+  {
+    "key": "n120",
+    "title": "Choir piano tuner",
+    "tags": [
+      "choir",
+      "piano",
+      "tuner"
+    ],
+    "body": "Ellis Vane tunes the choir's upright piano twice a year, once in February and once in September. The hall caretaker provides access at 08:30 and keeps the tuner's invoice in the office. If a string breaks or a key sticks before the next visit, the director contacts Ellis directly. Singers must not put water bottles or music stacks on the closed lid; the scratch marks from last year cost 45 pounds to repair.",
+    "updated": "2026-04-11T09:15:00Z"
+  },
+  {
+    "key": "n121",
+    "title": "Late pickup fee",
+    "tags": [
+      "nursery",
+      "fees",
+      "pickup"
+    ],
+    "body": "The nursery closes at 18:00. If a child is collected after the gate closes, a late fee of 10 pounds is charged for each started 15 minutes. The office records the time and adds the charge to the next invoice. The room leader stays with the child until a parent or nominated collector arrives. The manager reviews repeated late pickups and may ask the family to confirm their collection arrangements.",
+    "updated": "2026-01-16T17:30:00Z"
+  },
+  {
+    "key": "n122",
+    "title": "Linen service contract",
+    "tags": [
+      "bed-and-breakfast",
+      "linen",
+      "contractor"
+    ],
+    "body": "FreshFold Linen collects bed sheets, towels, and pillowcases twice a week, on Monday and Thursday mornings. The driver swaps the numbered laundry bags and leaves a pink receipt for the host to check against the count. The service charges per item and invoices at the end of each month. Stained linen is returned in a separate red bag marked for disposal. The host keeps spare towels and one set of bed linen for each room in the upstairs cupboard.",
+    "updated": "2026-06-01T10:00:00Z"
+  },
+  {
+    "key": "n123",
+    "title": "Guest booking platform (StaysForth)",
+    "tags": [
+      "bed-and-breakfast",
+      "booking",
+      "platform"
+    ],
+    "body": "Bluebell House switched to StaysForth in April 2026. The platform charges 10 percent commission and synchronises the room calendar with the direct booking inbox. Guests pay the full balance through StaysForth before arrival. Direct bookings still require a bank transfer deposit. Breakfast choices are collected by an automated message twenty-four hours before arrival. The host checks the StaysForth dashboard each morning for new requests.",
+    "updated": "2026-04-21T09:00:00Z"
+  },
+  {
+    "key": "n124",
+    "title": "Pool pump service contract",
+    "tags": [
+      "pool",
+      "pump",
+      "maintenance"
+    ],
+    "body": "Hydrant Pumps services the main circulation pump every quarter. The engineer checks the motor bearings, pressure gauge, and basket strainer, then records the service on a tag tied to the pump housing. If the pressure rises above the marked level, the plant operator backwashes the filter and calls Hydrant Pumps if the reading does not fall. The contract covers parts and labour within one working day.",
+    "updated": "2026-04-02T12:00:00Z"
+  },
+  {
+    "key": "n125",
+    "title": "Deck oven cleaning procedure",
+    "tags": [
+      "bakery",
+      "oven",
+      "cleaning"
+    ],
+    "body": "Clean the two deck ovens every Sunday after the last bake. Brushing the stone surfaces comes first, then wipe the steel doors and glass with the blue cloth and approved cleaner. Never pour water onto a hot deck. The night baker logs the cleaning in the maintenance sheet, and any cracked stone is reported to the shop manager before Monday morning production.",
+    "updated": "2026-03-02T17:20:00Z"
+  },
+  {
+    "key": "n126",
+    "title": "Route resetting day",
+    "tags": [
+      "climbing",
+      "routes",
+      "schedule"
+    ],
+    "body": "The setting team strips and resets one section of the main wall every Tuesday morning. The gym keeps the bouldering room open during the work, but the affected section stays closed until 14:00. New route grades are written on the board by the head setter. Members are told about closures on the door notice and by email on Monday evening.",
+    "updated": "2025-07-08T08:30:00Z",
+    "superseded_by": "n159"
+  },
+  {
+    "key": "n127",
+    "title": "Storage room climate targets",
+    "tags": [
+      "museum",
+      "climate",
+      "storage"
+    ],
+    "body": "The map and textile store should remain between 18 and 22 degrees Celsius with relative humidity between 45 and 55 percent. A wall thermometer and hygrometer are read each weekday morning and the values written in the paper log. Small deviations are noted for the conservator, who decides whether to adjust the dehumidifier. The heating system is set to maintain the room overnight.",
+    "updated": "2025-05-06T08:30:00Z",
+    "superseded_by": "n115"
+  },
+  {
+    "key": "n128",
+    "title": "Audio guide device stock (2026)",
+    "tags": [
+      "museum",
+      "audio-guide",
+      "inventory"
+    ],
+    "body": "Audio guide stock increased to sixty devices in 2026 for the new gallery trail. The devices are numbered 1 to 60 and kept in the ticket office cabinet; forty sit on the charging cradle and twenty are stored as charged spares. Visitors still leave a driving licence or bank card as security. Staff count the full stock at opening, and the duty supervisor checks the count at closing.",
+    "updated": "2026-04-09T17:10:00Z"
+  },
+  {
+    "key": "n129",
+    "title": "Home internet plan (Fintel Fibre 500)",
+    "tags": [
+      "home",
+      "internet",
+      "provider"
+    ],
+    "body": "In March 2026 the house switched to Fintel Fibre 500 at 45 pounds a month on an 18-month contract. The new fibre box is installed in the hallway cupboard, and the wifi router has been moved to the landing shelf for better coverage. Download speeds average close to the advertised 500 megabits in the evening. The account remains in the blue utilities folder, and the guest network name has been kept the same.",
+    "updated": "2026-03-27T14:00:00Z"
+  },
+  {
+    "key": "n130",
+    "title": "Studio acoustic panels (original specification)",
+    "tags": [
+      "radio",
+      "studio",
+      "acoustic-panels"
+    ],
+    "body": "The studio walls were covered with 50 mm grey foam panels in the original fit-out. The foam reduced echo around the microphones but did not address low-frequency noise from the street door. There was no formal measurement before or after installation. Volunteers were asked not to attach posters or cable clips to the foam because it tore easily.",
+    "updated": "2024-09-14T12:00:00Z",
+    "superseded_by": "n095"
+  },
+  {
+    "key": "n131",
+    "title": "Card payments at the bakery counter",
+    "tags": [
+      "bakery",
+      "payments",
+      "card-terminal"
+    ],
+    "body": "The counter uses a Northpay card terminal. Debit and credit cards are charged 1.9 percent plus 20 pence per transaction, and the terminal is rented for 22 pounds each month. Refunds can be made with the manager card only. The terminal prints two slips; one goes in the till drawer and the other is kept for the weekly reconciliation.",
+    "updated": "2024-11-05T15:00:00Z",
+    "superseded_by": "n144"
+  },
+  {
+    "key": "n132",
+    "title": "Workshop finish supplier (Larch & Loam)",
+    "tags": [
+      "furniture",
+      "supplier",
+      "finishes"
+    ],
+    "body": "Since August 2026 finishes are supplied by Larch & Loam. Orders placed by 14:00 arrive the next working day, and a bulk order of ten or more tins earns a 10 percent discount. The studio now keeps two unopened tins of clear hardwax oil and one of white oil. Deliveries go to the loading door, where the supervisor checks the batch number against the invoice before storing the tins.",
+    "updated": "2026-08-03T11:45:00Z"
+  },
+  {
+    "key": "n133",
+    "title": "Home internet plan",
+    "tags": [
+      "home",
+      "internet",
+      "provider"
+    ],
+    "body": "The house broadband is with Fintel on their Copper 80 plan, costing 32 pounds a month. The contract runs month to month, and the router sits on the shelf in the hallway. The advertised download speed is 80 megabits, though evenings are slower. The owner handles all calls to Fintel and keeps the account number in the blue utilities folder. The guest network is separate from the main household network.",
+    "updated": "2025-02-05T10:00:00Z",
+    "superseded_by": "n129"
+  },
+  {
+    "key": "n134",
+    "title": "Card terminal at Bramble & Birch",
+    "tags": [
+      "cafe",
+      "payments",
+      "card-terminal"
+    ],
+    "body": "Bramble & Birch uses HarborPay for card payments. The rate is 1.5 percent plus 10 pence per transaction, and the battery-powered reader is owned outright. A separate keypad is kept behind the bar for entering tips. Settlement enters the business account each Monday, and the manager checks the weekly report against the till summary before filing it.",
+    "updated": "2026-06-25T12:00:00Z"
+  },
+  {
+    "key": "n135",
+    "title": "Spare house keys",
+    "tags": [
+      "home",
+      "keys",
+      "access"
+    ],
+    "body": "The owner keeps one spare front-door key in the blue tin on top of the kitchen cupboard. A second spare is with the neighbour Maren, who lives at number 14 and is happy to be called if the owner is locked out. The keys are not labelled with the address. If Maren moves away, the second spare should be returned and a new arrangement added to this note. The alarm is not linked to the lock.",
+    "updated": "2026-06-19T18:00:00Z"
+  },
+  {
+    "key": "n136",
+    "title": "3D printer nozzle temperature",
+    "tags": [
+      "robotics",
+      "3d-printer",
+      "settings"
+    ],
+    "body": "The club's 3D printer uses a nozzle temperature of 205 degrees Celsius for the standard grey filament and a bed temperature of 55 degrees. The first layer prints at 25 millimetres per second, then the speed increases to 45. If a print peels from the bed, clean the surface and check the bed levelling. The profile is stored on the workshop laptop as standard PLA.",
+    "updated": "2025-03-21T10:00:00Z",
+    "superseded_by": "n106"
+  },
+  {
+    "key": "n137",
+    "title": "Office alarm code",
+    "tags": [
+      "analytics",
+      "office",
+      "alarm"
+    ],
+    "body": "The Fernway office alarm uses the code 3805 on the keypad beside the main entrance. The first person in disarms it and checks the server cupboard door before switching on the lights. The last person out arms the alarm and confirms the green light. The code is changed when a team member leaves; the office manager keeps the current number in the sealed envelope in the safe.",
+    "updated": "2026-01-08T08:20:00Z"
+  },
+  {
+    "key": "n138",
+    "title": "Vaccine fridge temperature range (tighter)",
+    "tags": [
+      "veterinary",
+      "fridge",
+      "temperature"
+    ],
+    "body": "Since April 2026 the clinic keeps the vaccine fridge between 2 and 6 degrees Celsius, with an alarm at 7 degrees. A nurse records the display at 08:00 and 18:00, and the sensor stores a minute-by-minute trace. If the alarm sounds, close the door, inspect the seal, and call the practice manager before moving stock. The backup fridge stays between 2 and 6 degrees and is checked weekly.",
+    "updated": "2026-04-02T08:30:00Z"
+  },
+  {
+    "key": "n139",
+    "title": "House boiler service",
+    "tags": [
+      "home",
+      "boiler",
+      "contractor"
+    ],
+    "body": "Harrow Boilers services the house boiler every October. The engineer cleans the burner, checks the flue and radiator pressure, and leaves a service report under the owner's desk. The owner books the visit at the start of September and takes the morning off if the appointment falls on a weekday. The yearly cost is 95 pounds. Any summer fault is handled by the same firm under the emergency call-out rate.",
+    "updated": "2025-08-20T09:00:00Z",
+    "superseded_by": "n167"
+  },
+  {
+    "key": "n140",
+    "title": "Patio opening hours (summer 2026)",
+    "tags": [
+      "cafe",
+      "hours",
+      "patio"
+    ],
+    "body": "From May 2026 the patio opens at 07:30 on weekdays and closes at 18:30, with weekend hours remaining 09:00 to 17:00. Last orders for patio tables are called fifteen minutes before closing. The manager unlocks the side gate at opening and checks that the paving is dry before placing the outdoor chairs. Parasols stay folded overnight.",
+    "updated": "2026-05-02T15:15:00Z"
+  },
+  {
+    "key": "n141",
+    "title": "Lift inspection schedule",
+    "tags": [
+      "apartments",
+      "lift",
+      "inspection"
+    ],
+    "body": "Drayton Lift Services inspects the passenger lift every three months. The engineer tests the alarm, door sensors, and emergency lowering function, then signs the log inside the lift car. The caretaker posts a notice in the lobby two days before each inspection. If the lift stops between visits, residents should use the stairwell and call the number on the car door.",
+    "updated": "2026-05-19T14:00:00Z"
+  },
+  {
+    "key": "n142",
+    "title": "Screening licence provider (CinePermit)",
+    "tags": [
+      "film-society",
+      "screening-licence",
+      "film"
+    ],
+    "body": "Screenings are now licensed through CinePermit. The society logs each title and screening date in the CinePermit portal at least five days ahead and receives a one-off permit number for the event. The fee is charged per screening rather than as one annual payment. CinePermit covers up to one hundred forty audience members in the community hall. The treasurer keeps the permit confirmations in the season folder.",
+    "updated": "2026-02-11T12:00:00Z"
+  },
+  {
+    "key": "n143",
+    "title": "Club meeting venue",
+    "tags": [
+      "robotics",
+      "venue",
+      "meetings"
+    ],
+    "body": "Tidewater Robotics Club meets in the library annex on Wednesday evenings from 17:30 to 19:30. The annex has two long tables, and the club leaves the chairs stacked by the window at the end of the session. The librarian unlocks the room at 17:15. No soldering is allowed in the annex, so small repairs wait until the weekend workshop session.",
+    "updated": "2025-09-02T09:30:00Z",
+    "superseded_by": "n096"
+  },
+  {
+    "key": "n144",
+    "title": "Card payments at the bakery counter (Trellis Pay)",
+    "tags": [
+      "bakery",
+      "payments",
+      "card-terminal"
+    ],
+    "body": "The bakery switched to Trellis Pay in June 2026. Card payments cost 1.4 percent plus 15 pence, with the reader included in the flat 18 pound monthly plan. The manager still approves refunds. Daily takings are reconciled from the Trellis Pay dashboard at 17:00, and paper slips are kept only for refunds or disputed charges.",
+    "updated": "2026-06-12T13:45:00Z"
+  },
+  {
+    "key": "n145",
+    "title": "Tool cabinet key",
+    "tags": [
+      "robotics",
+      "tools",
+      "access"
+    ],
+    "body": "The tool cabinet key hangs on the hook behind the workshop door, attached to a red plastic tag. Members who use the cabinet must return the key there before leaving so the next group can find it. The cupboard is locked overnight by the last person out. If the key goes missing, the build captain calls the venue coordinator for the spare, which is kept at the reception desk.",
+    "updated": "2026-03-19T17:15:00Z"
+  },
+  {
+    "key": "n146",
+    "title": "Pool membership fees (2026)",
+    "tags": [
+      "pool",
+      "membership",
+      "pricing"
+    ],
+    "body": "From January 2026 adult membership costs 36 pounds per month. Junior membership stays 18 pounds, and the family membership is 62 pounds. A family add-on can now be added to an adult membership for 12 pounds per month for one extra adult or child. Members still sign in at the turnstile, and lost cards cost 5 pounds. Concession rates remain available on proof of benefit, and the desk explains the add-on terms.",
+    "updated": "2026-01-05T09:30:00Z"
+  },
+  {
+    "key": "n147",
+    "title": "Clinical waste collection",
+    "tags": [
+      "veterinary",
+      "waste",
+      "collection"
+    ],
+    "body": "SteriCycle collects clinical waste and sharps containers every Tuesday afternoon. Staff seal full containers before 11:00 and place them in the locked bin store beside the back door. Each container is labelled with the clinic name, the start date, and the waste type. The collection driver signs the transfer sheet, which the practice manager files in the waste register. Never put clinical waste in the general bins.",
+    "updated": "2026-02-11T08:00:00Z"
+  },
+  {
+    "key": "n148",
+    "title": "Museum ticket booking platform",
+    "tags": [
+      "museum",
+      "tickets",
+      "booking"
+    ],
+    "body": "Pine Ridge Museum sells timed tickets through HeritageDesk. Staff load opening slots one month ahead, and visitors receive a paper confirmation with a reference number. The front desk keeps a printed arrival list for each day. HeritageDesk charges a small fee per ticket and deposits funds weekly. Group bookings are handled by phone and entered manually into the same system.",
+    "updated": "2025-02-17T10:00:00Z",
+    "superseded_by": "n074"
+  },
+  {
+    "key": "n149",
+    "title": "Laundry room door code",
+    "tags": [
+      "apartments",
+      "access",
+      "keypad"
+    ],
+    "body": "The laundry room on the ground floor has a keypad lock. The current code is 4821, followed by the star key. Residents can ask the caretaker for the code if they forget it, but it must not be posted in the lobby. The code is changed when a key fob is lost or when the resident committee asks for a change. The door locks itself after opening.",
+    "updated": "2025-04-12T11:00:00Z",
+    "superseded_by": "n171"
+  },
+  {
+    "key": "n150",
+    "title": "Nappy supplier",
+    "tags": [
+      "nursery",
+      "supplier",
+      "nappies"
+    ],
+    "body": "TenderCare Supplies delivers nappies and wipes every Wednesday morning. The usual order is four packs of size 3, four packs of size 4, and two cases of wipes. The deputy manager checks the delivery against the invoice and reports any shortage the same day. Spare nappies for children who run out are kept in the cupboard behind the changing room, and parents are asked to replenish their child's bag the next day.",
+    "updated": "2026-06-17T11:10:00Z"
+  },
+  {
+    "key": "n151",
+    "title": "Dentist appointment routine",
+    "tags": [
+      "home",
+      "dentist",
+      "appointments"
+    ],
+    "body": "The owner sees the dentist at Parkview Dental every six months, usually on a Thursday morning. The reception team books the next appointment before the owner leaves, and sends a text reminder one week beforehand. The current appointment is at 09:20 on 14 November 2026. The owner takes the insurance card and pays any balance at the desk. A missed appointment needs at least 24 hours' notice to avoid a fee.",
+    "updated": "2026-09-10T15:30:00Z"
+  },
+  {
+    "key": "n152",
+    "title": "Delivery fleet insurance",
+    "tags": [
+      "meal-delivery",
+      "insurance",
+      "fleet"
+    ],
+    "body": "The meal delivery vans are insured with Marrow & Vale under a commercial fleet policy. The policy covers two vans and pays for replacement transport after a breakdown. The excess is 350 pounds for any accident claim. Drivers are named on the policy and must be over 21 with a clean licence. The renewal date is 1 March each year, and the policy certificate is kept in the office folder.",
+    "updated": "2025-02-19T10:00:00Z",
+    "superseded_by": "n063"
+  },
+  {
+    "key": "n153",
+    "title": "VHF radio monitoring policy",
+    "tags": [
+      "kayaking",
+      "radio",
+      "safety"
+    ],
+    "body": "The lead paddler carries the club VHF radio and monitors channel 16 throughout a club paddle. A radio check is made at the boathouse before departure when the group is larger than six boats. Other channels are used only for short coordination messages. Members must not rely on mobile coverage around the headland and should keep the radio clipped to the buoyancy aid.",
+    "updated": "2025-04-14T15:00:00Z",
+    "superseded_by": "n065"
+  },
+  {
+    "key": "n154",
+    "title": "Lifeguard certification renewal",
+    "tags": [
+      "pool",
+      "lifeguard",
+      "certification"
+    ],
+    "body": "Every lifeguard at Clearwater Pool must hold a current first-aid and water-rescue certificate. Certificates expire two years after the training date, and renewal courses are booked through the local aquatic safety body. The duty manager keeps a spreadsheet of expiry dates and schedules refresher sessions each January and July. Staff may not work a lifeguard shift with an expired certificate. Copies of current certificates are kept in the staff office folder.",
+    "updated": "2026-03-19T10:30:00Z"
+  },
+  {
+    "key": "n155",
+    "title": "Workshop hourly labour rate",
+    "tags": [
+      "bicycle",
+      "workshop",
+      "pricing"
+    ],
+    "body": "Opal Bicycle Workshop charges 45 pounds per hour for repair labour, billed in fifteen-minute units. Diagnostic checks are included when the customer goes ahead with the repair. Parts are charged separately at retail price. The minimum workshop charge is 15 pounds for a quick adjustment. Staff should give an estimate before starting any job that may exceed one hour, and the rate is displayed beside the till.",
+    "updated": "2025-02-11T09:00:00Z",
+    "superseded_by": "n086"
+  },
+  {
+    "key": "n156",
+    "title": "Café fridge and display chiller temperatures",
+    "tags": [
+      "cafe",
+      "fridge",
+      "temperature"
+    ],
+    "body": "The main fridge and the cake display chiller must remain between 0 and 4 degrees Celsius. Staff record both readings at opening, midday, and closing on the red clipboard. If a unit rises to 5 degrees, move the affected food to the back-up fridge and call the maintenance line. Throw away anything that has been above 8 degrees for more than two hours.",
+    "updated": "2026-07-14T08:30:00Z"
+  },
+  {
+    "key": "n157",
+    "title": "Launch permit for club kayaks",
+    "tags": [
+      "kayaking",
+      "permit",
+      "launch"
+    ],
+    "body": "Each club kayak carries a yellow annual launch sticker issued by the Harborview waterfront office. The sticker is fixed behind the cockpit and shows the club's registration number. Members must check that the sticker is visible before launching. The permit allows use from the public slipway between April and October, and expires on 31 October each year.",
+    "updated": "2025-03-25T09:00:00Z",
+    "superseded_by": "n107"
+  },
+  {
+    "key": "n158",
+    "title": "Refrigerator temperature log",
+    "tags": [
+      "meal-delivery",
+      "fridge",
+      "temperature"
+    ],
+    "body": "The main kitchen fridge should stay between 1 and 5 degrees Celsius. Staff record the display at 07:00 and 17:00 on the whiteboard beside the door. If a reading is 6 degrees or higher, the supervisor checks the door seal and moves ready meals to the second fridge. Nothing held above 8 degrees for over two hours may be sent to customers. The whiteboard record is copied into the daily operations folder at closing.",
+    "updated": "2025-04-18T08:00:00Z",
+    "superseded_by": "n038"
+  },
+  {
+    "key": "n159",
+    "title": "Route resetting day (current)",
+    "tags": [
+      "climbing",
+      "routes",
+      "schedule"
+    ],
+    "body": "Route resets moved to Thursday mornings in March 2026 so the setter can use the quieter midweek period. The gym alternates between the main wall and the bouldering room each week, closing only the section being reset until 13:00. The schedule is posted on the door and on the members' noticeboard. The head setter releases the new grade list once every route has been checked.",
+    "updated": "2026-03-05T09:40:00Z"
+  },
+  {
+    "key": "n160",
+    "title": "Wholesale parts order from Rim & Spoke",
+    "tags": [
+      "bicycle",
+      "supplier",
+      "wholesale"
+    ],
+    "body": "Rim & Spoke Wholesale takes the shop's weekly parts order every Monday before 15:00. Deliveries arrive on Thursday and must be checked against the packing list before the driver leaves. The manager handles returns for wrong or damaged items within seven days. Tubes, cables, and brake pads are held above minimum stock and added to the order sheet; special customer parts are ordered separately and marked with the job number.",
+    "updated": "2026-03-10T15:10:00Z"
+  },
+  {
+    "key": "n161",
+    "title": "Choir rehearsal time",
+    "tags": [
+      "choir",
+      "rehearsal",
+      "schedule"
+    ],
+    "body": "The youth choir rehearses on Tuesdays from 17:30 to 19:00 in the Hillcrest Hall side room. Singers arrive ten minutes early to sign the attendance sheet and collect their folders. The room is booked until 19:30, which allows time to put chairs away. The director sends the music plan by Sunday evening. Any singer who cannot attend should tell the section leader before Monday.",
+    "updated": "2025-09-09T09:00:00Z",
+    "superseded_by": "n073"
+  },
+  {
+    "key": "n162",
+    "title": "Cotton handling gloves supplier",
+    "tags": [
+      "museum",
+      "gloves",
+      "supplier"
+    ],
+    "body": "The museum buys white cotton handling gloves from Halden Conservation Supplies. The standard order is six packs of twelve pairs, placed when the store cupboard falls below two packs. Gloves are kept in the cabinet beside the collection table and washed in the small mesh bag at 30 degrees. Torn or stained gloves are discarded. The curator prefers the seamless style for inspecting metal objects.",
+    "updated": "2026-06-07T13:30:00Z"
+  },
+  {
+    "key": "n163",
+    "title": "Venue cost for screenings",
+    "tags": [
+      "film-society",
+      "venue",
+      "cost"
+    ],
+    "body": "The film society books the Northfield Community Hall for 70 pounds per screening. The fee covers the main room, the projection booth, and the small kitchen. The caretaker opens the building at 18:00 and expects the hall to be cleared by 23:00. Any extra cleaning caused by spillages is charged separately. The treasurer pays the invoice at the end of each month from the society account.",
+    "updated": "2026-03-20T11:00:00Z"
+  },
+  {
+    "key": "n164",
+    "title": "Workshop booking via CycleSlot",
+    "tags": [
+      "bicycle",
+      "booking",
+      "appointments"
+    ],
+    "body": "Customers can now book repairs online through CycleSlot. The site shows available forty-five-minute slots and asks for a 50 percent deposit, which is taken off the final bill. Phone bookings are still accepted during opening hours, and staff enter them into CycleSlot. Jobs waiting on parts are placed on a hold status rather than given a workshop slot. The mechanic checks the next day's bookings each afternoon.",
+    "updated": "2026-03-18T12:15:00Z"
+  },
+  {
+    "key": "n165",
+    "title": "Weekend opening hours",
+    "tags": [
+      "bicycle",
+      "hours",
+      "weekend"
+    ],
+    "body": "Opal Bicycle Workshop opens from 09:00 to 16:00 on Saturday and from 10:00 to 14:00 on Sunday. Workshop repairs are accepted on Saturday until 14:00, and Sunday is limited to quick adjustments and sales. The shop is closed on public holidays. The same hours apply throughout the year, except during the winter sale when Sunday trading may finish at 16:00. The sign is updated on the door each season.",
+    "updated": "2026-01-12T16:20:00Z"
+  },
+  {
+    "key": "n166",
+    "title": "Vaccine fridge temperature range",
+    "tags": [
+      "veterinary",
+      "fridge",
+      "temperature"
+    ],
+    "body": "The vaccine fridge must be kept between 2 and 8 degrees Celsius. A nurse checks the digital display at 08:00 and 17:00 and records the reading on the paper chart. If the temperature falls outside the range, move the vaccines to the backup fridge only after calling the practice manager. The fridge is defrosted every December. The paper charts are kept for two years.",
+    "updated": "2025-11-03T08:00:00Z",
+    "superseded_by": "n138"
+  },
+  {
+    "key": "n167",
+    "title": "House boiler service (Bramwell Heating)",
+    "tags": [
+      "home",
+      "boiler",
+      "contractor"
+    ],
+    "body": "Harrow Boilers was replaced by Bramwell Heating in 2026. Bramwell services the boiler each September and changes the system filter on the same visit. The annual cost is 110 pounds, including the filter. The engineer texts the owner a reminder two weeks before the first available slot. The service report goes in the blue utilities folder. Out-of-hours faults go to Bramwell's duty line, with the contract number on the fridge.",
+    "updated": "2026-09-04T10:30:00Z"
+  },
+  {
+    "key": "n168",
+    "title": "Wholesale bread order cut-off (current)",
+    "tags": [
+      "bakery",
+      "wholesale",
+      "orders"
+    ],
+    "body": "Wholesale orders now close at 09:00 on Friday for delivery on Tuesday. Customers send orders to the wholesale inbox; Priya reconciles them with the Friday production plan at 10:00. Anything received after the cut-off goes onto the following week's list unless the shop manager approves a small top-up batch. Deliveries use the Tuesday morning van route.",
+    "updated": "2026-02-20T11:30:00Z"
+  },
+  {
+    "key": "n169",
+    "title": "Auto-belay equipment inspection",
+    "tags": [
+      "climbing",
+      "equipment",
+      "inspection"
+    ],
+    "body": "Beck & Harlow inspect the gym's five auto-belay units every Thursday morning before opening. The technician checks the braking mechanism, webbing condition, and mounting bolts, then leaves a signed sticker on each unit. Any unit with an unreadable or expired sticker must be roped off immediately. The inspection certificate is kept in the office safety folder for three years.",
+    "updated": "2026-05-14T08:00:00Z"
+  },
+  {
+    "key": "n170",
+    "title": "Lane entrance keypad code",
+    "tags": [
+      "climbing",
+      "access",
+      "keypad"
+    ],
+    "body": "The side entrance on Quarry Lane has a keypad for staff and members arriving outside reception hours. The code is 4178 followed by the hash key. Staff must not share it by message or write it on a route card. The manager changes the code whenever a staff member leaves. The door locks automatically after fifteen seconds.",
+    "updated": "2026-06-03T18:00:00Z"
+  },
+  {
+    "key": "n171",
+    "title": "Laundry room door code (current)",
+    "tags": [
+      "apartments",
+      "access",
+      "keypad"
+    ],
+    "body": "The Cedar Court laundry room keypad code is now 7316 followed by the star key. The caretaker changed it on 1 July 2026 after a fob was reported missing. Residents were sent the new code by the building notice and should not share it with visitors. The laundry room door remains locked at all times, and the code will be reviewed again in January.",
+    "updated": "2026-07-01T09:00:00Z"
+  },
+  {
+    "key": "n172",
+    "title": "Competition entry fee",
+    "tags": [
+      "robotics",
+      "competition",
+      "fees"
+    ],
+    "body": "The regional robotics competition charges 45 pounds per team for entry. The team captain registers online and gives the receipt to the treasurer for reimbursement. The fee covers two drivers and one coach, with lunch included. Extra family members buy visitor tickets at the door. Entry closes two weeks before the event, and the club does not refund a team that withdraws after registration.",
+    "updated": "2026-02-13T12:00:00Z"
+  },
+  {
+    "key": "n173",
+    "title": "Film society membership fee",
+    "tags": [
+      "film-society",
+      "membership",
+      "fees"
+    ],
+    "body": "Annual membership at Northfield Film Society costs 25 pounds, or 15 pounds for students and anyone under 21. Members receive a printed season card and can book priority seats for Saturday screenings. Guests may attend one screening for 8 pounds on the door, but the society encourages them to join after their first visit. The season runs from September to June, and renewal forms are available at the front desk.",
+    "updated": "2026-07-02T10:15:00Z"
+  },
+  {
+    "key": "n174",
+    "title": "Oat milk delivery and order size",
+    "tags": [
+      "cafe",
+      "supplier",
+      "oat-milk"
+    ],
+    "body": "Oat milk is ordered from Oakhill Wholesale. Deliveries arrive Tuesday and Friday mornings. The usual standing order is eleven one-litre cartons, rising to fifteen cartons when a weekend event is booked. Bar staff check the date codes and put older cartons at the front of the fridge. The account is held under the café manager's name.",
+    "updated": "2026-03-18T07:30:00Z"
+  },
+  {
+    "key": "n175",
+    "title": "Production release window (Wednesday)",
+    "tags": [
+      "analytics",
+      "releases",
+      "deployment"
+    ],
+    "body": "Production releases now go out on Wednesday at 10:00. The release owner runs the test suite, tags the build, and monitors the dashboard for one hour. Thursdays are a change freeze for the customer portal unless an incident fix is approved by the platform lead. Teams submit changes by Tuesday 15:00 so the checklist can be reviewed. Emergency fixes still follow the incident procedure.",
+    "updated": "2026-04-15T11:00:00Z"
+  },
+  {
+    "key": "n176",
+    "title": "Treatment room chair upholstery",
+    "tags": [
+      "dental",
+      "treatment-room",
+      "equipment"
+    ],
+    "body": "The dental chair in treatment room 2 has a small tear on the headrest upholstery. The practice ordered a replacement cover from Northfield Dental Supplies, and the technician is due to fit it on the next Friday training day. Until then, the chair is wiped with the approved surface cleaner after each patient. If the tear grows, room 2 should be taken out of use and patients moved to room 1.",
+    "updated": "2026-04-20T16:00:00Z"
+  },
+  {
+    "key": "n177",
+    "title": "Wholesale bread order cut-off",
+    "tags": [
+      "bakery",
+      "wholesale",
+      "orders"
+    ],
+    "body": "Wholesale customers must place their bread order by Thursday at noon for delivery on Monday. Emma compiles the order sheet from emails and the phone answering machine, then gives the totals to the night baker before 16:00 on Thursday. Late additions are accepted only if the customer collects them from the counter after 14:00 on Monday.",
+    "updated": "2025-01-15T10:00:00Z",
+    "superseded_by": "n168"
+  },
+  {
+    "key": "n178",
+    "title": "Locker key deposit",
+    "tags": [
+      "pool",
+      "lockers",
+      "deposit"
+    ],
+    "body": "Swimmers who borrow a locker key leave a 5 pound deposit at the front desk. The deposit is returned when the key is handed back and the locker is emptied before leaving. Lost keys forfeit the deposit, and the desk records the locker number so the lock can be replaced. Lockers are cleared at closing each night. Staff should not accept personal items as security instead of cash.",
+    "updated": "2026-06-14T16:00:00Z"
+  },
+  {
+    "key": "n179",
+    "title": "Fernway domain renewal",
+    "tags": [
+      "analytics",
+      "domain",
+      "website"
+    ],
+    "body": "The fernway-analytics.example domain is registered with CloudRegistrar and renews on 22 March each year. The billing contact is the operations lead, and the platform lead holds the registrar login and recovery codes in the team vault. A reminder appears in the shared calendar thirty days before expiry. The company also owns the matching .net domain and keeps it on automatic renewal.",
+    "updated": "2026-02-25T09:30:00Z"
+  },
+  {
+    "key": "n180",
+    "title": "On-call rotation (two-person daily rota)",
+    "tags": [
+      "analytics",
+      "on-call",
+      "staffing"
+    ],
+    "body": "The on-call rota now assigns two engineers each day, a primary and a secondary, from 08:00 to 20:00. Alerts page the primary first and the secondary after ten minutes. Overnight incidents go to the outsourced duty desk, which escalates to the day's primary after 06:00. The rota is published in RotaBoard every Thursday, and swaps need the platform lead's approval the day before.",
+    "updated": "2026-06-02T12:00:00Z"
+  }
+]

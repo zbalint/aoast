@@ -1,0 +1,1282 @@
+[
+  {
+    "id": "q092",
+    "rewrites": [
+      "current wholesale bread order cutoff time and drop-off schedule",
+      "trade bakery loaf ordering deadline and dispatch days"
+    ],
+    "retry": "wholesale bread"
+  },
+  {
+    "id": "q012",
+    "rewrites": [
+      "Fernway previous cloud backup timing prior to 2026 update",
+      "old Fernway off-site snapshot frequency before 2026"
+    ],
+    "retry": "Fernway backup"
+  },
+  {
+    "id": "q085",
+    "rewrites": [
+      "Cedar Court former shared boiler maintenance contractor and schedule",
+      "previous heating engineer and service interval for Cedar Court boiler"
+    ],
+    "retry": "Cedar boiler"
+  },
+  {
+    "id": "q098",
+    "rewrites": [
+      "museum old timed entry ticketing system prior to Tandem Tickets",
+      "previous museum admission slot booking process before Tandem"
+    ],
+    "retry": "timed tickets"
+  },
+  {
+    "id": "q123",
+    "rewrites": [
+      "Opal Bicycle Workshop electric bike battery replacement price",
+      "cost to fit a new e-bike battery at Opal"
+    ],
+    "retry": "Opal battery"
+  },
+  {
+    "id": "q144",
+    "rewrites": [
+      "Tidewater Robotics Club staff advisor name",
+      "who mentors Tidewater Robotics faculty sponsor"
+    ],
+    "retry": "Tidewater mentor"
+  },
+  {
+    "id": "q033",
+    "rewrites": [
+      "radio station audio library current backup procedure",
+      "where music archive copies are stored today"
+    ],
+    "retry": "music backup"
+  },
+  {
+    "id": "q031",
+    "rewrites": [
+      "owner sister birth date celebration day",
+      "what date is my sister's birthday"
+    ],
+    "retry": "sister birthday"
+  },
+  {
+    "id": "q001",
+    "rewrites": [
+      "Cedar Court annual fire safety inspection company",
+      "contractor doing yearly fire assessment at Cedar Court"
+    ],
+    "retry": "Cedar fire"
+  },
+  {
+    "id": "q053",
+    "rewrites": [
+      "Linden Community Radio yearly studio insurance cost",
+      "annual insurance premium for Linden studio"
+    ],
+    "retry": "Linden insurance"
+  },
+  {
+    "id": "q019",
+    "rewrites": [
+      "new oak timber moisture meter target before sawing and wet wood action",
+      "expected dryness reading for delivered oak board plus damp procedure"
+    ],
+    "retry": "oak moisture"
+  },
+  {
+    "id": "q084",
+    "rewrites": [
+      "Copperleaf Furniture Studio Instagram account username",
+      "Copperleaf social media IG handle"
+    ],
+    "retry": "Copperleaf Instagram"
+  },
+  {
+    "id": "q122",
+    "rewrites": [
+      "Sunflower Nursery March 2026 snack rules revision and banned items",
+      "nursery updated snack guidance March 2026 prohibited foods"
+    ],
+    "retry": "Sunflower snack"
+  },
+  {
+    "id": "q117",
+    "rewrites": [
+      "spare house key holder neighbour and backup key hiding place",
+      "emergency lockout contact next door and second key location"
+    ],
+    "retry": "spare key"
+  },
+  {
+    "id": "q021",
+    "rewrites": [
+      "pool water test frequency before May 2026 versus current schedule",
+      "old and new pool chemistry checking intervals"
+    ],
+    "retry": "pool testing"
+  },
+  {
+    "id": "q062",
+    "rewrites": [
+      "Harborview Kayak Club yearly dues subscription price",
+      "annual club fee cost at Harborview kayaks"
+    ],
+    "retry": "Harborview fee"
+  },
+  {
+    "id": "q096",
+    "rewrites": [
+      "building elevator inspection contractor and visit frequency",
+      "company servicing apartment lifts and check interval"
+    ],
+    "retry": "lift inspection"
+  },
+  {
+    "id": "q104",
+    "rewrites": [
+      "Copperleaf walnut timber order shipping wait time",
+      "turnaround time for walnut board deliveries to Copperleaf"
+    ],
+    "retry": "walnut lead"
+  },
+  {
+    "id": "q022",
+    "rewrites": [
+      "egg allergen menu reference guide and update process for staff",
+      "checking safe options for egg-intolerant guests and keeping list accurate"
+    ],
+    "retry": "egg allergy"
+  },
+  {
+    "id": "q157",
+    "rewrites": [
+      "Opal Bicycle Workshop reservation platform and upfront deposit amount",
+      "web booking app used by Opal bike shop and booking fee"
+    ],
+    "retry": "Opal booking"
+  },
+  {
+    "id": "q118",
+    "rewrites": [
+      "Quarry Lane staff side door entry code after hours",
+      "keypad PIN for Quarry Lane side gate outside opening times"
+    ],
+    "retry": "Quarry entrance"
+  },
+  {
+    "id": "q108",
+    "rewrites": [
+      "Harborview Kayak Club away trip shuttle company and bus capacity",
+      "minibus hire firm and seating count for Harborview travel"
+    ],
+    "retry": "Harborview minibus"
+  },
+  {
+    "id": "q069",
+    "rewrites": [
+      "Alder Street Bakery office safe lock combination",
+      "code for the safe at Alder Street Bakery"
+    ],
+    "retry": "bakery safe"
+  },
+  {
+    "id": "q130",
+    "rewrites": [
+      "museum volunteer onboarding training steps and follow-up process",
+      "new volunteer orientation agenda and next stage afterwards"
+    ],
+    "retry": "volunteer induction"
+  },
+  {
+    "id": "q030",
+    "rewrites": [
+      "Sunflower Nursery main door entry PIN right now",
+      "latest front entrance keypad number for Sunflower"
+    ],
+    "retry": "Sunflower keypad"
+  },
+  {
+    "id": "q013",
+    "rewrites": [
+      "radio volunteer interview audio editing software and export format",
+      "app for cutting radio interviews and saving final files"
+    ],
+    "retry": "edit interviews"
+  },
+  {
+    "id": "q029",
+    "rewrites": [
+      "youth choir current practice day time and location",
+      "where and when the choir holds rehearsals now"
+    ],
+    "retry": "choir rehearsal"
+  },
+  {
+    "id": "q005",
+    "rewrites": [
+      "Copperleaf wood finish vendor before August 2026 and new supplier",
+      "previous and current coatings supplier for Copperleaf"
+    ],
+    "retry": "Copperleaf finishes"
+  },
+  {
+    "id": "q070",
+    "rewrites": [
+      "Bluebell House old reservation site and former breakfast times pre-2026",
+      "earlier booking channel and morning meal hours at Bluebell before 2026"
+    ],
+    "retry": "Bluebell breakfast"
+  },
+  {
+    "id": "q134",
+    "rewrites": [
+      "Bluebell House yearly fire safety inspector company",
+      "contractor performing annual fire risk check at Bluebell"
+    ],
+    "retry": "Bluebell fire"
+  },
+  {
+    "id": "q034",
+    "rewrites": [
+      "bike workshop inventory count for rim and disc brake pads",
+      "target minimum stock of bicycle brake pads"
+    ],
+    "retry": "brake pads"
+  },
+  {
+    "id": "q152",
+    "rewrites": [
+      "dental clinic training closure dates and session agenda",
+      "when dentist shuts for team CPD and subjects taught"
+    ],
+    "retry": "staff development"
+  },
+  {
+    "id": "q017",
+    "rewrites": [
+      "Maple and Main vet clinic preferred dog food brand for grown Labradors",
+      "recommended adult Labrador diet brand from Maple & Main"
+    ],
+    "retry": "Labrador food"
+  },
+  {
+    "id": "q102",
+    "rewrites": [
+      "robotics club old 3D print parameters before thermistor change",
+      "previous printer settings prior to swapping the thermistor"
+    ],
+    "retry": "thermistor settings"
+  },
+  {
+    "id": "q004",
+    "rewrites": [
+      "Cedar Court window cleaning frequency and service vendor",
+      "who washes Cedar Court windows and schedule interval"
+    ],
+    "retry": "Cedar windows"
+  },
+  {
+    "id": "q046",
+    "rewrites": [
+      "current method for volunteers to book broadcast studio slots",
+      "how radio presenters schedule studio time today"
+    ],
+    "retry": "studio booking"
+  },
+  {
+    "id": "q094",
+    "rewrites": [
+      "total bedroom count at Bluebell House",
+      "number of guest rooms available in Bluebell"
+    ],
+    "retry": "Bluebell rooms"
+  },
+  {
+    "id": "q093",
+    "rewrites": [
+      "live broadcast fire alarm presenter protocol and assembly point",
+      "evacuation steps on air and muster area for radio fire"
+    ],
+    "retry": "assembly point"
+  },
+  {
+    "id": "q071",
+    "rewrites": [
+      "Bramble and Birch Cafe power provider and electricity plan",
+      "utility company and tariff supplying cafe electric"
+    ],
+    "retry": "electricity tariff"
+  },
+  {
+    "id": "q063",
+    "rewrites": [
+      "Pine Ridge Museum archive climate control temp and RH changes March 2026",
+      "museum store room environmental setpoints updated March 2026"
+    ],
+    "retry": "museum humidity"
+  },
+  {
+    "id": "q036",
+    "rewrites": [
+      "Bluebell House room price per night",
+      "standard overnight guest tariff at Bluebell"
+    ],
+    "retry": "Bluebell rate"
+  },
+  {
+    "id": "q087",
+    "rewrites": [
+      "Clearwater Community Pool main basin winter heating target",
+      "cold season water temp in Clearwater main pool"
+    ],
+    "retry": "pool temperature"
+  },
+  {
+    "id": "q079",
+    "rewrites": [
+      "Northfield hall subwoofer setting for bass rumble and authorised operator",
+      "bass speaker level causing seat vibration and who can change it"
+    ],
+    "retry": "Northfield bass"
+  },
+  {
+    "id": "q124",
+    "rewrites": [
+      "Harborview Kayak Club boat trailer insurance company",
+      "policy provider covering Harborview kayak trailer"
+    ],
+    "retry": "trailer insurer"
+  },
+  {
+    "id": "q100",
+    "rewrites": [
+      "overnight bike repair loaner cycle agreement and duration limit",
+      "courtesy bicycle borrowing form and maximum loan period"
+    ],
+    "retry": "loaner bike"
+  },
+  {
+    "id": "q103",
+    "rewrites": [
+      "current veterinary clinic client appointment notification method",
+      "how the vet sends visit reminders today"
+    ],
+    "retry": "vet reminders"
+  },
+  {
+    "id": "q149",
+    "rewrites": [
+      "Alder Street Bakery card payment provider and per-sale fee",
+      "POS card processor and transaction charge at Alder bakery"
+    ],
+    "retry": "bakery card"
+  },
+  {
+    "id": "q072",
+    "rewrites": [
+      "Cedar Court building insurance provider",
+      "firm underwriting Cedar Court block policy"
+    ],
+    "retry": "Cedar insurance"
+  },
+  {
+    "id": "q139",
+    "rewrites": [
+      "Cedar Court Sunday night stairwell leak emergency plumber contact",
+      "out-of-hours water escape who caretaker calls first"
+    ],
+    "retry": "stairwell leak"
+  },
+  {
+    "id": "q158",
+    "rewrites": [
+      "Northfield Film Society active paying member count",
+      "total current subscribers at Northfield cinema club"
+    ],
+    "retry": "Northfield members"
+  },
+  {
+    "id": "q040",
+    "rewrites": [
+      "Fernway Analytics payroll processor and pension provider",
+      "outsourced firm managing Fernway staff pay and pensions"
+    ],
+    "retry": "Fernway payroll"
+  },
+  {
+    "id": "q095",
+    "rewrites": [
+      "beginner climbing intro class name fee and group size cap",
+      "taster bouldering session cost and max participant spots"
+    ],
+    "retry": "climbing course"
+  },
+  {
+    "id": "q148",
+    "rewrites": [
+      "former kayak launch permit method before QR season pass plates",
+      "old system allowing club boats on water prior to QR tags"
+    ],
+    "retry": "launch permit"
+  },
+  {
+    "id": "q025",
+    "rewrites": [
+      "museum handling gloves storage location and vendor for silver items",
+      "where clean artifact gloves live and their supplier"
+    ],
+    "retry": "museum gloves"
+  },
+  {
+    "id": "q142",
+    "rewrites": [
+      "Maple and Main vet out-of-hours urgent phone line",
+      "emergency contact number for Maple & Main after closing"
+    ],
+    "retry": "vet emergency"
+  },
+  {
+    "id": "q056",
+    "rewrites": [
+      "Fernway external contractor laptop security rules and onboarding checks",
+      "requirements for third-party devices connecting to Fernway IT"
+    ],
+    "retry": "contractor laptop"
+  },
+  {
+    "id": "q077",
+    "rewrites": [
+      "Tidewater Robotics Club contest squad name",
+      "what is the Tidewater competing robotics team called"
+    ],
+    "retry": "competition team"
+  },
+  {
+    "id": "q061",
+    "rewrites": [
+      "owner passport expiry date and renewal checklist steps",
+      "when passport runs out and what to prepare to renew"
+    ],
+    "retry": "passport expiry"
+  },
+  {
+    "id": "q101",
+    "rewrites": [
+      "climbing gym current membership tiers and monthly pricing",
+      "available subscription plans and rates at the climbing wall"
+    ],
+    "retry": "climbing membership"
+  },
+  {
+    "id": "q054",
+    "rewrites": [
+      "Maple and Main vaccine refrigerator allowed temp band and check frequency",
+      "current veterinary fridge storage range and monitoring schedule"
+    ],
+    "retry": "vaccine fridge"
+  },
+  {
+    "id": "q112",
+    "rewrites": [
+      "current dental clinic patient appointment reminder system",
+      "how Eastgate dentist notifies patients before visits now"
+    ],
+    "retry": "dental reminders"
+  },
+  {
+    "id": "q067",
+    "rewrites": [
+      "robotics club old meeting location versus new venue after move",
+      "previous and current room where robotics group meets"
+    ],
+    "retry": "robotics venue"
+  },
+  {
+    "id": "q073",
+    "rewrites": [
+      "Pine Ridge Museum current ticket reservation and entry scan process",
+      "how visitors book and validate museum admission today"
+    ],
+    "retry": "museum tickets"
+  },
+  {
+    "id": "q154",
+    "rewrites": [
+      "old refrigerator temperature limits and manual logs prior to ColdTag",
+      "previous fridge temp compliance routine before ColdTag sensors"
+    ],
+    "retry": "ColdTag sensors"
+  },
+  {
+    "id": "q047",
+    "rewrites": [
+      "owner vehicle license plate number",
+      "car reg mark details"
+    ],
+    "retry": "car registration"
+  },
+  {
+    "id": "q045",
+    "rewrites": [
+      "Bramble and Birch main refrigerator and pastry cabinet temp limits",
+      "permitted temperature range for cafe fridge and cake chiller"
+    ],
+    "retry": "cake display"
+  },
+  {
+    "id": "q111",
+    "rewrites": [
+      "Pine Ridge Museum Sunday opening hours",
+      "what time museum doors open on Sunday"
+    ],
+    "retry": "museum Sunday"
+  },
+  {
+    "id": "q083",
+    "rewrites": [
+      "Pine Ridge Museum lecture hall projector bulb model",
+      "lamp type installed in museum lecture room projector"
+    ],
+    "retry": "lecture projector"
+  },
+  {
+    "id": "q011",
+    "rewrites": [
+      "Cinder and Sage biodegradable takeaway packaging vendor and shipping process",
+      "compostable container supplier and delivery routine for Cinder & Sage"
+    ],
+    "retry": "compostable packaging"
+  },
+  {
+    "id": "q074",
+    "rewrites": [
+      "Northfield Film Society projector spare bulb part number",
+      "type of lamp needed for Northfield cinema projector"
+    ],
+    "retry": "film projector"
+  },
+  {
+    "id": "q127",
+    "rewrites": [
+      "previous way the audio library was backed up before current setup",
+      "old music archive backup procedure"
+    ],
+    "retry": "earlier backup"
+  },
+  {
+    "id": "q028",
+    "rewrites": [
+      "Bluebell House booking site partner and commission fee percentage",
+      "reservation platform used by Bluebell and its cut"
+    ],
+    "retry": "Bluebell commission"
+  },
+  {
+    "id": "q107",
+    "rewrites": [
+      "Pine Ridge Museum cafe food menu items",
+      "what meals and snacks museum coffee shop offers"
+    ],
+    "retry": "museum cafe"
+  },
+  {
+    "id": "q145",
+    "rewrites": [
+      "Bluebell House property and contents insurance firm and renewal date",
+      "buildings insurer and annual policy expiry for Bluebell"
+    ],
+    "retry": "Bluebell insurer"
+  },
+  {
+    "id": "q136",
+    "rewrites": [
+      "former boiler servicing company pre-2026 and current contractor",
+      "who maintained the house boiler before 2026 versus today"
+    ],
+    "retry": "house boiler"
+  },
+  {
+    "id": "q048",
+    "rewrites": [
+      "Fernway current prod deployment schedule and code freeze window",
+      "live release timing and freeze rules at Fernway now"
+    ],
+    "retry": "Fernway releases"
+  },
+  {
+    "id": "q090",
+    "rewrites": [
+      "Bluebell House Room 2 current door PIN",
+      "seasonal access keypad number for Room 2 at Bluebell"
+    ],
+    "retry": "Room 2"
+  },
+  {
+    "id": "q051",
+    "rewrites": [
+      "boathouse throw line quantity and drying storage spot after paddling",
+      "required count of rescue ropes and where they are kept"
+    ],
+    "retry": "rescue ropes"
+  },
+  {
+    "id": "q160",
+    "rewrites": [
+      "Fernway current client data backup process",
+      "how customer records are currently archived at Fernway"
+    ],
+    "retry": "customer backup"
+  },
+  {
+    "id": "q128",
+    "rewrites": [
+      "previous studio reservation process prior to AirSlot",
+      "how broadcast rooms were scheduled before AirSlot launch"
+    ],
+    "retry": "AirSlot"
+  },
+  {
+    "id": "q076",
+    "rewrites": [
+      "kayak club buoyancy aid inspection schedule and test method",
+      "how often lifejackets are safety checked and procedure"
+    ],
+    "retry": "lifejackets"
+  },
+  {
+    "id": "q137",
+    "rewrites": [
+      "cafe previous loyalty reward card before switching to app",
+      "old customer points offer prior to mobile app"
+    ],
+    "retry": "loyalty app"
+  },
+  {
+    "id": "q081",
+    "rewrites": [
+      "veterinary clinic waiting room music licence and staff guidelines",
+      "background audio licensing rules for vet reception area"
+    ],
+    "retry": "music licensing"
+  },
+  {
+    "id": "q002",
+    "rewrites": [
+      "Fernway Analytics old on-call rotation versus new daily schedule",
+      "changes to Fernway incident cover from previous setup to current rota"
+    ],
+    "retry": "Fernway rota"
+  },
+  {
+    "id": "q131",
+    "rewrites": [
+      "Bluebell House linen cleaning vendor and collection mornings",
+      "laundry service supplier for Bluebell bedding and towels schedule"
+    ],
+    "retry": "Bluebell laundry"
+  },
+  {
+    "id": "q129",
+    "rewrites": [
+      "current marine VHF channels for kayak trips and radio check timing",
+      "which VHF frequency club paddles use now and when checks happen"
+    ],
+    "retry": "VHF channels"
+  },
+  {
+    "id": "q155",
+    "rewrites": [
+      "climbing gym lost property policy and retention period",
+      "how long left gear is kept before disposal at climbing centre"
+    ],
+    "retry": "lost property"
+  },
+  {
+    "id": "q115",
+    "rewrites": [
+      "Fernway Analytics evening cleaning staff arrival time",
+      "when the office cleaner gets in at Fernway"
+    ],
+    "retry": "office cleaner"
+  },
+  {
+    "id": "q024",
+    "rewrites": [
+      "Hillcrest Youth Choir conductor full name",
+      "who directs Hillcrest choir"
+    ],
+    "retry": "Hillcrest director"
+  },
+  {
+    "id": "q153",
+    "rewrites": [
+      "bakery emergency bread flour supplier and delivery days",
+      "who brings flour to the bakery and weekly drop schedule"
+    ],
+    "retry": "bread flour"
+  },
+  {
+    "id": "q057",
+    "rewrites": [
+      "Harborview Kayak Club boat rack allocation before July 2026 and now",
+      "old versus current storage slot assignment at Harborview"
+    ],
+    "retry": "rack slots"
+  },
+  {
+    "id": "q009",
+    "rewrites": [
+      "Fernway old prod deployment window and sign-off process",
+      "previous production release timing and approval rules at Fernway"
+    ],
+    "retry": "approval window"
+  },
+  {
+    "id": "q032",
+    "rewrites": [
+      "Quarry Lane Thursday morning route setting routine and auto-belay inspector",
+      "current Thursday wall reset schedule and who checks auto-belays"
+    ],
+    "retry": "auto belay"
+  },
+  {
+    "id": "q041",
+    "rewrites": [
+      "Eastgate Dental surgery 1 chair make and model",
+      "which dental chair unit is in room 1 at Eastgate"
+    ],
+    "retry": "dental chair"
+  },
+  {
+    "id": "q065",
+    "rewrites": [
+      "robotics regional competition entry fee and expense claim process",
+      "how much the contest costs and club reimbursement steps"
+    ],
+    "retry": "regional contest"
+  },
+  {
+    "id": "q023",
+    "rewrites": [
+      "Northfield Film Society screening licensing before CinePermit versus now",
+      "former film licence issuer and current setup after CinePermit"
+    ],
+    "retry": "CinePermit"
+  },
+  {
+    "id": "q068",
+    "rewrites": [
+      "dental clinic previous reminder process prior to SmileText",
+      "how Eastgate notified patients before adopting SmileText"
+    ],
+    "retry": "SmileText"
+  },
+  {
+    "id": "q141",
+    "rewrites": [
+      "Quarry Lane climbing gym property owner name",
+      "who is the landlord for Quarry Lane building"
+    ],
+    "retry": "Quarry landlord"
+  },
+  {
+    "id": "q109",
+    "rewrites": [
+      "Saturday emergency dental cover for facial swelling and triage priority",
+      "weekend urgent patient arrangement and priority criteria"
+    ],
+    "retry": "facial swelling"
+  },
+  {
+    "id": "q060",
+    "rewrites": [
+      "old bakery sourdough starter feeding schedule before change",
+      "previous routine for refreshing sourdough levain"
+    ],
+    "retry": "sourdough starter"
+  },
+  {
+    "id": "q088",
+    "rewrites": [
+      "Sunflower Nursery morning opening hour",
+      "what time doors open at Sunflower Nursery"
+    ],
+    "retry": "Sunflower open"
+  },
+  {
+    "id": "q007",
+    "rewrites": [
+      "museum current audio guide handset total and stocktake method",
+      "how many audio guides exist today and counting routine"
+    ],
+    "retry": "audio guides"
+  },
+  {
+    "id": "q097",
+    "rewrites": [
+      "climbing gym old membership fees prior to 2026 update",
+      "previous pricing for climbing centre subscriptions before 2026"
+    ],
+    "retry": "climbing prices"
+  },
+  {
+    "id": "q147",
+    "rewrites": [
+      "cafe weekday outdoor patio hours now and recorded music licence",
+      "current patio opening times and which licence covers music"
+    ],
+    "retry": "patio service"
+  },
+  {
+    "id": "q064",
+    "rewrites": [
+      "owner car insurance provider renewal date and yearly cost",
+      "who covers the vehicle annual premium and policy expiry"
+    ],
+    "retry": "car insurance"
+  },
+  {
+    "id": "q091",
+    "rewrites": [
+      "pool locker key deposit requirement and return deadline",
+      "what swimmers hand over for a locker key and when given back"
+    ],
+    "retry": "locker key"
+  },
+  {
+    "id": "q027",
+    "rewrites": [
+      "Bluebell House Sunday breakfast times and early checkout food option",
+      "late morning serving hours on Sunday plus breakfast for early leavers"
+    ],
+    "retry": "Sunday breakfast"
+  },
+  {
+    "id": "q146",
+    "rewrites": [
+      "youth choir old spring concert hall versus 2026 venue",
+      "previous location and 2026 venue for choir spring performance"
+    ],
+    "retry": "spring concert"
+  },
+  {
+    "id": "q035",
+    "rewrites": [
+      "bakery current sourdough starter feeding schedule",
+      "how staff maintain the sourdough levain now"
+    ],
+    "retry": "starter routine"
+  },
+  {
+    "id": "q159",
+    "rewrites": [
+      "Fernway Analytics primary domain registrar and expiry date",
+      "where Fernway main web domain is registered and renewal"
+    ],
+    "retry": "Fernway domain"
+  },
+  {
+    "id": "q082",
+    "rewrites": [
+      "vet controlled drug cabinet key holders and register log",
+      "locked painkiller access keys and sign-out record procedure"
+    ],
+    "retry": "controlled cabinet"
+  },
+  {
+    "id": "q116",
+    "rewrites": [
+      "Linden Community Radio broadcast transmitter wattage",
+      "output power in watts of Linden radio transmitter"
+    ],
+    "retry": "transmitter watts"
+  },
+  {
+    "id": "q156",
+    "rewrites": [
+      "nursery late pickup fee cutoff time and rate calculation",
+      "extra charge rule and start time for overdue child collection"
+    ],
+    "retry": "late collection"
+  },
+  {
+    "id": "q106",
+    "rewrites": [
+      "nursery old front entrance keypad number before spring change",
+      "previous door PIN prior to spring update"
+    ],
+    "retry": "spring code"
+  },
+  {
+    "id": "q099",
+    "rewrites": [
+      "furniture studio current dust extractor filter cleaning rule",
+      "latest procedure for clearing dust collector filter"
+    ],
+    "retry": "dust filter"
+  },
+  {
+    "id": "q049",
+    "rewrites": [
+      "Linden Community Radio web domain provider and yearly renewal date",
+      "who hosts Linden radio website domain and when it renews"
+    ],
+    "retry": "Linden domain"
+  },
+  {
+    "id": "q066",
+    "rewrites": [
+      "Cinder and Sage most popular menu dish",
+      "top selling meal at Cinder & Sage"
+    ],
+    "retry": "best seller"
+  },
+  {
+    "id": "q080",
+    "rewrites": [
+      "Bramble and Birch Cafe pest management vendor and visit schedule",
+      "who provides cafe pest control and how frequently"
+    ],
+    "retry": "pest control"
+  },
+  {
+    "id": "q151",
+    "rewrites": [
+      "museum former audio guide device count and previous check process",
+      "old inventory of audio guides and how they were tallied"
+    ],
+    "retry": "audio count"
+  },
+  {
+    "id": "q015",
+    "rewrites": [
+      "Clearwater Pool 2026 adult and family monthly subscription rate change",
+      "updated vs old membership fees for adults and families at Clearwater"
+    ],
+    "retry": "Clearwater membership"
+  },
+  {
+    "id": "q086",
+    "rewrites": [
+      "Cinder and Sage average daily delivery customer count",
+      "typical number of clients receiving orders per day"
+    ],
+    "retry": "daily deliveries"
+  },
+  {
+    "id": "q058",
+    "rewrites": [
+      "choir piano tuner name service frequency and building access",
+      "who services the piano how often and how they get inside"
+    ],
+    "retry": "piano tuner"
+  },
+  {
+    "id": "q120",
+    "rewrites": [
+      "Opal Bicycle Workshop introductory maintenance class name and price",
+      "cost and details of beginner bike repair workshop at Opal"
+    ],
+    "retry": "repair course"
+  },
+  {
+    "id": "q059",
+    "rewrites": [
+      "old dust extractor filter cleaning schedule and method",
+      "previous routine for emptying or cleaning extractor filter"
+    ],
+    "retry": "extractor filter"
+  },
+  {
+    "id": "q135",
+    "rewrites": [
+      "previous wholesale bread order cutoff and delivery day",
+      "former trade loaf ordering deadline and drop-off schedule"
+    ],
+    "retry": "bread deadline"
+  },
+  {
+    "id": "q008",
+    "rewrites": [
+      "Copperleaf client deposit requirement and final balance due date",
+      "upfront payment percentage and remainder timing for Copperleaf orders"
+    ],
+    "retry": "Copperleaf deposit"
+  },
+  {
+    "id": "q044",
+    "rewrites": [
+      "Cinder and Sage kitchen tenancy duration rent and break clause",
+      "lease term cost and exit options for current Cinder & Sage kitchen"
+    ],
+    "retry": "kitchen lease"
+  },
+  {
+    "id": "q121",
+    "rewrites": [
+      "Eastgate Dental old vs new autoclave validation test schedule",
+      "changes to dental steriliser validation frequency and routine"
+    ],
+    "retry": "autoclave validation"
+  },
+  {
+    "id": "q140",
+    "rewrites": [
+      "previous club VHF monitoring rule and radio check timing",
+      "old kayak procedure for listening on VHF and doing checks"
+    ],
+    "retry": "VHF radio"
+  },
+  {
+    "id": "q089",
+    "rewrites": [
+      "Cinder and Sage old van insurer pre-2026 versus new provider",
+      "previous and current fleet insurance firm for Cinder & Sage vans"
+    ],
+    "retry": "van insurer"
+  },
+  {
+    "id": "q020",
+    "rewrites": [
+      "Quarry Lane bouldering area max occupancy limit",
+      "capacity cap for climbers inside bouldering room"
+    ],
+    "retry": "bouldering room"
+  },
+  {
+    "id": "q143",
+    "rewrites": [
+      "Cedar Court current shared boiler contractor and visit frequency",
+      "heating engineer servicing Cedar Court boiler today and interval"
+    ],
+    "retry": "communal boiler"
+  },
+  {
+    "id": "q042",
+    "rewrites": [
+      "Hillcrest Youth Choir per-term member fee",
+      "how much singers pay each term in subscription dues"
+    ],
+    "retry": "term subscriptions"
+  },
+  {
+    "id": "q016",
+    "rewrites": [
+      "current kayak club boat launch permit process",
+      "how members register kayaks for launching nowadays"
+    ],
+    "retry": "kayak permit"
+  },
+  {
+    "id": "q018",
+    "rewrites": [
+      "club 3D printer current hotend and heated bed temp for grey filament",
+      "nozzle and build plate temperatures used for standard grey PLA now"
+    ],
+    "retry": "grey filament"
+  },
+  {
+    "id": "q075",
+    "rewrites": [
+      "Fernway alarm keypad disarm PIN and where current code is stored",
+      "stop beeping entry alarm code and location of latest number"
+    ],
+    "retry": "alarm keypad"
+  },
+  {
+    "id": "q113",
+    "rewrites": [
+      "Alder Street Bakery walk-in chiller temp range and check routine",
+      "allowed cold room temperatures and monitoring at Alder bakery"
+    ],
+    "retry": "walk-in fridge"
+  },
+  {
+    "id": "q133",
+    "rewrites": [
+      "home gas and electricity plan tariff name",
+      "energy tariff covering the owner's house utilities"
+    ],
+    "retry": "energy tariff"
+  },
+  {
+    "id": "q055",
+    "rewrites": [
+      "film society opening box office cash float and reconciliation steps",
+      "starting till cash amount and end-of-night balancing procedure"
+    ],
+    "retry": "box office"
+  },
+  {
+    "id": "q126",
+    "rewrites": [
+      "Hillcrest Youth Choir minibus operator name and seating capacity",
+      "coach hire firm and seat count for choir transport"
+    ],
+    "retry": "choir minibus"
+  },
+  {
+    "id": "q105",
+    "rewrites": [
+      "Monday yard perimeter escape check items and inspection log location",
+      "outdoor security check for gaps and where findings are written"
+    ],
+    "retry": "outdoor check"
+  },
+  {
+    "id": "q052",
+    "rewrites": [
+      "Sunflower Nursery baby room staff-to-child ratio",
+      "carer to toddler staffing ratio at Sunflower"
+    ],
+    "retry": "baby room"
+  },
+  {
+    "id": "q114",
+    "rewrites": [
+      "Opal Bicycle Workshop Feb 2026 hourly rate change and minimum fee",
+      "updated labour charge and minimum billing at Opal bike shop"
+    ],
+    "retry": "labour charge"
+  },
+  {
+    "id": "q003",
+    "rewrites": [
+      "Clearwater Community Pool yearly power bill cost",
+      "annual electric spend at Clearwater pool"
+    ],
+    "retry": "Clearwater electricity"
+  },
+  {
+    "id": "q050",
+    "rewrites": [
+      "Northfield Film Society typical movie duration length",
+      "average runtime of screened films at Northfield"
+    ],
+    "retry": "running time"
+  },
+  {
+    "id": "q038",
+    "rewrites": [
+      "cafe oat milk supplier delivery frequency and standard carton order",
+      "where oat milk is sourced how often and usual case quantity"
+    ],
+    "retry": "oat milk"
+  },
+  {
+    "id": "q150",
+    "rewrites": [
+      "Cinder and Sage allergen logging before MenuGuard and current system",
+      "old versus new allergen record management after MenuGuard"
+    ],
+    "retry": "MenuGuard"
+  },
+  {
+    "id": "q026",
+    "rewrites": [
+      "bakery deck ovens cleaning procedure and cracked stone action",
+      "how to clean the two deck ovens and report stone damage"
+    ],
+    "retry": "deck ovens"
+  },
+  {
+    "id": "q125",
+    "rewrites": [
+      "Bramble and Birch Cafe card payment fees and terminal setup",
+      "transaction charges and card reader terms at Bramble & Birch"
+    ],
+    "retry": "card reader"
+  },
+  {
+    "id": "q010",
+    "rewrites": [
+      "cafe current customer rewards program details",
+      "how the loyalty scheme operates now"
+    ],
+    "retry": "loyalty scheme"
+  },
+  {
+    "id": "q037",
+    "rewrites": [
+      "old appointment reminder method prior to ClinicPing",
+      "how notifications were delivered before ClinicPing launch"
+    ],
+    "retry": "ClinicPing"
+  },
+  {
+    "id": "q132",
+    "rewrites": [
+      "choir away trip parental consent form and what it authorises",
+      "permission slip parents sign for travel concerts and scope"
+    ],
+    "retry": "away concert"
+  },
+  {
+    "id": "q078",
+    "rewrites": [
+      "lifeguard first aid certificate renewal interval and lapse consequence",
+      "how often qualification must be refreshed and rule if expired"
+    ],
+    "retry": "lifeguard aid"
+  },
+  {
+    "id": "q014",
+    "rewrites": [
+      "Linden Community Radio original studio acoustic wall panels vs 2026",
+      "changes to Linden wall treatment from fit-out to 2026 upgrade"
+    ],
+    "retry": "wall treatment"
+  },
+  {
+    "id": "q006",
+    "rewrites": [
+      "choir previous practice day and time before update",
+      "old rehearsal slot prior to schedule change"
+    ],
+    "retry": "rehearsal time"
+  },
+  {
+    "id": "q110",
+    "rewrites": [
+      "Cedar Court laundry room current entry code",
+      "keypad PIN for Cedar Court laundry today"
+    ],
+    "retry": "laundry room"
+  },
+  {
+    "id": "q138",
+    "rewrites": [
+      "Cinder and Sage kitchen refrigerator current temp band and check routine",
+      "allowed fridge temperature limits and monitoring schedule now"
+    ],
+    "retry": "kitchen fridges"
+  },
+  {
+    "id": "q043",
+    "rewrites": [
+      "Eastgate Dental Practice lead dentist name",
+      "who is the head principal dentist at Eastgate"
+    ],
+    "retry": "principal dentist"
+  },
+  {
+    "id": "q119",
+    "rewrites": [
+      "soldering and cutting bench safety goggles rules upkeep and replacement",
+      "eye protection standard cleaning and swap criteria at workshop benches"
+    ],
+    "retry": "safety goggles"
+  },
+  {
+    "id": "q039",
+    "rewrites": [
+      "home broadband speed and price before versus current plan",
+      "old and new house internet bandwidth and monthly bill"
+    ],
+    "retry": "internet cost"
+  }
+]

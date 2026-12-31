@@ -1,0 +1,1485 @@
+[
+ {
+  "id": "q001",
+  "class": "cross-project",
+  "text": "Which safety firm performs Cedar Court's yearly fire risk assessment?",
+  "required": [
+   "n030"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q002",
+  "class": "multi-note",
+  "text": "How has Fernway Analytics' on-call staffing changed from its earlier arrangement to the current daily rota?",
+  "required": [
+   "n017",
+   "n180"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q003",
+  "class": "no-answer",
+  "text": "What is Clearwater Community Pool's annual electricity bill?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q004",
+  "class": "no-answer",
+  "text": "How often are Cedar Court's apartment windows cleaned, and which contractor does the work?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q005",
+  "class": "multi-note",
+  "text": "Who supplied Copperleaf's finishes before August 2026, and who supplies them now?",
+  "required": [
+   "n018",
+   "n132"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q006",
+  "class": "history",
+  "text": "What was the choir's rehearsal day and time before the schedule changed?",
+  "required": [
+   "n161"
+  ],
+  "secondary": [
+   "n073"
+  ]
+ },
+ {
+  "id": "q007",
+  "class": "current",
+  "text": "How many audio guide devices does the museum have now, and how are they counted?",
+  "required": [
+   "n128"
+  ],
+  "secondary": [
+   "n046"
+  ]
+ },
+ {
+  "id": "q008",
+  "class": "paraphrase",
+  "text": "What payment does Copperleaf require upfront from a client, and when is the remainder due?",
+  "required": [
+   "n076"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q009",
+  "class": "history",
+  "text": "What was Fernway's previous production release window and approval arrangement?",
+  "required": [
+   "n013"
+  ],
+  "secondary": [
+   "n175"
+  ]
+ },
+ {
+  "id": "q010",
+  "class": "current",
+  "text": "How does the café's customer loyalty scheme work these days?",
+  "required": [
+   "n042"
+  ],
+  "secondary": [
+   "n052"
+  ]
+ },
+ {
+  "id": "q011",
+  "class": "paraphrase",
+  "text": "Who supplies Cinder & Sage with compostable packaging, and how are deliveries handled?",
+  "required": [
+   "n028"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q012",
+  "class": "history",
+  "text": "What did Fernway's cloud backup schedule look like before the 2026 change?",
+  "required": [
+   "n098"
+  ],
+  "secondary": [
+   "n049"
+  ]
+ },
+ {
+  "id": "q013",
+  "class": "paraphrase",
+  "text": "Which program do radio volunteers use to edit interviews, and how are finished pieces exported?",
+  "required": [
+   "n081"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q014",
+  "class": "multi-note",
+  "text": "How did Linden Community Radio's studio wall treatment change between the original fit-out and the 2026 replacement?",
+  "required": [
+   "n130",
+   "n095"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q015",
+  "class": "multi-note",
+  "text": "How did Clearwater Pool's adult and family monthly membership prices change for 2026?",
+  "required": [
+   "n010",
+   "n146"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q016",
+  "class": "current",
+  "text": "How does the kayak club's launch permit work for its boats these days?",
+  "required": [
+   "n107"
+  ],
+  "secondary": [
+   "n157"
+  ]
+ },
+ {
+  "id": "q017",
+  "class": "no-answer",
+  "text": "Which brand of dog food does Maple & Main Veterinary Clinic recommend for adult Labradors?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q018",
+  "class": "current",
+  "text": "What nozzle and bed temperatures does the club's 3D printer use for standard grey filament now?",
+  "required": [
+   "n106"
+  ],
+  "secondary": [
+   "n136"
+  ]
+ },
+ {
+  "id": "q019",
+  "class": "implicit",
+  "text": "A freshly delivered oak board is about to be cut; what reading is expected, and what if it is damp?",
+  "required": [
+   "n079"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q020",
+  "class": "no-answer",
+  "text": "What is the maximum number of climbers allowed in Quarry Lane's bouldering room at one time?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q021",
+  "class": "multi-note",
+  "text": "How often was pool water tested before May 2026, and what testing routine applies now?",
+  "required": [
+   "n032",
+   "n110"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q022",
+  "class": "implicit",
+  "text": "A customer with an egg allergy asks what is safe; where should staff look, and how is that kept current?",
+  "required": [
+   "n077"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q023",
+  "class": "multi-note",
+  "text": "Who licensed Northfield Film Society screenings before CinePermit, and how are they licensed now?",
+  "required": [
+   "n050",
+   "n142"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q024",
+  "class": "no-answer",
+  "text": "What is the full name of Hillcrest Youth Choir's director?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q025",
+  "class": "implicit",
+  "text": "The curator needs clean hand coverings to examine a silver tray; where are they kept, and who supplies them?",
+  "required": [
+   "n162"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q026",
+  "class": "paraphrase",
+  "text": "How should the bakery's two deck ovens be cleaned, and what must staff do if a stone is cracked?",
+  "required": [
+   "n125"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q027",
+  "class": "implicit",
+  "text": "Bluebell House guests want to sleep in on Sunday; what morning serving window applies, and how are early departures fed?",
+  "required": [
+   "n053"
+  ],
+  "secondary": [
+   "n109"
+  ]
+ },
+ {
+  "id": "q028",
+  "class": "cross-project",
+  "text": "Which accommodation platform does Bluebell House use to take its bookings, and what commission does it charge?",
+  "required": [
+   "n123"
+  ],
+  "secondary": [
+   "n008"
+  ]
+ },
+ {
+  "id": "q029",
+  "class": "current",
+  "text": "When does the youth choir rehearse now, and where?",
+  "required": [
+   "n073"
+  ],
+  "secondary": [
+   "n161"
+  ]
+ },
+ {
+  "id": "q030",
+  "class": "current",
+  "text": "What is the current front-door keypad code at Sunflower Nursery?",
+  "required": [
+   "n070"
+  ],
+  "secondary": [
+   "n078"
+  ]
+ },
+ {
+  "id": "q031",
+  "class": "no-answer",
+  "text": "When is the owner's sister's birthday?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q032",
+  "class": "multi-note",
+  "text": "What route-setting schedule now operates on Thursday mornings at Quarry Lane, and who inspects the auto-belay units then?",
+  "required": [
+   "n159",
+   "n169"
+  ],
+  "secondary": [
+   "n126"
+  ]
+ },
+ {
+  "id": "q033",
+  "class": "current",
+  "text": "How is the radio station's music library backed up at present?",
+  "required": [
+   "n103"
+  ],
+  "secondary": [
+   "n012"
+  ]
+ },
+ {
+  "id": "q034",
+  "class": "paraphrase",
+  "text": "What stock levels does the bike workshop keep for rim and disc brake pads?",
+  "required": [
+   "n003"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q035",
+  "class": "current",
+  "text": "What is the current routine for feeding the bakery's sourdough starter?",
+  "required": [
+   "n072"
+  ],
+  "secondary": [
+   "n091"
+  ]
+ },
+ {
+  "id": "q036",
+  "class": "no-answer",
+  "text": "What is the nightly room rate at Bluebell House?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q037",
+  "class": "history",
+  "text": "How were appointment reminders sent before the ClinicPing system?",
+  "required": [
+   "n062"
+  ],
+  "secondary": [
+   "n097"
+  ]
+ },
+ {
+  "id": "q038",
+  "class": "paraphrase",
+  "text": "Where does the café get its oat milk, how often does it arrive, and how many cartons are normally ordered?",
+  "required": [
+   "n174"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q039",
+  "class": "multi-note",
+  "text": "What internet speed and monthly cost did the house have before, and what are they now?",
+  "required": [
+   "n133",
+   "n129"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q040",
+  "class": "no-answer",
+  "text": "Which company provides Fernway Analytics' payroll and pension administration?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q041",
+  "class": "no-answer",
+  "text": "What model of dental chair is installed in treatment room 1 at Eastgate Dental?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q042",
+  "class": "no-answer",
+  "text": "How much does each Hillcrest Youth Choir singer pay in term subscriptions?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q043",
+  "class": "no-answer",
+  "text": "What is the name of the principal dentist at Eastgate Dental Practice?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q044",
+  "class": "implicit",
+  "text": "Cinder & Sage may stay in its current kitchen; what are the lease length, rent, and break terms?",
+  "required": [
+   "n007"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q045",
+  "class": "cross-project",
+  "text": "What temperatures are allowed in Bramble & Birch Café's main fridge and cake display?",
+  "required": [
+   "n156"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q046",
+  "class": "current",
+  "text": "How do volunteers reserve broadcast studio time now?",
+  "required": [
+   "n116"
+  ],
+  "secondary": [
+   "n006"
+  ]
+ },
+ {
+  "id": "q047",
+  "class": "no-answer",
+  "text": "What is the registration number of the owner's car?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q048",
+  "class": "current",
+  "text": "When do production releases happen at Fernway now, and what freeze applies?",
+  "required": [
+   "n175"
+  ],
+  "secondary": [
+   "n013"
+  ]
+ },
+ {
+  "id": "q049",
+  "class": "cross-project",
+  "text": "Which company manages the Linden Community Radio website domain, and when is its annual renewal?",
+  "required": [
+   "n090"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q050",
+  "class": "no-answer",
+  "text": "What is the average running time of the films shown by Northfield Film Society?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q051",
+  "class": "implicit",
+  "text": "After a wet paddle, how many rescue ropes belong in the boathouse, and where are they stored?",
+  "required": [
+   "n112"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q052",
+  "class": "no-answer",
+  "text": "What is Sunflower Nursery's ratio of staff to toddlers in the baby room?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q053",
+  "class": "no-answer",
+  "text": "How much does Linden Community Radio pay for studio insurance each year?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q054",
+  "class": "cross-project",
+  "text": "What temperature range must Maple & Main's vaccine fridge stay within now, and how often is it checked?",
+  "required": [
+   "n138"
+  ],
+  "secondary": [
+   "n166"
+  ]
+ },
+ {
+  "id": "q055",
+  "class": "paraphrase",
+  "text": "How much cash starts in the film society's box office float, and how is it reconciled?",
+  "required": [
+   "n113"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q056",
+  "class": "paraphrase",
+  "text": "What security requirements apply before an outside contractor may use a laptop on Fernway systems?",
+  "required": [
+   "n085"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q057",
+  "class": "multi-note",
+  "text": "How did Harborview Kayak Club allocate rack slots before July 2026, and how does it handle them now?",
+  "required": [
+   "n064",
+   "n045"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q058",
+  "class": "paraphrase",
+  "text": "Who tunes the choir's piano, how often do they come, and how is access arranged?",
+  "required": [
+   "n120"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q059",
+  "class": "history",
+  "text": "How and when was the dust extractor filter cleaned under the previous routine?",
+  "required": [
+   "n041"
+  ],
+  "secondary": [
+   "n101"
+  ]
+ },
+ {
+  "id": "q060",
+  "class": "history",
+  "text": "How did the bakery feed its sourdough starter before the routine was changed?",
+  "required": [
+   "n091"
+  ],
+  "secondary": [
+   "n072"
+  ]
+ },
+ {
+  "id": "q061",
+  "class": "paraphrase",
+  "text": "When does the owner's passport expire, and what preparation is needed for renewal?",
+  "required": [
+   "n040"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q062",
+  "class": "no-answer",
+  "text": "How much is Harborview Kayak Club's annual membership fee?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q063",
+  "class": "multi-note",
+  "text": "How did Pine Ridge Museum's storage-room temperature and humidity targets change in March 2026?",
+  "required": [
+   "n127",
+   "n115"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q064",
+  "class": "cross-project",
+  "text": "Who insures the owner's car, when does the policy renew, and how much is the annual premium?",
+  "required": [
+   "n093"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q065",
+  "class": "implicit",
+  "text": "Our robotics team entered the regional contest; what does the club owe, and how do we get it reimbursed?",
+  "required": [
+   "n172"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q066",
+  "class": "no-answer",
+  "text": "Which meal is Cinder & Sage's best seller?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q067",
+  "class": "multi-note",
+  "text": "What was the robotics club's meeting venue before the move, and where does it meet now?",
+  "required": [
+   "n143",
+   "n096"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q068",
+  "class": "history",
+  "text": "How did the dental practice handle appointment reminders before SmileText?",
+  "required": [
+   "n023"
+  ],
+  "secondary": [
+   "n059"
+  ]
+ },
+ {
+  "id": "q069",
+  "class": "no-answer",
+  "text": "What is the PIN for the Alder Street Bakery office safe?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q070",
+  "class": "multi-note",
+  "text": "Before the 2026 changes, which booking platform did Bluebell House use and what were its breakfast serving hours?",
+  "required": [
+   "n008",
+   "n109"
+  ],
+  "secondary": [
+   "n123",
+   "n053"
+  ]
+ },
+ {
+  "id": "q071",
+  "class": "no-answer",
+  "text": "Which energy supplier provides electricity to Bramble & Birch Café, and what tariff is it on?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q072",
+  "class": "no-answer",
+  "text": "Which company insures the Cedar Court apartment building?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q073",
+  "class": "current",
+  "text": "How are tickets booked and checked at Pine Ridge Museum now?",
+  "required": [
+   "n074"
+  ],
+  "secondary": [
+   "n148"
+  ]
+ },
+ {
+  "id": "q074",
+  "class": "cross-project",
+  "text": "What replacement lamp does the Northfield Film Society projector require?",
+  "required": [
+   "n067"
+  ],
+  "secondary": [
+   "n111"
+  ]
+ },
+ {
+  "id": "q075",
+  "class": "implicit",
+  "text": "The first Fernway engineer reaches a beeping keypad; what code disarms it, and where is the current number kept?",
+  "required": [
+   "n137"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q076",
+  "class": "paraphrase",
+  "text": "When and how are the kayak club's lifejackets checked for safety?",
+  "required": [
+   "n087"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q077",
+  "class": "no-answer",
+  "text": "What is the name of Tidewater Robotics Club's competition team?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q078",
+  "class": "implicit",
+  "text": "A lifeguard's first-aid card is expiring; how often is renewal required, and what if it lapses?",
+  "required": [
+   "n154"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q079",
+  "class": "implicit",
+  "text": "Northfield hall seats vibrate from bass; what is the low-frequency speaker set to, and who may adjust it?",
+  "required": [
+   "n094"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q080",
+  "class": "no-answer",
+  "text": "Which pest control contractor does Bramble & Birch Café use, and how often do they visit?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q081",
+  "class": "paraphrase",
+  "text": "What music licensing covers the veterinary waiting area, and what are the rules for staff?",
+  "required": [
+   "n021"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q082",
+  "class": "implicit",
+  "text": "A vet needs a strong painkiller kept under lock; whose keys open the cabinet, and how is access recorded?",
+  "required": [
+   "n118"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q083",
+  "class": "cross-project",
+  "text": "Which projector lamp is fitted in the Pine Ridge Museum lecture room?",
+  "required": [
+   "n054"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q084",
+  "class": "no-answer",
+  "text": "What is the Instagram handle for Copperleaf Furniture Studio?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q085",
+  "class": "history",
+  "text": "Who used to service the communal boiler at Cedar Court, and when?",
+  "required": [
+   "n034"
+  ],
+  "secondary": [
+   "n114"
+  ]
+ },
+ {
+  "id": "q086",
+  "class": "no-answer",
+  "text": "How many customers does Cinder & Sage deliver to each day on average?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q087",
+  "class": "no-answer",
+  "text": "What is the water temperature of Clearwater Community Pool's main pool in winter?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q088",
+  "class": "no-answer",
+  "text": "What time does Sunflower Nursery open in the morning?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q089",
+  "class": "multi-note",
+  "text": "Which insurer covered Cinder & Sage's vans before the 2026 switch, and which company covers them now?",
+  "required": [
+   "n152",
+   "n063"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q090",
+  "class": "cross-project",
+  "text": "What is the keypad code for Room 2 at Bluebell House this season?",
+  "required": [
+   "n043"
+  ],
+  "secondary": [
+   "n002"
+  ]
+ },
+ {
+  "id": "q091",
+  "class": "paraphrase",
+  "text": "What does a swimmer have to leave to borrow a pool locker key, and when is it handed back?",
+  "required": [
+   "n178"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q092",
+  "class": "current",
+  "text": "When do wholesale customers now have to get their bread orders in, and when does delivery happen?",
+  "required": [
+   "n168"
+  ],
+  "secondary": [
+   "n177"
+  ]
+ },
+ {
+  "id": "q093",
+  "class": "implicit",
+  "text": "The fire bell rings during a live show; what should the presenter do, and where do we gather?",
+  "required": [
+   "n071"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q094",
+  "class": "no-answer",
+  "text": "How many guest rooms does Bluebell House have in total?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q095",
+  "class": "implicit",
+  "text": "A friend new to climbing wants to try; what course is offered, what does it cost, and how many places?",
+  "required": [
+   "n108"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q096",
+  "class": "paraphrase",
+  "text": "Which firm looks after the apartment lift inspections, and how often are they carried out?",
+  "required": [
+   "n141"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q097",
+  "class": "history",
+  "text": "What were the climbing gym's membership prices before the 2026 change?",
+  "required": [
+   "n035"
+  ],
+  "secondary": [
+   "n039"
+  ]
+ },
+ {
+  "id": "q098",
+  "class": "history",
+  "text": "How did the museum handle timed tickets before Tandem Tickets?",
+  "required": [
+   "n148"
+  ],
+  "secondary": [
+   "n074"
+  ]
+ },
+ {
+  "id": "q099",
+  "class": "current",
+  "text": "What is the current rule for cleaning the furniture studio's dust extractor filter?",
+  "required": [
+   "n101"
+  ],
+  "secondary": [
+   "n041"
+  ]
+ },
+ {
+  "id": "q100",
+  "class": "implicit",
+  "text": "My bicycle stays overnight for repair; what can the shop lend me, what must I sign, and for how long?",
+  "required": [
+   "n055"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q101",
+  "class": "current",
+  "text": "What do the climbing gym's memberships cost now, and what options are available?",
+  "required": [
+   "n039"
+  ],
+  "secondary": [
+   "n035"
+  ]
+ },
+ {
+  "id": "q102",
+  "class": "history",
+  "text": "What print settings did the robotics club use before the thermistor was replaced?",
+  "required": [
+   "n136"
+  ],
+  "secondary": [
+   "n106"
+  ]
+ },
+ {
+  "id": "q103",
+  "class": "current",
+  "text": "How does the veterinary clinic remind clients about appointments now?",
+  "required": [
+   "n097"
+  ],
+  "secondary": [
+   "n062"
+  ]
+ },
+ {
+  "id": "q104",
+  "class": "no-answer",
+  "text": "What is the delivery lead time for the walnut boards Copperleaf Furniture Studio orders?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q105",
+  "class": "implicit",
+  "text": "Monday's outdoor check looks for children escaping the yard; what exactly is inspected, and where is it recorded?",
+  "required": [
+   "n031"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q106",
+  "class": "history",
+  "text": "What front-door code did the nursery use before the spring update?",
+  "required": [
+   "n078"
+  ],
+  "secondary": [
+   "n070"
+  ]
+ },
+ {
+  "id": "q107",
+  "class": "no-answer",
+  "text": "What dishes are served in the Pine Ridge Museum café?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q108",
+  "class": "cross-project",
+  "text": "Which minibus operator does Harborview Kayak Club use for away trips, and what size vehicle is booked?",
+  "required": [
+   "n027"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q109",
+  "class": "implicit",
+  "text": "A patient has facial swelling on Saturday morning; how is urgent cover arranged, and what cases get priority?",
+  "required": [
+   "n016"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q110",
+  "class": "cross-project",
+  "text": "What code opens the Cedar Court laundry room now?",
+  "required": [
+   "n171"
+  ],
+  "secondary": [
+   "n149"
+  ]
+ },
+ {
+  "id": "q111",
+  "class": "no-answer",
+  "text": "What is the opening time of Pine Ridge Museum on Sundays?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q112",
+  "class": "current",
+  "text": "How does the dental practice remind patients about upcoming appointments now?",
+  "required": [
+   "n059"
+  ],
+  "secondary": [
+   "n023"
+  ]
+ },
+ {
+  "id": "q113",
+  "class": "cross-project",
+  "text": "What temperature band and checks apply to Alder Street Bakery's walk-in fridge?",
+  "required": [
+   "n057"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q114",
+  "class": "multi-note",
+  "text": "How did Opal Bicycle Workshop's hourly labour charge change in February 2026, and what happened to its minimum charge?",
+  "required": [
+   "n155",
+   "n086"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q115",
+  "class": "no-answer",
+  "text": "What time does Fernway Analytics' office cleaner arrive each evening?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q116",
+  "class": "no-answer",
+  "text": "What is the transmitter power in watts used by Linden Community Radio?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q117",
+  "class": "implicit",
+  "text": "Locked out while the owner is away; which neighbour can let me in, and where is the other spare?",
+  "required": [
+   "n135"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q118",
+  "class": "cross-project",
+  "text": "What number opens the Quarry Lane side entrance for staff arriving outside reception hours?",
+  "required": [
+   "n170"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q119",
+  "class": "paraphrase",
+  "text": "What eye protection is required at soldering and cutting benches, and how are goggles maintained and replaced?",
+  "required": [
+   "n084"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q120",
+  "class": "no-answer",
+  "text": "Which beginner repair course does Opal Bicycle Workshop run, and what does it cost?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q121",
+  "class": "multi-note",
+  "text": "How did Eastgate Dental's autoclave validation routine change between the older schedule and the current one?",
+  "required": [
+   "n117",
+   "n019"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q122",
+  "class": "multi-note",
+  "text": "How did Sunflower Nursery's snack policy change in March 2026, including which foods are now excluded?",
+  "required": [
+   "n014",
+   "n066"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q123",
+  "class": "no-answer",
+  "text": "How much does Opal Bicycle Workshop charge to replace an e-bike battery?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q124",
+  "class": "no-answer",
+  "text": "Which insurer covers Harborview Kayak Club's boat trailer?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q125",
+  "class": "cross-project",
+  "text": "What are Bramble & Birch Café's card-processing charges and reader arrangement?",
+  "required": [
+   "n134"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q126",
+  "class": "cross-project",
+  "text": "Which coach company supplies Hillcrest Youth Choir's minibus, and how many seats does it have?",
+  "required": [
+   "n068"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q127",
+  "class": "history",
+  "text": "What was the earlier backup method for the music library?",
+  "required": [
+   "n012"
+  ],
+  "secondary": [
+   "n103"
+  ]
+ },
+ {
+  "id": "q128",
+  "class": "history",
+  "text": "How were studio slots booked before AirSlot was introduced?",
+  "required": [
+   "n006"
+  ],
+  "secondary": [
+   "n116"
+  ]
+ },
+ {
+  "id": "q129",
+  "class": "current",
+  "text": "Which VHF channels do club paddles monitor now, and when are radio checks made?",
+  "required": [
+   "n065"
+  ],
+  "secondary": [
+   "n153"
+  ]
+ },
+ {
+  "id": "q130",
+  "class": "paraphrase",
+  "text": "What happens during a new museum volunteer's induction, and what comes after the session?",
+  "required": [
+   "n082"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q131",
+  "class": "paraphrase",
+  "text": "Which laundry company handles Bluebell House's sheets and towels, and on which mornings?",
+  "required": [
+   "n122"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q132",
+  "class": "implicit",
+  "text": "A choir singer is going on an away concert; what must a parent sign, and what does it cover?",
+  "required": [
+   "n060"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q133",
+  "class": "no-answer",
+  "text": "Which energy tariff is the owner's house on for gas and electricity?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q134",
+  "class": "cross-project",
+  "text": "Who carries out Bluebell House's annual fire risk assessment?",
+  "required": [
+   "n102"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q135",
+  "class": "history",
+  "text": "What deadline and delivery day applied to wholesale bread orders under the earlier arrangement?",
+  "required": [
+   "n177"
+  ],
+  "secondary": [
+   "n168"
+  ]
+ },
+ {
+  "id": "q136",
+  "class": "multi-note",
+  "text": "Who serviced the house boiler before 2026, and who does it now?",
+  "required": [
+   "n139",
+   "n167"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q137",
+  "class": "history",
+  "text": "What was the café's original loyalty offer before the app replaced it?",
+  "required": [
+   "n052"
+  ],
+  "secondary": [
+   "n042"
+  ]
+ },
+ {
+  "id": "q138",
+  "class": "current",
+  "text": "What temperature range and monitoring routine apply to Cinder & Sage's kitchen fridges now?",
+  "required": [
+   "n038"
+  ],
+  "secondary": [
+   "n158"
+  ]
+ },
+ {
+  "id": "q139",
+  "class": "implicit",
+  "text": "Water is running down the Cedar Court stairwell on Sunday night; who should the caretaker ring first?",
+  "required": [
+   "n056"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q140",
+  "class": "history",
+  "text": "What was the club's earlier rule for monitoring the VHF radio and making radio checks?",
+  "required": [
+   "n153"
+  ],
+  "secondary": [
+   "n065"
+  ]
+ },
+ {
+  "id": "q141",
+  "class": "no-answer",
+  "text": "What is the name of the landlord who owns the Quarry Lane climbing gym building?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q142",
+  "class": "no-answer",
+  "text": "What is Maple & Main Veterinary Clinic's after-hours emergency phone number?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q143",
+  "class": "current",
+  "text": "Who maintains Cedar Court's communal boiler now, and how often do they visit?",
+  "required": [
+   "n114"
+  ],
+  "secondary": [
+   "n034"
+  ]
+ },
+ {
+  "id": "q144",
+  "class": "no-answer",
+  "text": "What is the name of the Tidewater Robotics Club's faculty mentor?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q145",
+  "class": "cross-project",
+  "text": "Which insurer covers Bluebell House's buildings and contents, and when does the policy renew?",
+  "required": [
+   "n047"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q146",
+  "class": "multi-note",
+  "text": "Where was the youth choir's spring concert held previously, and where is the 2026 concert?",
+  "required": [
+   "n092",
+   "n004"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q147",
+  "class": "multi-note",
+  "text": "For the café's current weekday patio service, what hours apply and which music licence covers recordings?",
+  "required": [
+   "n140",
+   "n061"
+  ],
+  "secondary": [
+   "n099"
+  ]
+ },
+ {
+  "id": "q148",
+  "class": "history",
+  "text": "How were club kayaks permitted for launching before the season-pass QR plates?",
+  "required": [
+   "n157"
+  ],
+  "secondary": [
+   "n107"
+  ]
+ },
+ {
+  "id": "q149",
+  "class": "cross-project",
+  "text": "Which payment processor does Alder Street Bakery use for card sales, and what does each transaction cost?",
+  "required": [
+   "n144"
+  ],
+  "secondary": [
+   "n131"
+  ]
+ },
+ {
+  "id": "q150",
+  "class": "multi-note",
+  "text": "How were Cinder & Sage's allergen records kept before MenuGuard, and how are they kept now?",
+  "required": [
+   "n011",
+   "n029"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q151",
+  "class": "history",
+  "text": "How many audio guide devices did the museum previously keep, and what was the old count routine?",
+  "required": [
+   "n046"
+  ],
+  "secondary": [
+   "n128"
+  ]
+ },
+ {
+  "id": "q152",
+  "class": "paraphrase",
+  "text": "When does the dental practice close for staff development, and what topics are covered?",
+  "required": [
+   "n044"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q153",
+  "class": "implicit",
+  "text": "The bakery is nearly out of bread flour before the morning bake; who delivers it, and on which days?",
+  "required": [
+   "n088"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q154",
+  "class": "history",
+  "text": "What fridge temperature rules and checks were used before the ColdTag sensors?",
+  "required": [
+   "n158"
+  ],
+  "secondary": [
+   "n038"
+  ]
+ },
+ {
+  "id": "q155",
+  "class": "paraphrase",
+  "text": "What happens to belongings left at the climbing gym, and how long do they stay before removal?",
+  "required": [
+   "n104"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q156",
+  "class": "paraphrase",
+  "text": "After what time does the nursery charge extra for a late collection, and how is that charge worked out?",
+  "required": [
+   "n121"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q157",
+  "class": "cross-project",
+  "text": "What online booking service does Opal Bicycle Workshop use, and what deposit does it take?",
+  "required": [
+   "n164"
+  ],
+  "secondary": [
+   "n015"
+  ]
+ },
+ {
+  "id": "q158",
+  "class": "no-answer",
+  "text": "How many paid-up members does Northfield Film Society have?",
+  "required": [],
+  "secondary": []
+ },
+ {
+  "id": "q159",
+  "class": "cross-project",
+  "text": "Which registrar holds Fernway Analytics' main domain, and when does it renew?",
+  "required": [
+   "n179"
+  ],
+  "secondary": []
+ },
+ {
+  "id": "q160",
+  "class": "current",
+  "text": "How is customer data backed up at Fernway at the moment?",
+  "required": [
+   "n049"
+  ],
+  "secondary": [
+   "n098"
+  ]
+ }
+]
