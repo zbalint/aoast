@@ -238,3 +238,11 @@ Modules under `scripts/retrieval_bench/`:
 Tests import each name from its owning module. Scope is these files, the test file and
 `docs/retrieval-benchmark.md`. Acceptance adds: `cs review` reports 10 for each new module and for
 the new test file, and no lower score for `__main__.py` than before. No `noqa` is added.
+
+## Amendment 2: the parser stays in `__main__.py`
+
+Amendment 1 asked both to move the silent parser out of `__main__.py` and not to lower that file's
+score; moving the four small methods lowers its mean complexity score. There is no `cli.py`.
+`__main__.py` keeps the parser and usage error, renamed to the public `SilentArgumentParser` and
+`UsageError`, and `cues.py` imports them from `retrieval_bench.__main__`. Nothing else in
+`__main__.py` changes.
