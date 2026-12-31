@@ -146,3 +146,10 @@ was not measured.
 
 This holdout has now been seen in aggregate. It may serve as a disclosed regression set; accepting a
 later candidate needs a fresh holdout, written independently and frozen before implementation.
+
+### Proposal not yet specified: two ranked tiers
+
+Keep today's result set and print it in two tiers: notes passing the section 2 rule first, the rest
+under a "weaker matches" header, one line each. Nothing is dropped, so combined recall cannot fall.
+It is a change to the public output, and formatting alone is not a precision gain: it helps only if
+readers treat the second tier as weaker, which needs evidence from use.
