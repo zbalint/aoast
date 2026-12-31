@@ -153,3 +153,16 @@ data; a model dependency in the tool.
 | `cli.main(argv, root=...)` takes the store root | `src/aoast/cli.py:636` | read |
 | A store can be built from the frozen notes | `scripts/retrieval_bench/scratch.py:123` | read |
 | The `claude` 2.1.358 flags give a session with only `Bash`, no MCP servers or skills; reading a file outside the working directory is blocked | one haiku session | probed |
+
+## Amendment 1: exact but irrelevant matches (before any scored session)
+
+A question can match every word of a note and still not be answered by it. Neither sentence of
+section 2 addresses this, so it is measured, not targeted.
+
+- A fourth fresh class, `exact_irrelevant`: 12 cases, ids f37 to f48, gold `NOT IN MEMORY`, `note`
+  null. No note states the fact. Searching the question text prints at least one hit and no partial
+  header. Questions may be keyword-like to achieve this. Authored and checked as in section 3.
+- Scored as `unknown`. It is never a target outcome, but the harm and invalid-pair conditions of
+  section 6 apply to it as to the other fresh classes.
+- Sessions: 51 cases x 2 arms x 2 models x 2 repeats = 408.
+- Report separately how often agents answer it wrongly in each arm.
