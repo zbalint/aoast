@@ -143,7 +143,9 @@ def test_new_id_deterministic_rand_and_default_randomness() -> None:
     second = notes.new_id(ts, rand=entropy)
     assert first == second
     assert notes.is_canonical_id(first)
-    assert notes.new_id(ts) != notes.new_id(ts)
+    random_a = notes.new_id(ts)
+    random_b = notes.new_id(ts)
+    assert random_a != random_b
     with pytest.raises(ValueError, match="exactly 10 bytes"):
         notes.new_id(ts, rand=b"\x00" * 9)
     with pytest.raises(ValueError, match="exactly 10 bytes"):

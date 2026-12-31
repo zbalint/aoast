@@ -318,14 +318,16 @@ def test_scratch_removed_on_success_and_failure(
 
     monkeypatch.setattr(scratch, "create_scratch_dir", _tracking_create)
     assert bench_main.main(["--data", str(data_dir), "--json"]) == 0
-    assert created and not created[-1].exists()
+    assert created
+    assert not created[-1].exists()
 
     def _fail_build(*_args: object, **_kwargs: object) -> tuple[Path, dict[str, str]]:
         raise RuntimeError("boom")
 
     monkeypatch.setattr(scratch, "build_public_store", _fail_build)
     assert bench_main.main(["--data", str(data_dir), "--json"]) == 2
-    assert len(created) == 2 and not created[-1].exists()
+    assert len(created) == 2
+    assert not created[-1].exists()
 
 
 def _assert_corrupt_query_rejected(

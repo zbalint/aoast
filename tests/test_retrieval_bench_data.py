@@ -55,8 +55,9 @@ def test_data_rejects_duplicate_query_id(tmp_path: Path) -> None:
     q1 = _base_query()
     q2 = {**_base_query(), "text": "other text"}
     qpath = write_json(tmp_path / "tuning.json", [q1, q2])
+    valid = frozenset({"n-1"})
     with pytest.raises(data.DataError, match=r"tuning\.json\[1\]"):
-        queries.load_queries(qpath, valid_keys=frozenset({"n-1"}))
+        queries.load_queries(qpath, valid_keys=valid)
 
 
 def test_data_rejects_duplicate_corpus_title(tmp_path: Path) -> None:

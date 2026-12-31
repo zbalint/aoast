@@ -52,9 +52,8 @@ def isolated_git_env() -> Iterator[None]:
     try:
         yield
     finally:
-        for key in list(os.environ):
-            if key.startswith("GIT_"):
-                del os.environ[key]
+        for key in tuple(k for k in os.environ if k.startswith("GIT_")):
+            del os.environ[key]
         os.environ.update(saved)
 
 

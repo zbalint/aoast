@@ -34,6 +34,10 @@ class _SilentArgumentParser(argparse.ArgumentParser):
     def error(self, message: str) -> NoReturn:
         raise _UsageError(message)
 
+    def exit(self, status: int = 0, message: str | None = None) -> NoReturn:
+        del status
+        raise _UsageError(message or "invalid arguments")
+
     def print_help(self, file: object = None) -> None:
         del file
 
@@ -67,7 +71,7 @@ def _parse_args(argv: Sequence[str]) -> _CliArgs:
     parser = _build_parser()
     try:
         ns = parser.parse_args(list(argv))
-    except (argparse.ArgumentError, SystemExit) as exc:
+    except argparse.ArgumentError as exc:
         raise _UsageError("invalid arguments") from exc
     args = _CliArgs(
         split="tuning" if ns.split is None else str(ns.split),
