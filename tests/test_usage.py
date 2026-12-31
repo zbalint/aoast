@@ -51,8 +51,6 @@ def test_off_by_default_and_empty_commands(tmp_path: Path) -> None:
 
 def test_enable_creates_gitignore_state_and_updates_window(tmp_path: Path) -> None:
     clone = init_clone(tmp_path / "repo")
-    assert usage.DEFAULT_DAYS == 7
-    assert usage.MAX_DAYS == 30
 
     msg = usage.enable(clone, "7", _NOW)
     assert msg == (
@@ -77,11 +75,12 @@ def test_enable_creates_gitignore_state_and_updates_window(tmp_path: Path) -> No
     assert gi.read_bytes() == b"*\n"
 
 
-@pytest.mark.parametrize("bad_days", ["0", "-1", "31", "abc", "7.5", ""])
+@pytest.mark.parametrize("bad_days", ["0", "-1", "abc", "7.5", ""])
 def test_enable_rejects_invalid_days(tmp_path: Path, bad_days: str) -> None:
     clone = init_clone(tmp_path / "repo")
-    with pytest.raises(AoastError, match="^days must be between 1 and 30$"):
+    with pytest.raises(AoastError, match="^days must be a whole number, 1 or more$"):
         usage.enable(clone, bad_days, _NOW)
+    assert not (clone / ".aoast" / "usage").exists()
 
 
 def test_record_search_recent_get_schemas_and_privacy(tmp_path: Path) -> None:
@@ -190,45 +189,6 @@ def test_expiry_disable_and_clear(tmp_path: Path) -> None:
     assert (clone / ".aoast" / "usage" / "state.json").exists()
 
 
-def test_size_cap_trims_to_newest_whole_lines(tmp_path: Path) -> None:
-    clone = init_clone(tmp_path / "repo")
-    nid1, _ = _seed_notes(clone)
-    usage.enable(clone, "7", _NOW)
-    assert usage.MAX_LOG_BYTES == 1_048_576
-    assert usage.TRIM_TARGET_BYTES == 786_432
-
-    log_path = clone / ".aoast" / "usage" / "events.jsonl"
-    # Exactly 1_048_576 bytes does not trim; exceeding it trims to <= 786_432
-    boundary_line = b"a" * 63 + b"\n"
-    log_path.write_bytes(boundary_line * (1_048_576 // 64 - 2))
-    assert usage.record(clone, usage.UsageEvent(kind="get", ids=(nid1,)), _NOW) is None
-    assert log_path.stat().st_size <= 1_048_576
-    assert log_path.stat().st_size > 786_432
-
-    (clone / ".aoast" / "usage" / ".events.jsonl.tmp").write_text("stale", encoding="utf-8")
-    old_line = json.dumps({"t": "2026-12-09T12:00:00Z", "cmd": "get", "ids": [nid1]}) + "\n"
-    marker_old = (
-        json.dumps({"t": "2026-12-09T12:00:00Z", "cmd": "search", "query": "OLD_MARKER", "ids": []})
-        + "\n"
-    )
-    pad = (old_line * (1_048_576 // len(old_line) + 5)).encode("ascii")
-    log_path.write_bytes(marker_old.encode("ascii") + pad)
-
-    warn = usage.record(
-        clone,
-        usage.UsageEvent(kind="search", ids=(), query="NEWEST_MARKER"),
-        _NOW,
-    )
-    assert warn is None
-    assert not (clone / ".aoast" / "usage" / ".events.jsonl.tmp").exists()
-    trimmed = log_path.read_bytes()
-    assert len(trimmed) <= 786_432
-    lines = trimmed.decode("ascii").splitlines()
-    parsed = [json.loads(line) for line in lines]
-    assert parsed[-1]["query"] == "NEWEST_MARKER"
-    assert all(row.get("query") != "OLD_MARKER" for row in parsed)
-
-
 def test_symlinks_and_non_regular_files_refused_and_warned(tmp_path: Path) -> None:
     clone = init_clone(tmp_path / "repo")
     nid1, _ = _seed_notes(clone)
@@ -317,14 +277,13 @@ def test_show_formatting_limits_hostile_and_midfile_read(tmp_path: Path) -> None
     assert lines[2] == "skipped 3 unreadable lines"
     assert "\x1b" not in out
 
-    # Oversized log (> MAX_LOG_BYTES): cut first line must not be counted as skipped
-    filler = (
-        json.dumps({"t": "2026-12-09T12:00:00Z", "cmd": "get", "ids": [nid1]}) + "\n"
-    ).encode()
-    log_path.write_bytes(b"corrupt-head\n" + filler * (1_048_576 // len(filler) + 20))
+    # Oversized log (> SHOW_WINDOW_BYTES): cut first line must not be counted as skipped
+    valid = (json.dumps({"t": "2026-12-09T12:00:00Z", "cmd": "get", "ids": [nid1]}) + "\n").encode()
+    oversized_head = b"x" * (usage.SHOW_WINDOW_BYTES + 10) + b"\n"
+    log_path.write_bytes(oversized_head + valid)
     out_big = usage.show(clone, 2)
     assert "skipped" not in out_big
-    assert len(out_big.splitlines()) == 2
+    assert out_big.splitlines() == [f"2026-12-09T12:00:00Z  get  {nid1[:13]}"]
 
 
 def test_stale_tmp_files_cleaned_and_stdout_before_record(
@@ -336,7 +295,6 @@ def test_stale_tmp_files_cleaned_and_stdout_before_record(
 
     usage_dir = clone / ".aoast" / "usage"
     (usage_dir / ".state.json.tmp").write_text("stale", encoding="utf-8")
-    (usage_dir / ".events.jsonl.tmp").write_text("stale", encoding="utf-8")
     usage.enable(clone, "5", _NOW)
     assert not (usage_dir / ".state.json.tmp").exists()
 
@@ -442,21 +400,12 @@ def test_symlink_state_and_log_refused_by_all_verbs(tmp_path: Path) -> None:
             fn()
 
 
-def test_trim_failure_warns_after_write_and_cli_locks_and_partial(
+def test_cli_records_partial_and_locks_usage_verbs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     clone = init_clone(tmp_path / "repo")
-    nid1, _ = _seed_notes(clone)
-    usage.enable(clone, "7", _NOW)
-
-    def boom(_path: Path) -> None:
-        raise OSError("disk full")
-
-    monkeypatch.setattr(usage, "_trim_log", boom)
-    warn = usage.record(clone, usage.UsageEvent(kind="get", ids=(nid1,)), _NOW)
-    assert warn == "warning: usage log not trimmed: disk full"
-    assert nid1 in (clone / ".aoast" / "usage" / "events.jsonl").read_text(encoding="utf-8")
-    monkeypatch.undo()
+    _seed_notes(clone)
+    usage.enable(clone, None, _NOW)
 
     assert cli.main(["search", "Alpha beacon missingword"], root=clone) == 0
     last_row = json.loads(
@@ -480,6 +429,8 @@ def test_trim_failure_warns_after_write_and_cli_locks_and_partial(
         ["usage", "clear"],
     ):
         assert cli.main(argv, root=clone) == 0
+        if argv == ["usage", "on"]:
+            assert (clone / ".aoast" / "usage" / "state.json").read_bytes() == b'{"until":null}'
     assert len(held) == 5
 
     with pytest.raises(SystemExit) as exc_info:

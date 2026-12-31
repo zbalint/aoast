@@ -8,15 +8,12 @@ import json
 import os
 from pathlib import Path
 import stat
-from typing import Any
+from typing import Any, BinaryIO
 
 from aoast import notes, repo, timeutil
 from aoast.errors import AoastError
 
-DEFAULT_DAYS = 7
-MAX_DAYS = 30
-MAX_LOG_BYTES = 1_048_576
-TRIM_TARGET_BYTES = 786_432
+SHOW_WINDOW_BYTES = 1_048_576
 MAX_QUERY_CHARS = 1000
 MAX_SHOW = 50
 
@@ -144,9 +141,14 @@ def _read_state_until(root: Path) -> tuple[str, datetime | None]:
 def _parse_until(raw: bytes) -> tuple[str, datetime | None]:
     try:
         obj = json.loads(raw.decode("utf-8"))
-        if not isinstance(obj, dict) or not isinstance(obj.get("until"), str):
+        if not isinstance(obj, dict) or "until" not in obj:
             return "corrupt", None
-        return "ok", timeutil.parse_utc(obj["until"])
+        until_raw = obj["until"]
+        if until_raw is None:
+            return "ok", None
+        if not isinstance(until_raw, str):
+            return "corrupt", None
+        return "ok", timeutil.parse_utc(until_raw)
     except (UnicodeDecodeError, json.JSONDecodeError, RecursionError, AoastError):
         return "corrupt", None
 
@@ -155,10 +157,19 @@ def _parse_days(days: str) -> int:
     try:
         value = int(days)
     except ValueError as exc:
-        raise AoastError("days must be between 1 and 30") from exc
-    if value < 1 or value > MAX_DAYS:
-        raise AoastError("days must be between 1 and 30")
+        raise AoastError("days must be a whole number, 1 or more") from exc
+    if value < 1:
+        raise AoastError("days must be a whole number, 1 or more")
     return value
+
+
+def _compute_until(days: str, now: datetime) -> tuple[int, datetime]:
+    n_days = _parse_days(days)
+    try:
+        until = now + timedelta(days=n_days)
+    except OverflowError as exc:
+        raise AoastError("days is too large") from exc
+    return n_days, until
 
 
 def _ensure_usage_dir(root: Path) -> None:
@@ -170,17 +181,21 @@ def _ensure_usage_dir(root: Path) -> None:
         _write_atomic(gi_path, _GITIGNORE_BYTES)
 
 
-def enable(root: Path, days: str, now: datetime) -> str:
-    """Enable local usage logging for `days` (1..30) from `now`."""
-    n_days = _parse_days(days)
+def enable(root: Path, days: str | None, now: datetime) -> str:
+    """Enable local usage logging until turned off, or for `days` (1+) from `now`."""
+    n_days: int | None = None
+    until: datetime | None = None
+    if days is not None:
+        n_days, until = _compute_until(days, now)
     _check_usage_paths(root)
     _ensure_usage_dir(root)
-    state_path = _state_path(root)
-    until = now + timedelta(days=n_days)
-    payload = json.dumps({"until": timeutil.format_utc(until)}, separators=(",", ":")).encode(
-        "utf-8"
-    )
-    _write_atomic(state_path, payload)
+    payload = json.dumps(
+        {"until": None if until is None else timeutil.format_utc(until)},
+        separators=(",", ":"),
+    ).encode("utf-8")
+    _write_atomic(_state_path(root), payload)
+    if until is None:
+        return "Usage logging is on until turned off (./aoast usage off). Log: .aoast/usage/events.jsonl\n"
     return (
         f"Usage logging is on until {_format_display_utc(until)} ({n_days} days). "
         "Log: .aoast/usage/events.jsonl\n"
@@ -209,6 +224,14 @@ def clear(root: Path) -> str:
     return "Usage log cleared.\n"
 
 
+def _is_active(state: str, until: datetime | None, now: datetime) -> bool:
+    if state != "ok":
+        return False
+    if until is None:
+        return True
+    return until > now
+
+
 def _status_state_line(root: Path, now: datetime) -> str:
     try:
         state, until = _read_state_until(root)
@@ -216,11 +239,27 @@ def _status_state_line(root: Path, now: datetime) -> str:
         return "Usage logging: off (unreadable state file; run ./aoast usage off)"
     if state == "absent":
         return "Usage logging: off"
-    if state == "corrupt" or until is None:
+    if state == "corrupt":
         return "Usage logging: off (unreadable state file; run ./aoast usage off)"
+    if until is None:
+        return "Usage logging: on until turned off"
     if until <= now:
         return f"Usage logging: expired at {_format_display_utc(until)} (run ./aoast usage on to resume)"
     return f"Usage logging: on until {_format_display_utc(until)}"
+
+
+def _scan_log_stream(handle: BinaryIO) -> tuple[int, int]:
+    valid = 0
+    total_bytes = 0
+    skipping = False
+    while chunk := handle.readline(SHOW_WINDOW_BYTES + 1):
+        total_bytes += len(chunk)
+        if skipping or len(chunk) > SHOW_WINDOW_BYTES:
+            skipping = not chunk.endswith(b"\n")
+            continue
+        if _parse_event_line(chunk) is not None:
+            valid += 1
+    return valid, total_bytes
 
 
 def _status_log_line(root: Path) -> str:
@@ -231,13 +270,12 @@ def _status_log_line(root: Path) -> str:
         if fd is None:
             return _LOG_EMPTY
         with os.fdopen(fd, "rb") as handle:
-            raw = handle.read()
+            valid, total_bytes = _scan_log_stream(handle)
     except (AoastError, OSError, UnicodeError):
         return "Log: unreadable"
-    valid = sum(1 for line in raw.splitlines() if _parse_event_line(line) is not None)
     if valid == 0:
         return _LOG_EMPTY
-    return f"Log: {valid} events, {len(raw)} bytes"
+    return f"Log: {valid} events, {total_bytes} bytes"
 
 
 def status(root: Path, now: datetime) -> str:
@@ -271,45 +309,30 @@ def _append_line(log_path: Path, line_bytes: bytes) -> None:
     _check_regular_file(log_path)
     fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, _FILE_MODE)
     try:
-        os.write(fd, line_bytes)
+        size_before = os.fstat(fd).st_size
+        written = os.write(fd, line_bytes)
+        if written != len(line_bytes):
+            try:
+                os.ftruncate(fd, size_before)
+            except OSError as trunc_exc:
+                raise OSError(
+                    f"short write ({written} of {len(line_bytes)} bytes); "
+                    f"truncate failed: {trunc_exc}"
+                ) from trunc_exc
+            raise OSError(f"short write ({written} of {len(line_bytes)} bytes)")
     finally:
         os.close(fd)
-
-
-def _trim_log(log_path: Path) -> None:
-    if log_path.stat().st_size <= MAX_LOG_BYTES:
-        return
-    fd = _open_regular_ro(log_path)
-    if fd is None:
-        return
-    with os.fdopen(fd, "rb") as handle:
-        raw = handle.read()
-    lines = raw.splitlines(keepends=True)
-    kept: list[bytes] = []
-    total = 0
-    for line in reversed(lines):
-        if total + len(line) > TRIM_TARGET_BYTES:
-            break
-        kept.append(line)
-        total += len(line)
-    kept.reverse()
-    _write_atomic(log_path, b"".join(kept))
 
 
 def record(root: Path, event: UsageEvent, now: datetime) -> str | None:
     """Append one usage event if logging is active; return a warning string on I/O or path errors."""
     try:
-        _state, until = _read_state_until(root)
-        if until is None or until <= now:
+        state, until = _read_state_until(root)
+        if not _is_active(state, until, now):
             return None
-        log_path = _log_path(root)
-        _append_line(log_path, _build_event_line(event, now))
+        _append_line(_log_path(root), _build_event_line(event, now))
     except (OSError, AoastError) as exc:
         return f"warning: usage log not written: {exc}"
-    try:
-        _trim_log(log_path)
-    except (OSError, AoastError) as exc:
-        return f"warning: usage log not trimmed: {exc}"
     return None
 
 
@@ -324,7 +347,7 @@ def _is_valid_ids(raw_ids: object, kind: str) -> bool:
 def _decode_event_json(raw_line: bytes) -> dict[str, Any] | None:
     try:
         obj = json.loads(raw_line.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
+    except (ValueError, RecursionError):
         return None
     return obj if isinstance(obj, dict) else None
 
@@ -345,7 +368,7 @@ def _parse_event_line(raw_line: bytes) -> dict[str, Any] | None:
     if obj is None or not _has_valid_timestamp(obj):
         return None
     cmd = obj.get("cmd")
-    if cmd not in _EVENT_KEYS:
+    if not isinstance(cmd, str) or cmd not in _EVENT_KEYS:
         return None
     if not _is_valid_ids(obj.get("ids"), cmd):
         return None
@@ -407,9 +430,9 @@ def _read_log_tail(log_path: Path) -> bytes:
         return b""
     with os.fdopen(fd, "rb") as handle:
         size = os.fstat(handle.fileno()).st_size
-        if size > MAX_LOG_BYTES:
-            handle.seek(size - MAX_LOG_BYTES)
-            raw = handle.read(MAX_LOG_BYTES)
+        if size > SHOW_WINDOW_BYTES:
+            handle.seek(size - SHOW_WINDOW_BYTES)
+            raw = handle.read(SHOW_WINDOW_BYTES)
             nl = raw.find(b"\n")
             return raw[nl + 1 :] if nl != -1 else b""
         return handle.read()

@@ -79,6 +79,34 @@ def test_e2e_usage_symlink_failure_still_returns_results(tmp_path: Path) -> None
     assert "warning: usage log not written:" in res.stderr
 
 
+def test_e2e_usage_endless_and_finite_window(tmp_path: Path) -> None:
+    clone = init_clone(tmp_path / "repo")
+    s1 = run_aoast(clone, "store", "Nickel note", "--body", "NickelBodyToken")
+    assert s1.returncode == 0, s1.stderr
+
+    on_res = run_aoast(clone, "usage", "on")
+    assert on_res.returncode == 0, on_res.stderr
+    assert on_res.stdout == (
+        "Usage logging is on until turned off (./aoast usage off). Log: .aoast/usage/events.jsonl\n"
+    )
+    status_res = run_aoast(clone, "usage", "status")
+    assert status_res.returncode == 0, status_res.stderr
+    assert "Usage logging: on until turned off" in status_res.stdout
+
+    assert run_aoast(clone, "search", "Nickel").returncode == 0
+    show_before = run_aoast(clone, "usage", "show")
+    assert show_before.returncode == 0, show_before.stderr
+    assert len(show_before.stdout.splitlines()) == 1
+    assert '"Nickel"' in show_before.stdout
+
+    days_res = run_aoast(clone, "usage", "on", "--days", "90")
+    assert days_res.returncode == 0, days_res.stderr
+    assert "(90 days)" in days_res.stdout
+    show_after = run_aoast(clone, "usage", "show")
+    assert show_after.returncode == 0, show_after.stderr
+    assert show_after.stdout == show_before.stdout
+
+
 def test_e2e_non_utf8_argv_query_logged_escaped(tmp_path: Path) -> None:
     import subprocess
 

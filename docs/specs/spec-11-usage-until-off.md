@@ -117,3 +117,7 @@ Where this differs from sections 0, 2 and 5, this governs.
 1. **Hostile numbers.** A log line holding an integer of more than 4,300 digits makes `json.loads` raise a plain `ValueError`, which escapes `status` and `show` today. `_decode_event_json` treats any `ValueError` or `RecursionError` as an unreadable line. Test: a line with a valid `t`, `cmd` and `ids` plus a 5,000-digit number is skipped by `status` and `show`. `state.json` is bounded to 4 KiB, so it cannot hold such a number.
 2. **One write path.** `enable` computes the end (or none) once and has a single path that checks, creates and writes the state. `_scan_log_stream` states the "skip this piece" rule once.
 3. **One scenario per test.** `tests/test_usage_retention.py` (new, added to the scope) holds the spec 11 cases, one behaviour per test with a name that says it. Tests of spec 10 behaviour stay in `tests/test_usage.py` with names that match what they check. Cases must not be packed into an unrelated test to satisfy CodeScene, and no assertion may be lost in the move.
+
+## Amendment 2 (architect, after the mutation pass)
+
+The oversized-line `status` test of section 5 uses `SHOW_WINDOW_BYTES + 1` spaces, not two windows. The first bounded read then ends exactly before the event on the same line, so the test fails if the reader parses the tail of an oversized line. With two windows that tail is itself oversized and the mutant survives.

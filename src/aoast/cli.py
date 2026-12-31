@@ -178,8 +178,8 @@ def _add_usage_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPa
     on_p = usage_sub.add_parser("on", help="enable local usage logging")
     on_p.add_argument(
         "--days",
-        default=str(usage.DEFAULT_DAYS),
-        help=f"logging window in days (1..{usage.MAX_DAYS}, default {usage.DEFAULT_DAYS})",
+        default=None,
+        help="end logging after N days (default: on until usage off)",
     )
     usage_sub.add_parser("off", help="disable local usage logging")
     usage_sub.add_parser("status", help="show usage logging status")
