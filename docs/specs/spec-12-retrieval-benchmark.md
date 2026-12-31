@@ -168,3 +168,12 @@ Any ranking, tokenisation or stopword change; embeddings; usage-log outcome labe
 ## Amendment 1 (architect, after the first implementation)
 
 Scope adds `scripts/retrieval_bench/queries.py`: query and query-file loading may move there from `data.py`, which keeps the shared reading helpers and the corpus. A split along this line is allowed; CodeScene must report no finding on any new file, because the delta gate counts findings in new files as introduced.
+
+## Amendment 2 (architect, after fix round 1)
+
+Scope also allows:
+
+- `scripts/retrieval_bench/gold.py`: gold-label validation and id resolution may move there from `queries.py`.
+- The tests may split by responsibility into `tests/test_retrieval_bench*.py`: data and scoring checks apart from runner and private-mode checks. Fixture builders used by more than one of them go in `tests/retrieval_bench_fixtures.py`.
+
+The Amendment 1 rule holds for every new file, tests included: CodeScene reports no finding.
