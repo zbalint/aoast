@@ -16,7 +16,7 @@ GUIDE = (
     "  ./aoast task add|list|start|done|reopen ...          manage project tasks (planned, in-progress, done)\n"
     "  ./aoast check                                        publish pending changes, pull, rebuild index, report problems\n"
     "  ./aoast config set timezone <IANA name>              set the time zone once, e.g. Europe/Budapest\n"
-    "  ./aoast usage on|off|status|show|clear             local usage log (the owner may run ./aoast usage on; off by default, local only, on until usage off)\n"
+    "  ./aoast usage on|off|status|show|clear|label|report  local usage log (the owner may run ./aoast usage on; off by default, local only, on until usage off)\n"
     "\n"
     "Notes are Markdown files in memory/. Link a note to another with [[<id>]] in the body.\n"
     "get shows what replaced a superseded note (and what a note supersedes), and search puts a matching replacement before the note it replaced.\n"
@@ -30,4 +30,5 @@ GUIDE = (
     'If "warning: could not sync with origin (rebase ... failed)" is followed by "diverged" in check, two agents edited the same note and an owner must resolve it.\n'
     "Hosts without git: the bridge runs the sync steps in docs/bridge-protocol.md after each write; ./aoast sync status shows what is still only local.\n"
     'search ignores common words and single letters, stems words, and when nothing matches all words shows notes that contain at least 2 of them under "No exact match"; phrase a query with the distinctive words of the note (names, nouns).\n'
+    "search --event prints a handle; ./aoast usage label <handle> --useful <id> records which results helped (optional).\n"
 )

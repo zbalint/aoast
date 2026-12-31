@@ -20,6 +20,7 @@ from aoast import (
     tasks,
     timeutil,
     usage,
+    usage_labels,
 )
 from aoast.errors import AoastError
 from aoast.guide import GUIDE
@@ -109,6 +110,9 @@ def _add_search_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentP
     search_parser.add_argument("--limit", type=int, default=5, help="maximum hits (1..50)")
     search_parser.add_argument("--tag", default=None, help="filter by tag")
     search_parser.add_argument("--expired", action="store_true", help="include expired notes")
+    search_parser.add_argument(
+        "--event", action="store_true", help="print a usage event handle for optional labelling"
+    )
 
 
 def _add_recent_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -186,6 +190,15 @@ def _add_usage_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPa
     show_p = usage_sub.add_parser("show", help="show recent usage events")
     show_p.add_argument("--limit", type=int, default=20, help="maximum events (1..50)")
     usage_sub.add_parser("clear", help="delete the local usage log")
+    label_p = usage_sub.add_parser("label", help="label outcomes for a logged search event")
+    label_p.add_argument("eid", help="16-hex-digit usage event handle")
+    label_p.add_argument("--useful", action="append", default=[], help="useful result id prefix")
+    label_p.add_argument(
+        "--irrelevant", action="append", default=[], help="irrelevant result id prefix"
+    )
+    label_p.add_argument("--missed", action="append", default=[], help="missed note id prefix")
+    label_p.add_argument("--no-answer", action="store_true", help="query had no answer in memory")
+    usage_sub.add_parser("report", help="summarize logged searches and outcome labels")
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -436,18 +449,25 @@ def _run_search(args: argparse.Namespace, root: Path) -> int:
         )
         output = commands.search_notes(root, args.query, options)
         _emit_output(output)
-        _record_usage(
-            root,
-            output,
-            usage.UsageEvent(
-                kind="search",
-                ids=(),
-                query=args.query,
-                tag=args.tag,
-                limit=args.limit,
-                expired=args.expired,
-            ),
+        event = usage.UsageEvent(
+            kind="search",
+            ids=(),
+            query=args.query,
+            tag=args.tag,
+            limit=args.limit,
+            expired=args.expired,
         )
+        if args.event:
+            eid, warning = usage.record_search_event(
+                root,
+                replace(event, ids=output.ids, partial=output.partial),
+                timeutil.utcnow(),
+            )
+            _emit_warning(warning)
+            if eid is not None:
+                sys.stdout.write(f"Usage event: {eid}\n")
+        else:
+            _record_usage(root, output, event)
     return 0
 
 
@@ -571,6 +591,18 @@ def _run_usage(args: argparse.Namespace, root: Path) -> int:
         "status": lambda _a: usage.status(root, timeutil.utcnow()),
         "show": lambda a: usage.show(root, a.limit),
         "clear": lambda _a: usage.clear(root),
+        "label": lambda a: usage_labels.label(
+            root,
+            usage_labels.LabelRequest(
+                eid=a.eid,
+                useful=tuple(a.useful),
+                irrelevant=tuple(a.irrelevant),
+                missed=tuple(a.missed),
+                no_answer=a.no_answer,
+            ),
+            timeutil.utcnow(),
+        ),
+        "report": lambda _a: usage_labels.report(root),
     }
     with lock.hold(root):
         sys.stdout.write(handlers[args.usage_command](args))

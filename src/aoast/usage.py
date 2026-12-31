@@ -1,14 +1,16 @@
 """Opt-in local usage logging for retrieval commands."""
 
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 import errno
 import json
 import os
 from pathlib import Path
+import re
+import secrets
 import stat
-from typing import Any, BinaryIO
+from typing import Any, BinaryIO, TypeGuard
 
 from aoast import notes, repo, timeutil
 from aoast.errors import AoastError
@@ -26,10 +28,25 @@ _FILE_MODE = 0o644
 _GITIGNORE_BYTES = b"*\n"
 
 _EVENT_KEYS: dict[str, tuple[str, ...]] = {
-    "search": ("t", "cmd", "query", "query_truncated", "tag", "limit", "expired", "partial", "ids"),
+    "search": (
+        "t",
+        "cmd",
+        "eid",
+        "query",
+        "query_truncated",
+        "tag",
+        "limit",
+        "expired",
+        "partial",
+        "ids",
+    ),
     "recent": ("t", "cmd", "tag", "limit", "ids"),
     "get": ("t", "cmd", "ids"),
+    "label": ("t", "cmd", "eid", "useful", "irrelevant", "missed", "no_answer"),
 }
+
+_EID_RE = re.compile(r"[0-9a-f]{16}")
+_OFF_WARNING = "warning: no usage event: usage logging is off"
 
 _SHOW_EXTRA_ORDER: dict[str, tuple[str, ...]] = {
     "search": ("tag", "limit", "expired", "partial"),
@@ -48,6 +65,28 @@ class UsageEvent:
     limit: int | None = None
     expired: bool = False
     partial: bool = False
+    eid: str | None = None
+
+
+@dataclass(frozen=True)
+class LabelEvent:
+    """One complete outcome-label snapshot for a logged search handle."""
+
+    eid: str
+    useful: tuple[str, ...]
+    irrelevant: tuple[str, ...]
+    missed: tuple[str, ...]
+    no_answer: bool
+
+
+def is_valid_eid(value: object) -> TypeGuard[str]:
+    """Return True if `value` is a 16-character lowercase hex usage event handle."""
+    return isinstance(value, str) and _EID_RE.fullmatch(value) is not None
+
+
+def new_event_id() -> str:
+    """Generate a random 16-character lowercase hex usage event handle."""
+    return secrets.token_hex(8)
 
 
 def _usage_dir(root: Path) -> Path:
@@ -232,6 +271,12 @@ def _is_active(state: str, until: datetime | None, now: datetime) -> bool:
     return until > now
 
 
+def is_logging_active(root: Path, now: datetime) -> bool:
+    """Return True when usage logging is enabled and not expired at `now`."""
+    state, until = _read_state_until(root)
+    return _is_active(state, until, now)
+
+
 def _status_state_line(root: Path, now: datetime) -> str:
     try:
         state, until = _read_state_until(root)
@@ -248,6 +293,15 @@ def _status_state_line(root: Path, now: datetime) -> str:
     return f"Usage logging: on until {_format_display_utc(until)}"
 
 
+def _iter_log_lines(handle: BinaryIO) -> Iterator[bytes]:
+    skipping = False
+    while chunk := handle.readline(SHOW_WINDOW_BYTES + 1):
+        if skipping or len(chunk) > SHOW_WINDOW_BYTES:
+            skipping = not chunk.endswith(b"\n")
+            continue
+        yield chunk
+
+
 def _scan_log_stream(handle: BinaryIO) -> tuple[int, int]:
     valid = 0
     total_bytes = 0
@@ -260,6 +314,33 @@ def _scan_log_stream(handle: BinaryIO) -> tuple[int, int]:
         if _parse_event_line(chunk) is not None:
             valid += 1
     return valid, total_bytes
+
+
+def iter_events(root: Path) -> Iterator[dict[str, Any]]:
+    """Yield every structurally valid event in the full usage log, oldest first."""
+    if not _check_usage_paths(root):
+        return
+    fd = _open_regular_ro(_log_path(root))
+    if fd is None:
+        return
+    with os.fdopen(fd, "rb") as handle:
+        for chunk in _iter_log_lines(handle):
+            parsed = _parse_event_line(chunk)
+            if parsed is not None:
+                yield parsed
+
+
+def log_has_data(root: Path) -> bool:
+    """Return True if the usage log exists and is non-empty; raise on unsafe/unreadable paths."""
+    if not _check_usage_paths(root):
+        return False
+    fd = _open_regular_ro(_log_path(root))
+    if fd is None:
+        return False
+    try:
+        return os.fstat(fd).st_size > 0
+    finally:
+        os.close(fd)
 
 
 def _status_log_line(root: Path) -> str:
@@ -300,40 +381,87 @@ def _build_event_line(event: UsageEvent, now: datetime) -> bytes:
     }
     if truncated:
         values["query_truncated"] = True
+    if event.eid is not None:
+        values["eid"] = event.eid
     payload = {key: values[key] for key in _EVENT_KEYS[event.kind] if key in values}
     line = json.dumps(payload, separators=(",", ":"), ensure_ascii=True) + "\n"
     return line.encode("ascii")
 
 
+def build_label_line(label: LabelEvent, now: datetime) -> bytes:
+    """Encode one outcome-label snapshot as an ASCII JSONL line with trailing newline."""
+    payload = {
+        "t": timeutil.format_utc(now),
+        "cmd": "label",
+        "eid": label.eid,
+        "useful": list(label.useful),
+        "irrelevant": list(label.irrelevant),
+        "missed": list(label.missed),
+        "no_answer": label.no_answer,
+    }
+    line = json.dumps(payload, separators=(",", ":"), ensure_ascii=True) + "\n"
+    return line.encode("ascii")
+
+
+def _rollback_short_write(fd: int, size_before: int, written: int, expected: int) -> None:
+    try:
+        os.ftruncate(fd, size_before)
+    except OSError as trunc_exc:
+        raise OSError(
+            f"short write ({written} of {expected} bytes); truncate failed: {trunc_exc}"
+        ) from trunc_exc
+    raise OSError(f"short write ({written} of {expected} bytes)")
+
+
 def _append_line(log_path: Path, line_bytes: bytes) -> None:
     _check_regular_file(log_path)
-    fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, _FILE_MODE)
+    fd = os.open(log_path, os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, _FILE_MODE)
     try:
-        size_before = os.fstat(fd).st_size
-        written = os.write(fd, line_bytes)
-        if written != len(line_bytes):
-            try:
-                os.ftruncate(fd, size_before)
-            except OSError as trunc_exc:
-                raise OSError(
-                    f"short write ({written} of {len(line_bytes)} bytes); "
-                    f"truncate failed: {trunc_exc}"
-                ) from trunc_exc
-            raise OSError(f"short write ({written} of {len(line_bytes)} bytes)")
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise AoastError(f"usage path is not a regular file: {log_path}")
+        size_before = st.st_size
+        needs_nl = size_before > 0 and os.pread(fd, 1, size_before - 1) != b"\n"
+        payload = b"\n" + line_bytes if needs_nl else line_bytes
+        written = os.write(fd, payload)
+        if written != len(payload):
+            _rollback_short_write(fd, size_before, written, len(payload))
     finally:
         os.close(fd)
+
+
+def append_line(root: Path, line_bytes: bytes) -> None:
+    """Append one encoded event line to the usage log. Caller must hold `lock.hold`."""
+    _append_line(_log_path(root), line_bytes)
 
 
 def record(root: Path, event: UsageEvent, now: datetime) -> str | None:
     """Append one usage event if logging is active; return a warning string on I/O or path errors."""
     try:
-        state, until = _read_state_until(root)
-        if not _is_active(state, until, now):
+        if not is_logging_active(root, now):
             return None
         _append_line(_log_path(root), _build_event_line(event, now))
     except (OSError, AoastError) as exc:
         return f"warning: usage log not written: {exc}"
     return None
+
+
+def record_search_event(
+    root: Path, event: UsageEvent, now: datetime
+) -> tuple[str | None, str | None]:
+    """Append a search event with a fresh handle.
+
+    Returns `(eid, None)` when written, `(None, off_warning)` when logging is inactive,
+    or `(None, write_warning)` when state read, handle generation, or append fails.
+    """
+    try:
+        if not is_logging_active(root, now):
+            return None, _OFF_WARNING
+        eid = new_event_id()
+        _append_line(_log_path(root), _build_event_line(replace(event, eid=eid), now))
+    except (OSError, AoastError) as exc:
+        return None, f"warning: usage log not written: {exc}"
+    return eid, None
 
 
 def _is_valid_ids(raw_ids: object, kind: str) -> bool:
@@ -363,6 +491,28 @@ def _has_valid_timestamp(obj: dict[str, Any]) -> bool:
     return True
 
 
+def _is_valid_id_list(raw: object) -> bool:
+    return isinstance(raw, list) and all(
+        isinstance(item, str) and notes.is_canonical_id(item) for item in raw
+    )
+
+
+def _is_valid_label(obj: dict[str, Any]) -> bool:
+    if "ids" in obj:
+        return False
+    if not is_valid_eid(obj.get("eid")):
+        return False
+    if not isinstance(obj.get("no_answer"), bool):
+        return False
+    return all(_is_valid_id_list(obj.get(key)) for key in ("useful", "irrelevant", "missed"))
+
+
+def _is_valid_retrieval(cmd: str, obj: dict[str, Any]) -> bool:
+    if not _is_valid_ids(obj.get("ids"), cmd):
+        return False
+    return cmd != "search" or isinstance(obj.get("query"), str)
+
+
 def _parse_event_line(raw_line: bytes) -> dict[str, Any] | None:
     obj = _decode_event_json(raw_line)
     if obj is None or not _has_valid_timestamp(obj):
@@ -370,11 +520,8 @@ def _parse_event_line(raw_line: bytes) -> dict[str, Any] | None:
     cmd = obj.get("cmd")
     if not isinstance(cmd, str) or cmd not in _EVENT_KEYS:
         return None
-    if not _is_valid_ids(obj.get("ids"), cmd):
-        return None
-    if cmd == "search" and not isinstance(obj.get("query"), str):
-        return None
-    return obj
+    valid = _is_valid_label(obj) if cmd == "label" else _is_valid_retrieval(cmd, obj)
+    return obj if valid else None
 
 
 def _fmt_tag(val: Any) -> str | None:
@@ -418,9 +565,20 @@ def _format_search_or_recent(obj: dict[str, Any]) -> str:
     return f"{head}  -> {ids_str}"
 
 
+def _format_label_line(obj: dict[str, Any]) -> str:
+    base = (
+        f"{obj['t']}  label {obj['eid']}  "
+        f"useful={len(obj['useful'])} irrelevant={len(obj['irrelevant'])} "
+        f"missed={len(obj['missed'])}"
+    )
+    return f"{base} no-answer" if obj["no_answer"] else base
+
+
 def _format_event_line(obj: dict[str, Any]) -> str:
     if obj["cmd"] == "get":
         return f"{obj['t']}  get  {obj['ids'][0][:13]}"
+    if obj["cmd"] == "label":
+        return _format_label_line(obj)
     return _format_search_or_recent(obj)
 
 

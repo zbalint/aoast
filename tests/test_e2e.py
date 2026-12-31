@@ -694,3 +694,28 @@ def test_supersede_bridge_round_trip_e2e(workspace: tuple[Path, Path], tmp_path:
     ]
     assert hit_lines[0].startswith(p2)
     assert hit_lines[1].startswith(p1)
+
+
+def test_usage_event_label_and_report_e2e(workspace: tuple[Path, Path]) -> None:
+    _origin, clone = workspace
+    s1 = run_aoast(clone, "store", "Cobalt signal", "--body", "cobalt signal note")
+    assert s1.returncode == 0
+    p1 = _short_id(s1.stdout)
+
+    assert run_aoast(clone, "usage", "on").returncode == 0
+    found = run_aoast(clone, "search", "--event", "cobalt")
+    assert found.returncode == 0
+    eid_line = next(line for line in found.stdout.splitlines() if line.startswith("Usage event: "))
+    eid = eid_line.split(": ", 1)[1]
+    assert len(eid) == 16
+
+    labelled = run_aoast(clone, "usage", "label", eid, "--useful", p1)
+    assert labelled.returncode == 0
+    assert labelled.stdout == f"Labelled {eid}: useful 1, irrelevant 0, unjudged 0, missed 0.\n"
+
+    rep = run_aoast(clone, "usage", "report")
+    assert rep.returncode == 0
+    assert "With a handle: 1, labelled 1, not labelled 0" in rep.stdout
+    assert "Judged precision: 1/1" in rep.stdout
+    assert "Cobalt signal" not in rep.stdout
+    assert eid not in rep.stdout
