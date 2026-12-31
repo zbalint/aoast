@@ -1,0 +1,202 @@
+[
+  {
+    "key": "canal-sluice-now",
+    "title": "Reed Canal sluice paddle active clearance",
+    "tags": [
+      "reed-canal",
+      "sluice",
+      "operations",
+      "willow-basin"
+    ],
+    "body": "At willow-basin the south sluice paddle lifts to thirty-four centimeters during morning fill and drops to twelve centimeters after the barge clears. Current operational stops are greased every Thursday by lockkeeper Tomas Verner using cold-water tallow.",
+    "updated": "2026-08-19T08:30:00Z"
+  },
+  {
+    "key": "canal-sluice-earlier",
+    "title": "Reed Canal sluice paddle 2023 widening proposal",
+    "tags": [
+      "reed-canal",
+      "sluice",
+      "planning",
+      "history",
+      "willow-basin"
+    ],
+    "body": "Planning memo from 2023 proposing wider bronze guide rails on the willow-basin south sluice paddle. Records flow estimates, cofferdam rental quotes, and draft closure weeks pending basin committee review.",
+    "updated": "2023-04-12T10:15:00Z"
+  },
+  {
+    "key": "kiln-damper-now",
+    "title": "Ochre Kiln main flue damper live curve",
+    "tags": [
+      "ochre-kiln",
+      "damper",
+      "operations",
+      "chalk-yard"
+    ],
+    "body": "During stoneware reduction at chalk-yard the main flue damper holds at forty percent open from 980 C until cone ten bends flat. Live firing logs are signed off by potter Helena Novak at the end of every twelve-hour soak.",
+    "updated": "2026-07-28T14:20:00Z"
+  },
+  {
+    "key": "kiln-damper-earlier",
+    "title": "Ochre Kiln main flue damper 2022 rebuild plan",
+    "tags": [
+      "ochre-kiln",
+      "damper",
+      "planning",
+      "history",
+      "chalk-yard"
+    ],
+    "body": "Historical rebuild plan from 2022 comparing cast-iron sliding plates against a pivoting brick damper for the chalk-yard chimney. Lists refractory brick counts, arch formwork notes, and tentative summer firing pauses.",
+    "updated": "2022-09-03T09:45:00Z"
+  },
+  {
+    "key": "loom-tension-now",
+    "title": "Linen Loom warp beam active tension",
+    "tags": [
+      "linen-loom",
+      "tension",
+      "operations",
+      "flax-hall"
+    ],
+    "body": "For medium herringbone yardage at flax-hall the warp beam brake carries fourteen kilograms per side with the whip roll pinned at the middle notch. Current tension checks run after every twenty meters of woven cloth by technician Bram DeVries.",
+    "updated": "2026-09-02T11:00:00Z"
+  },
+  {
+    "key": "loom-tension-earlier",
+    "title": "Linen Loom warp beam 2023 spring trial",
+    "tags": [
+      "linen-loom",
+      "tension",
+      "planning",
+      "history",
+      "flax-hall"
+    ],
+    "body": "Draft trial report from 2023 testing coiled steel tension springs against weighted hemp ropes on the flax-hall jacquard loom. Includes selvedge curl observations, supplier lead times, and projected noise reductions.",
+    "updated": "2023-03-21T15:10:00Z"
+  },
+  {
+    "key": "apiary-beehive-now",
+    "title": "Clover Apiary winter entrance live setting",
+    "tags": [
+      "clover-apiary",
+      "beehive",
+      "operations",
+      "juniper-slope"
+    ],
+    "body": "All twelve langstroth stacks at juniper-slope run the narrow six-centimeter entrance reducer with upper quilt vents cracked five millimeters once night temperatures drop below four C. Active checks happen every second Sunday with keeper Nadia Okafor.",
+    "updated": "2026-08-08T07:50:00Z"
+  },
+  {
+    "key": "apiary-beehive-earlier",
+    "title": "Clover Apiary winter entrance 2022 shelter draft",
+    "tags": [
+      "clover-apiary",
+      "beehive",
+      "planning",
+      "history",
+      "juniper-slope"
+    ],
+    "body": "Early blueprint from 2022 outlining slatted windbreaks and straw-bale aprons around the juniper-slope beehive stands. Documents prevailing gale directions, lumber bills, and proposed autumn assembly dates.",
+    "updated": "2022-10-14T13:25:00Z"
+  },
+  {
+    "key": "ferry-berth-now",
+    "title": "Birch Ferry slipway fender active spacing",
+    "tags": [
+      "birch-ferry",
+      "berth",
+      "operations",
+      "shingle-point"
+    ],
+    "body": "The east slipway at shingle-point maintains nine-centimeter gaps between oak fender timbers so the rubber hull strips compress evenly on low-tide landings. Current berth inspections are logged Mondays by mate Callum Reid.",
+    "updated": "2026-09-11T06:40:00Z"
+  },
+  {
+    "key": "ferry-berth-earlier",
+    "title": "Birch Ferry slipway fender 2023 pontoon study",
+    "tags": [
+      "birch-ferry",
+      "berth",
+      "planning",
+      "history",
+      "shingle-point"
+    ],
+    "body": "Feasibility study from 2023 evaluating floating composite fenders to replace fixed oak timbers at shingle-point berth. Summarizes ice-scour projections, mooring chain diameters, and phased installation windows.",
+    "updated": "2023-06-18T16:00:00Z"
+  },
+  {
+    "key": "observatory-slit-now",
+    "title": "Cobalt Dome shutter slit active lubrication",
+    "tags": [
+      "cobalt-dome",
+      "slit",
+      "operations",
+      "granite-crest"
+    ],
+    "body": "The dome shutter slit drive chain at granite-crest receives a light wipe of synthetic low-pour oil every sixty operating hours with excess blotted before nightfall. Live maintenance is verified by observer Priya Raman prior to each dark-sky run.",
+    "updated": "2026-07-30T19:15:00Z"
+  },
+  {
+    "key": "observatory-slit-earlier",
+    "title": "Cobalt Dome shutter slit 2022 track alignment memo",
+    "tags": [
+      "cobalt-dome",
+      "slit",
+      "planning",
+      "history",
+      "granite-crest"
+    ],
+    "body": "Planning memo from 2022 proposing laser-leveled guide shoes along the granite-crest shutter slit rail to cut motor amp draw in frost. Notes machinist tolerances, rigging needs, and draft downtime during full moon.",
+    "updated": "2022-11-09T12:05:00Z"
+  },
+  {
+    "key": "foundry-loam-now",
+    "title": "Basalt Foundry loam mold active curing cycle",
+    "tags": [
+      "basalt-foundry",
+      "loam",
+      "operations",
+      "slate-lane"
+    ],
+    "body": "Large vessel cores at slate-lane cure under warm draft air at sixty-five C for forty-eight hours before the graphite wash coat is brushed on. Current moisture readings must fall below three percent before supervisor Henrik Lind clears the pour.",
+    "updated": "2026-08-25T10:30:00Z"
+  },
+  {
+    "key": "foundry-loam-earlier",
+    "title": "Basalt Foundry loam mold 2023 binder experiment",
+    "tags": [
+      "basalt-foundry",
+      "loam",
+      "planning",
+      "history",
+      "slate-lane"
+    ],
+    "body": "Early experiment notes from 2023 comparing chopped horsehair and flax tow as fiber binders in slate-lane loam molds. Records shrinkage cracks, drying-room fuel estimates, and candidate supplier samples.",
+    "updated": "2023-02-07T08:55:00Z"
+  },
+  {
+    "key": "trestle-turbine-now",
+    "title": "Alder Mill penstock turbine live wicket trim",
+    "tags": [
+      "alder-mill",
+      "turbine",
+      "operations",
+      "birch-hollow"
+    ],
+    "body": "At birch-hollow the Francis turbine wicket gates hold at sixty-eight percent trim during normal river flow to keep shaft speed steady without cavitations. Operational checks are recorded each morning by millwright Tessa Morales.",
+    "updated": "2026-09-05T09:20:00Z"
+  },
+  {
+    "key": "trestle-turbine-earlier",
+    "title": "Alder Mill penstock turbine 2022 governor plan",
+    "tags": [
+      "alder-mill",
+      "turbine",
+      "planning",
+      "history",
+      "birch-hollow"
+    ],
+    "body": "Historical design note from 2022 sketching a replacement oil-pressure governor for the birch-hollow penstock turbine. Outlines linkage geometry, relief valve sizing, and draft autumn outage permits.",
+    "updated": "2022-07-19T14:40:00Z"
+  }
+]

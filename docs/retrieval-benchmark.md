@@ -8,7 +8,7 @@ corpus (`benchmarks/retrieval/`). It does not change ranking or enforce score th
 Run from the repository root:
 
 ```sh
-PYTHONPATH=scripts .venv/bin/python -m retrieval_bench [--split tuning|holdout] [--latency] [--json]
+PYTHONPATH=scripts .venv/bin/python -m retrieval_bench [--split tuning|holdout|diagnostic] [--latency] [--json]
 ```
 
 - `--split` defaults to `tuning`.
@@ -133,3 +133,64 @@ Latency: p50=154.8 p95=177.7 n=66 (milliseconds).
 The two splits were written by different authors and differ in how many notes their gold sets list, so
 compare each split with its own earlier numbers, not with the other split. Each holdout class has only
 6 queries: one query moves a class ratio by about 0.17.
+
+## Diagnostic split
+
+`--split diagnostic` loads `corpus.json` together with `diagnostic-notes.json` (16 extra notes
+forming 8 `<subject>-now` / `<subject>-earlier` pairs) and evaluates `diagnostic.json` (20 queries
+each of `paraphrase`, `current`, `history`, and `no-answer`). All three files appear in `sha256`.
+This is a diagnostic set, not an acceptance holdout: any ranking change requires its own fresh
+holdout written and frozen before implementation.
+
+The JSON payload adds `"diagnostic"`, a list of rows for each non-empty `(class, pairs, overlap)`
+bucket ordered by class (`paraphrase`, `current`, `history`, `no-answer`), `pairs` (`corpus`,
+`new`), and `overlap` (`0-1`, `2+`). The plain-text output prints the same rows as a table after
+the existing one.
+
+| Column | Meaning |
+| --- | --- |
+| `pairs` | `new` when every gold key is in `diagnostic-notes.json`, else `corpus`; `-` for `no-answer` |
+| `overlap` | `0-1` or `2+`, the max count of distinct query content-word stems matching one grade-2 note via FTS5 `"stem"*` (with `tokenize='porter unicode61', prefix='1 2 3'`); `-` for `no-answer` |
+| `queries` (`n`) | Number of queries in the row |
+| `rank1` (`r1`) | Answerable queries whose first grade-2 result is at rank 1 |
+| `rank2_5` (`r2_5`) | Answerable queries whose first grade-2 result is at ranks 2–5 |
+| `absent` (`abs`) | Answerable queries with no grade-2 result in the top 5 |
+| `grade1_returned` (`g1r`) | Grade-1 gold keys returned across queries in the row |
+| `grade1_total` (`g1t`) | Grade-1 gold keys listed across queries in the row |
+| `returned_any` (`any`) | `no-answer` queries returning at least one result (`0` in other rows) |
+
+### Investigation triggers
+
+Over the 60 answerable queries only (excluding `no-answer`):
+
+- 11 or more at `rank2_5` is a reason to investigate reranking.
+- 11 or more `absent` is a reason to investigate retrieval of that kind (note writing or another
+  method).
+
+Both can apply. They are not proof and oblige no change. Counts are reported by class and pairs;
+synthetic class sizes do not reflect real-use frequency.
+
+### Frozen results
+
+Two labellers marked the gold sets blind to each other and differed on 1 of 80 queries (a grade-1
+note), settled by a third. All query and gold text was written for this split. The query author
+reworded the 60 answerable queries before the freeze to reduce echoes of note titles, so ranks may
+be lower than for queries that reuse a note's words. Run after the hash freeze (`notes` 178):
+
+```text
+class        pairs  ovlp    n   r1 r2_5  abs  g1r  g1t  any
+paraphrase   corpus 0-1     1    0    0    1    0    0    0
+paraphrase   corpus 2+      3    3    0    0    0    0    0
+paraphrase   new    0-1     4    0    0    4    0    0    0
+paraphrase   new    2+     12    8    4    0    0    0    0
+current      corpus 2+     12    6    6    0   13   13    0
+current      new    2+      8    5    3    0    8    8    0
+history      corpus 2+     12   11    1    0   12   12    0
+history      new    2+      8    8    0    0    8    8    0
+no-answer    -      -      20    0    0    0    0    0    9
+```
+
+Of the 60 answerable queries, 41 had the answer at rank 1, 14 at ranks 2-5 and 5 not in the top 5.
+By class, ranks 2-5: paraphrase 4, current 9, history 1; absent: paraphrase 5 (all five of the
+queries sharing at most one content-word stem with the answer), current 0, history 0. The
+`rank2_5` trigger (11 or more) is met; the `absent` trigger is not.

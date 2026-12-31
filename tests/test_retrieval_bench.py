@@ -39,7 +39,7 @@ def test_committed_holdout_loads_and_meets_minimums() -> None:
         assert counts[cls] >= 6, f"holdout.json class {cls} has {counts[cls]} < 6"
 
 
-def test_manifest_lists_all_three_files_with_matching_hashes() -> None:
+def test_manifest_lists_all_five_files_with_matching_hashes() -> None:
     manifest = data.load_json_checked(BENCH_DIR / "manifest.json")
     assert isinstance(manifest, dict)
     assert set(manifest.keys()) == set(EXPECTED_FILES)

@@ -145,3 +145,9 @@ A tester role makes no durable test data. Steps 2 and 5 of §3 change: labeller 
 scratch file. The architect then copies it byte for byte to `benchmarks/retrieval/diagnostic.json`
 without reading it, adds its SHA-256 to `manifest.json`, and runs the data tests. No search runs
 before that. Everything else is unchanged.
+
+## Amendment 2 (2026-12-31): loader helpers
+
+§0 limits `data.py` edits to `load_corpus`. Multi-file loading also adds `load_corpus_groups` and
+a per-file helper in `data.py`, which `load_corpus` delegates to, so the CLI can take the new-pair
+keys from the second file without parsing it twice. Everything else is unchanged.

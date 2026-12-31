@@ -1,0 +1,562 @@
+[
+  {
+    "id": "diag-p01",
+    "class": "paraphrase",
+    "family": "spec15-p01",
+    "text": "How high is the gate paddle raised during the dawn water fill?",
+    "gold": {"canal-sluice-now": 2}
+  },
+  {
+    "id": "diag-p02",
+    "class": "paraphrase",
+    "family": "spec15-p02",
+    "text": "How far open is the exhaust baffle held during the reduction firing?",
+    "gold": {"kiln-damper-now": 2}
+  },
+  {
+    "id": "diag-p03",
+    "class": "paraphrase",
+    "family": "spec15-p03",
+    "text": "What load does the roller brake carry on each side for medium herringbone yardage?",
+    "gold": {"loom-tension-now": 2}
+  },
+  {
+    "id": "diag-p04",
+    "class": "paraphrase",
+    "family": "spec15-p04",
+    "text": "What size opening do the colonies get in cold weather, and when do the top vents crack open?",
+    "gold": {"apiary-beehive-now": 2}
+  },
+  {
+    "id": "diag-p05",
+    "class": "paraphrase",
+    "family": "spec15-p05",
+    "text": "What clearance is left between the timber dock guards at the east landing?",
+    "gold": {"ferry-berth-now": 2}
+  },
+  {
+    "id": "diag-p06",
+    "class": "paraphrase",
+    "family": "spec15-p06",
+    "text": "How frequently is the observatory roof aperture drive lubricated, and with what?",
+    "gold": {"observatory-slit-now": 2}
+  },
+  {
+    "id": "diag-p07",
+    "class": "paraphrase",
+    "family": "spec15-p07",
+    "text": "How hot and how long are the vessel forms conditioned before their graphite coating?",
+    "gold": {"foundry-loam-now": 2}
+  },
+  {
+    "id": "diag-p08",
+    "class": "paraphrase",
+    "family": "spec15-p08",
+    "text": "What opening do the water wheel's flow vanes keep under ordinary stream conditions?",
+    "gold": {"trestle-turbine-now": 2}
+  },
+  {
+    "id": "diag-p09",
+    "class": "paraphrase",
+    "family": "spec15-p09",
+    "text": "Which alloy was proposed for broader guide strips in the earlier sluice scheme?",
+    "gold": {"canal-sluice-earlier": 2}
+  },
+  {
+    "id": "diag-p10",
+    "class": "paraphrase",
+    "family": "spec15-p10",
+    "text": "Which pair of flap mechanisms did the earlier reconstruction proposal weigh for the kiln stack?",
+    "gold": {"kiln-damper-earlier": 2}
+  },
+  {
+    "id": "diag-p11",
+    "class": "paraphrase",
+    "family": "spec15-p11",
+    "text": "Which two tightening approaches were tested in the earlier weaving trial?",
+    "gold": {"loom-tension-earlier": 2}
+  },
+  {
+    "id": "diag-p12",
+    "class": "paraphrase",
+    "family": "spec15-p12",
+    "text": "What protective barriers were sketched around the colony benches in the earlier design?",
+    "gold": {"apiary-beehive-earlier": 2}
+  },
+  {
+    "id": "diag-p13",
+    "class": "paraphrase",
+    "family": "spec15-p13",
+    "text": "Which buoyant composite options were examined as replacements for permanent wooden dock guards?",
+    "gold": {"ferry-berth-earlier": 2}
+  },
+  {
+    "id": "diag-p14",
+    "class": "paraphrase",
+    "family": "spec15-p14",
+    "text": "What alignment adjustment was suggested for the sliding aperture rail in the earlier note?",
+    "gold": {"observatory-slit-earlier": 2}
+  },
+  {
+    "id": "diag-p15",
+    "class": "paraphrase",
+    "family": "spec15-p15",
+    "text": "Which two hair and plant additives did the earlier casting-mix trial compare?",
+    "gold": {"foundry-loam-earlier": 2}
+  },
+  {
+    "id": "diag-p16",
+    "class": "paraphrase",
+    "family": "spec15-p16",
+    "text": "What type of new rotational-speed regulator was outlined in the earlier historical sketch?",
+    "gold": {"trestle-turbine-earlier": 2}
+  },
+  {
+    "id": "diag-p17",
+    "class": "paraphrase",
+    "family": "spec15-p17",
+    "text": "How should the lamp room windows be rinsed after storm advisories, and what should be kept clear?",
+    "gold": {"hl-salt-wash": 2}
+  },
+  {
+    "id": "diag-p18",
+    "class": "paraphrase",
+    "family": "spec15-p18",
+    "text": "How should new powdery snow be cleared from the photovoltaic rows, and which method is banned?",
+    "gold": {"kg-snow-sweep": 2}
+  },
+  {
+    "id": "diag-p19",
+    "class": "paraphrase",
+    "family": "spec15-p19",
+    "text": "How do you determine a sheet's fiber orientation with a pair of cut samples?",
+    "gold": {"mp-grain-test": 2}
+  },
+  {
+    "id": "diag-p20",
+    "class": "paraphrase",
+    "family": "spec15-p20",
+    "text": "What horn sequence is required as a locomotive nears the works entrance road?",
+    "gold": {"cr-horn-rule": 2}
+  },
+  {
+    "id": "diag-c01",
+    "class": "current",
+    "family": "spec15-c01",
+    "text": "How does the Reed Canal sluice paddle run at present?",
+    "gold": {"canal-sluice-now": 2, "canal-sluice-earlier": 1}
+  },
+  {
+    "id": "diag-c02",
+    "class": "current",
+    "family": "spec15-c02",
+    "text": "What setting is the Ochre Kiln flue damper running at today?",
+    "gold": {"kiln-damper-now": 2, "kiln-damper-earlier": 1}
+  },
+  {
+    "id": "diag-c03",
+    "class": "current",
+    "family": "spec15-c03",
+    "text": "How is the Linen Loom warp beam tension set these days?",
+    "gold": {"loom-tension-now": 2, "loom-tension-earlier": 1}
+  },
+  {
+    "id": "diag-c04",
+    "class": "current",
+    "family": "spec15-c04",
+    "text": "How are the Clover Apiary hives set up for winter now?",
+    "gold": {"apiary-beehive-now": 2, "apiary-beehive-earlier": 1}
+  },
+  {
+    "id": "diag-c05",
+    "class": "current",
+    "family": "spec15-c05",
+    "text": "What spacing does Birch Ferry use at its slipway now?",
+    "gold": {"ferry-berth-now": 2, "ferry-berth-earlier": 1}
+  },
+  {
+    "id": "diag-c06",
+    "class": "current",
+    "family": "spec15-c06",
+    "text": "How is the Cobalt Dome shutter maintained today?",
+    "gold": {"observatory-slit-now": 2, "observatory-slit-earlier": 1}
+  },
+  {
+    "id": "diag-c07",
+    "class": "current",
+    "family": "spec15-c07",
+    "text": "How does Basalt Foundry cure its loam molds now?",
+    "gold": {"foundry-loam-now": 2, "foundry-loam-earlier": 1}
+  },
+  {
+    "id": "diag-c08",
+    "class": "current",
+    "family": "spec15-c08",
+    "text": "How are the Alder Mill turbine wicket gates adjusted now?",
+    "gold": {"trestle-turbine-now": 2, "trestle-turbine-earlier": 1}
+  },
+  {
+    "id": "diag-c09",
+    "class": "current",
+    "family": "spec15-c09",
+    "text": "How does the Harbor Lamp beacon keep time these days?",
+    "gold": {"hl-beacon-current": 2, "hl-beacon-history": 1, "hl-clock-drift": 1}
+  },
+  {
+    "id": "diag-c10",
+    "class": "current",
+    "family": "spec15-c10",
+    "text": "What backup power arrangement does the Harbor Lamp foghorn use now?",
+    "gold": {"hl-power-cur": 2, "hl-power-hist": 1}
+  },
+  {
+    "id": "diag-c11",
+    "class": "current",
+    "family": "spec15-c11",
+    "text": "How is battery balancing handled at Kettle Grid today?",
+    "gold": {"kg-balance-current": 2, "kg-balance-history": 1}
+  },
+  {
+    "id": "diag-c12",
+    "class": "current",
+    "family": "spec15-c12",
+    "text": "What rules govern Kettle Grid evening load shedding now?",
+    "gold": {"kg-shed-cur": 2, "kg-shed-hist": 1}
+  },
+  {
+    "id": "diag-c13",
+    "class": "current",
+    "family": "spec15-c13",
+    "text": "What ink consistency standard does Moss Press follow now?",
+    "gold": {"mp-ink-current": 2, "mp-ink-history": 1}
+  },
+  {
+    "id": "diag-c14",
+    "class": "current",
+    "family": "spec15-c14",
+    "text": "How are Moss Press sewn spines glued today?",
+    "gold": {"mp-bind-cur": 2, "mp-bind-hist": 1}
+  },
+  {
+    "id": "diag-c15",
+    "class": "current",
+    "family": "spec15-c15",
+    "text": "What timing rules currently govern Cinder Rail block interlocks?",
+    "gold": {"cr-signal-current": 2, "cr-signal-history": 1}
+  },
+  {
+    "id": "diag-c16",
+    "class": "current",
+    "family": "spec15-c16",
+    "text": "When do Cinder Rail turnout heaters switch on now?",
+    "gold": {"cr-switch-cur": 2, "cr-switch-hist": 1}
+  },
+  {
+    "id": "diag-c17",
+    "class": "current",
+    "family": "spec15-c17",
+    "text": "How does the Plover Cam acoustic trigger work now?",
+    "gold": {"pc-trigger-current": 2, "pc-trigger-history": 1}
+  },
+  {
+    "id": "diag-c18",
+    "class": "current",
+    "family": "spec15-c18",
+    "text": "What sleep cycle do Plover Cam units follow now?",
+    "gold": {"pc-sleep-cur": 2, "pc-sleep-hist": 1}
+  },
+  {
+    "id": "diag-c19",
+    "class": "current",
+    "family": "spec15-c19",
+    "text": "What moisture target does Saffron Mill use for cardamom today?",
+    "gold": {"sm-moisture-current": 2, "sm-moisture-history": 1}
+  },
+  {
+    "id": "diag-c20",
+    "class": "current",
+    "family": "spec15-c20",
+    "text": "How does Saffron Mill roast cumin drums now?",
+    "gold": {"sm-roast-cur": 2, "sm-roast-hist": 1}
+  },
+  {
+    "id": "diag-h01",
+    "class": "history",
+    "family": "spec15-h01",
+    "text": "What did the old Reed Canal sluice paddle proposal suggest?",
+    "gold": {"canal-sluice-earlier": 2, "canal-sluice-now": 1}
+  },
+  {
+    "id": "diag-h02",
+    "class": "history",
+    "family": "spec15-h02",
+    "text": "What rebuild option was considered earlier for the Ochre Kiln flue damper?",
+    "gold": {"kiln-damper-earlier": 2, "kiln-damper-now": 1}
+  },
+  {
+    "id": "diag-h03",
+    "class": "history",
+    "family": "spec15-h03",
+    "text": "What was tried in the earlier Linen Loom warp beam tests?",
+    "gold": {"loom-tension-earlier": 2, "loom-tension-now": 1}
+  },
+  {
+    "id": "diag-h04",
+    "class": "history",
+    "family": "spec15-h04",
+    "text": "What older shelter idea was laid out for the Clover Apiary?",
+    "gold": {"apiary-beehive-earlier": 2, "apiary-beehive-now": 1}
+  },
+  {
+    "id": "diag-h05",
+    "class": "history",
+    "family": "spec15-h05",
+    "text": "What did the old Birch Ferry slipway fender study look at?",
+    "gold": {"ferry-berth-earlier": 2, "ferry-berth-now": 1}
+  },
+  {
+    "id": "diag-h06",
+    "class": "history",
+    "family": "spec15-h06",
+    "text": "What earlier alignment note was written for the Cobalt Dome shutter?",
+    "gold": {"observatory-slit-earlier": 2, "observatory-slit-now": 1}
+  },
+  {
+    "id": "diag-h07",
+    "class": "history",
+    "family": "spec15-h07",
+    "text": "What binder experiment was carried out earlier for Basalt Foundry loam molds?",
+    "gold": {"foundry-loam-earlier": 2, "foundry-loam-now": 1}
+  },
+  {
+    "id": "diag-h08",
+    "class": "history",
+    "family": "spec15-h08",
+    "text": "What older governor plan existed for the Alder Mill turbine?",
+    "gold": {"trestle-turbine-earlier": 2, "trestle-turbine-now": 1}
+  },
+  {
+    "id": "diag-h09",
+    "class": "history",
+    "family": "spec15-h09",
+    "text": "What older migration plan was drawn up for Harbor Lamp beacon timing?",
+    "gold": {"hl-beacon-history": 2, "hl-beacon-current": 1}
+  },
+  {
+    "id": "diag-h10",
+    "class": "history",
+    "family": "spec15-h10",
+    "text": "What older backup power proposal was made for the Harbor Lamp foghorn?",
+    "gold": {"hl-power-hist": 2, "hl-power-cur": 1}
+  },
+  {
+    "id": "diag-h11",
+    "class": "history",
+    "family": "spec15-h11",
+    "text": "What older blueprint was prepared for Kettle Grid battery balancing?",
+    "gold": {"kg-balance-history": 2, "kg-balance-current": 1}
+  },
+  {
+    "id": "diag-h12",
+    "class": "history",
+    "family": "spec15-h12",
+    "text": "What older consultation memo was written on Kettle Grid evening load shedding?",
+    "gold": {"kg-shed-hist": 2, "kg-shed-cur": 1}
+  },
+  {
+    "id": "diag-h13",
+    "class": "history",
+    "family": "spec15-h13",
+    "text": "What did the old Moss Press soy ink trial compare?",
+    "gold": {"mp-ink-history": 2, "mp-ink-current": 1}
+  },
+  {
+    "id": "diag-h14",
+    "class": "history",
+    "family": "spec15-h14",
+    "text": "What older glue approach was proposed for Moss Press sewn spines?",
+    "gold": {"mp-bind-hist": 2, "mp-bind-cur": 1}
+  },
+  {
+    "id": "diag-h15",
+    "class": "history",
+    "family": "spec15-h15",
+    "text": "What older timetable plan was made for Cinder Rail block interlocks?",
+    "gold": {"cr-signal-history": 2, "cr-signal-current": 1}
+  },
+  {
+    "id": "diag-h16",
+    "class": "history",
+    "family": "spec15-h16",
+    "text": "What older sizing study was done for Cinder Rail turnout heaters?",
+    "gold": {"cr-switch-hist": 2, "cr-switch-cur": 1}
+  },
+  {
+    "id": "diag-h17",
+    "class": "history",
+    "family": "spec15-h17",
+    "text": "What older field plan was written for Plover Cam acoustic triggers?",
+    "gold": {"pc-trigger-history": 2, "pc-trigger-current": 1}
+  },
+  {
+    "id": "diag-h18",
+    "class": "history",
+    "family": "spec15-h18",
+    "text": "What older battery model was made for Plover Cam deep sleep?",
+    "gold": {"pc-sleep-hist": 2, "pc-sleep-cur": 1}
+  },
+  {
+    "id": "diag-h19",
+    "class": "history",
+    "family": "spec15-h19",
+    "text": "What older spec draft was prepared for Saffron Mill cardamom drying?",
+    "gold": {"sm-moisture-history": 2, "sm-moisture-current": 1}
+  },
+  {
+    "id": "diag-h20",
+    "class": "history",
+    "family": "spec15-h20",
+    "text": "What older cumin roast trial notes exist for Saffron Mill?",
+    "gold": {"sm-roast-hist": 2, "sm-roast-cur": 1}
+  },
+  {
+    "id": "diag-n01",
+    "class": "no-answer",
+    "family": "spec15-n01",
+    "text": "What is the tide table for the outer ferry pier this weekend?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n02",
+    "class": "no-answer",
+    "family": "spec15-n02",
+    "text": "Who supplies the laundered linen aprons for the potters?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n03",
+    "class": "no-answer",
+    "family": "spec15-n03",
+    "text": "What is the canal lock permit fee for pleasure craft?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n04",
+    "class": "no-answer",
+    "family": "spec15-n04",
+    "text": "Which insurance company covers the observatory building?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n05",
+    "class": "no-answer",
+    "family": "spec15-n05",
+    "text": "When does the apiary sell its spring honey harvest?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n06",
+    "class": "no-answer",
+    "family": "spec15-n06",
+    "text": "What was the ticket price for the ferry crossing last summer?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n07",
+    "class": "no-answer",
+    "family": "spec15-n07",
+    "text": "How many school children visited the foundry during education week?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n08",
+    "class": "no-answer",
+    "family": "spec15-n08",
+    "text": "Which bakery delivers sourdough loaves to the weaving hall on Tuesdays?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n09",
+    "class": "no-answer",
+    "family": "spec15-n09",
+    "text": "What is the opening time of the municipal library on Saturdays?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n10",
+    "class": "no-answer",
+    "family": "spec15-n10",
+    "text": "Who performs the annual chimney sweep at the beekeepers shed?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n11",
+    "class": "no-answer",
+    "family": "spec15-n11",
+    "text": "How much does the museum charge for a family membership?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n12",
+    "class": "no-answer",
+    "family": "spec15-n12",
+    "text": "What is the bus timetable from the village to the railway station?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n13",
+    "class": "no-answer",
+    "family": "spec15-n13",
+    "text": "Which local plumber repairs the shower at the marina?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n14",
+    "class": "no-answer",
+    "family": "spec15-n14",
+    "text": "What is the monthly rainfall average for the observatory ridge?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n15",
+    "class": "no-answer",
+    "family": "spec15-n15",
+    "text": "Who won the regional cycling championship this year?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n16",
+    "class": "no-answer",
+    "family": "spec15-n16",
+    "text": "Which florist provides bouquets for the ferry passengers?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n17",
+    "class": "no-answer",
+    "family": "spec15-n17",
+    "text": "What is the recipe for the bakery oat bread?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n18",
+    "class": "no-answer",
+    "family": "spec15-n18",
+    "text": "How do I book a guided tour of the textile factory?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n19",
+    "class": "no-answer",
+    "family": "spec15-n19",
+    "text": "Which company insures the kiln building against flooding?",
+    "gold": {}
+  },
+  {
+    "id": "diag-n20",
+    "class": "no-answer",
+    "family": "spec15-n20",
+    "text": "What is the parking fee at the county nature reserve?",
+    "gold": {}
+  }
+]

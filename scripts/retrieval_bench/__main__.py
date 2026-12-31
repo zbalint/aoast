@@ -11,14 +11,15 @@ import sys
 import time
 from typing import NoReturn
 
-from retrieval_bench import data, queries, score, scratch
+from retrieval_bench import data, diagnostic, queries, score, scratch
 
 from aoast import commands, repo
 
 _USAGE_LINE = (
-    "usage: python -m retrieval_bench [--split tuning|holdout] [--data <dir>] "
+    "usage: python -m retrieval_bench [--split tuning|holdout|diagnostic] [--data <dir>] "
     "[--latency] [--json] | --snapshot <clone-dir> --queries <file> [--json]"
 )
+_DIAGNOSTIC_NOTES_FILE = "diagnostic-notes.json"
 _DEFAULT_DATA_DIR = scratch.REPO_ROOT / "benchmarks" / "retrieval"
 _SEARCH_LIMIT = 5
 _LAUNCHER_TIMEOUT = 60
@@ -97,7 +98,7 @@ def _validate_args(args: _CliArgs) -> None:
     if args.snapshot is not None or args.queries_file is not None:
         _validate_private_args(args)
         return
-    if args.split not in ("tuning", "holdout"):
+    if args.split not in ("tuning", "holdout", "diagnostic"):
         raise _UsageError("invalid split")
 
 
@@ -194,6 +195,10 @@ def _format_table(payload: dict[str, object]) -> str:
     latency = payload["latency_ms"]
     if isinstance(latency, dict):
         lines.append(f"latency_ms: p50={latency['p50']} p95={latency['p95']} n={latency['n']}")
+    diag_rows = payload.get("diagnostic")
+    if isinstance(diag_rows, list):
+        lines.append("")
+        lines.append(diagnostic.format_diagnostic_table(diag_rows))
     return "\n".join(lines) + "\n"
 
 
@@ -214,18 +219,35 @@ def _remove_scratch(scratch_dir: Path | None) -> bool:
     return True
 
 
-def _run_public(args: _CliArgs) -> dict[str, object]:
+def _load_public_inputs(
+    args: _CliArgs,
+) -> tuple[list[data.CorpusNote], list[queries.Query], dict[str, str], frozenset[str] | None]:
     corpus_path = args.data_dir / "corpus.json"
     split_name = f"{args.split}.json"
     split_path = args.data_dir / split_name
+    is_diagnostic = args.split == "diagnostic"
+    extra_path = args.data_dir / _DIAGNOSTIC_NOTES_FILE
 
-    corpus = data.load_corpus(corpus_path)
+    groups = (
+        data.load_corpus_groups(corpus_path, extra_path)
+        if is_diagnostic
+        else data.load_corpus_groups(corpus_path)
+    )
+    corpus = [note for group in groups for note in group]
     valid_keys = frozenset(note.key for note in corpus)
     query_list = queries.load_queries(split_path, valid_keys=valid_keys)
-    sha256 = {
-        "corpus.json": data.sha256_file(corpus_path),
-        split_name: data.sha256_file(split_path),
-    }
+    new_keys: frozenset[str] | None = None
+    sha256 = {"corpus.json": data.sha256_file(corpus_path)}
+    if is_diagnostic:
+        diagnostic.validate_diagnostic_queries(query_list, split_name)
+        new_keys = frozenset(note.key for note in groups[1])
+        sha256[_DIAGNOSTIC_NOTES_FILE] = data.sha256_file(extra_path)
+    sha256[split_name] = data.sha256_file(split_path)
+    return corpus, query_list, sha256, new_keys
+
+
+def _run_public(args: _CliArgs) -> dict[str, object]:
+    corpus, query_list, sha256, new_keys = _load_public_inputs(args)
 
     scratch_dir: Path | None = None
     try:
@@ -238,7 +260,7 @@ def _run_public(args: _CliArgs) -> dict[str, object]:
             raise scratch.ScratchError("scratch", "failed to remove scratch directory")
 
     overall, classes = score.score_all(results)
-    return {
+    payload: dict[str, object] = {
         "split": args.split,
         "notes": len(corpus),
         "sha256": sha256,
@@ -247,6 +269,9 @@ def _run_public(args: _CliArgs) -> dict[str, object]:
         "latency_ms": latency,
         "skipped_notes": 0,
     }
+    if new_keys is not None:
+        payload["diagnostic"] = diagnostic.build_rows(results, corpus, new_keys)
+    return payload
 
 
 def _run_private(args: _CliArgs) -> dict[str, object]:

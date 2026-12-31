@@ -10,7 +10,13 @@ from aoast import notes, repo
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BENCH_DIR = REPO_ROOT / "benchmarks" / "retrieval"
-EXPECTED_FILES = ("corpus.json", "tuning.json", "holdout.json")
+EXPECTED_FILES = (
+    "corpus.json",
+    "tuning.json",
+    "holdout.json",
+    "diagnostic-notes.json",
+    "diagnostic.json",
+)
 
 
 def write_json(path: Path, payload: object) -> Path:

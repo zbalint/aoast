@@ -245,19 +245,39 @@ def register_unique(seen: set[str], value: str, label: str, ref: EntryRef) -> No
     seen.add(value)
 
 
-def load_corpus(path: Path) -> list[CorpusNote]:
-    """Load and validate `corpus.json`."""
-    name = path.name
-    raw = load_json_list(path, MAX_NOTES, "notes")
-    corpus: list[CorpusNote] = []
-    keys: set[str] = set()
-    titles: set[str] = set()
+def _load_corpus_file(
+    file_path: Path, existing_count: int, keys: set[str], titles: set[str]
+) -> list[CorpusNote]:
+    name = file_path.name
+    raw = load_json_list(file_path, MAX_NOTES, "notes")
+    if existing_count + len(raw) > MAX_NOTES:
+        raise DataError(name, f"too many notes entries (max {MAX_NOTES})")
+    file_notes: list[CorpusNote] = []
     for idx, entry in enumerate(raw):
         ref = EntryRef(name, idx)
         note = _parse_corpus_entry(entry, ref)
         register_unique(keys, note.key, "key", ref)
         register_unique(titles, note.title, "title", ref)
-        corpus.append(note)
+        file_notes.append(note)
+    return file_notes
 
-    _check_supersession_targets(corpus, keys, name)
-    return corpus
+
+def load_corpus_groups(path: Path, *extra: Path) -> list[list[CorpusNote]]:
+    """Load and validate corpus files in order, returning notes grouped per file."""
+    keys: set[str] = set()
+    titles: set[str] = set()
+    total = 0
+    groups: list[list[CorpusNote]] = []
+    files = (path, *extra)
+    for file_path in files:
+        file_notes = _load_corpus_file(file_path, total, keys, titles)
+        total += len(file_notes)
+        groups.append(file_notes)
+    for file_path, file_notes in zip(files, groups, strict=True):
+        _check_supersession_targets(file_notes, keys, file_path.name)
+    return groups
+
+
+def load_corpus(path: Path, *extra: Path) -> list[CorpusNote]:
+    """Load and validate `corpus.json` and any extra note files as one corpus."""
+    return [note for group in load_corpus_groups(path, *extra) for note in group]
