@@ -1,7 +1,7 @@
 """Opt-in local usage logging for retrieval commands."""
 
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 import errno
 import json
@@ -65,7 +65,6 @@ class UsageEvent:
     limit: int | None = None
     expired: bool = False
     partial: bool = False
-    eid: str | None = None
 
 
 @dataclass(frozen=True)
@@ -364,7 +363,7 @@ def status(root: Path, now: datetime) -> str:
     return f"{_status_state_line(root, now)}\n{_status_log_line(root)}\n"
 
 
-def _build_event_line(event: UsageEvent, now: datetime) -> bytes:
+def _build_event_line(event: UsageEvent, now: datetime, eid: str | None = None) -> bytes:
     truncated = event.query is not None and len(event.query) > MAX_QUERY_CHARS
     query_val = (
         event.query[:MAX_QUERY_CHARS] if truncated and event.query is not None else event.query
@@ -381,8 +380,8 @@ def _build_event_line(event: UsageEvent, now: datetime) -> bytes:
     }
     if truncated:
         values["query_truncated"] = True
-    if event.eid is not None:
-        values["eid"] = event.eid
+    if eid is not None:
+        values["eid"] = eid
     payload = {key: values[key] for key in _EVENT_KEYS[event.kind] if key in values}
     line = json.dumps(payload, separators=(",", ":"), ensure_ascii=True) + "\n"
     return line.encode("ascii")
@@ -458,7 +457,7 @@ def record_search_event(
         if not is_logging_active(root, now):
             return None, _OFF_WARNING
         eid = new_event_id()
-        _append_line(_log_path(root), _build_event_line(replace(event, eid=eid), now))
+        _append_line(_log_path(root), _build_event_line(event, now, eid))
     except (OSError, AoastError) as exc:
         return None, f"warning: usage log not written: {exc}"
     return eid, None
