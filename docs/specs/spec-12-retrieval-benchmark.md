@@ -164,3 +164,7 @@ Any ranking, tokenisation or stopword change; embeddings; usage-log outcome labe
 | `init_repo` needs a git repo with an origin | `src/aoast/scaffold.py:80-85` | read |
 | Coverage counts only `src/aoast/*`; Sonar sources include `scripts` | `pyproject.toml`, `sonar-project.properties` | read |
 | `make_repo`, `init_clone` live in `tests/helpers.py` | `tests/helpers.py` | read |
+
+## Amendment 1 (architect, after the first implementation)
+
+Scope adds `scripts/retrieval_bench/queries.py`: query and query-file loading may move there from `data.py`, which keeps the shared reading helpers and the corpus. A split along this line is allowed; CodeScene must report no finding on any new file, because the delta gate counts findings in new files as introduced.
