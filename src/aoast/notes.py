@@ -78,11 +78,16 @@ def is_canonical_id(text: str) -> bool:
     return _CANONICAL_ID_RE.fullmatch(text) is not None
 
 
-def new_id(now: datetime) -> str:
+def new_id(now: datetime, rand: bytes | None = None) -> str:
     """Generate a canonical lowercase UUIDv7 string from `now`."""
     ms = (now.astimezone(UTC) - _EPOCH) // _MS_DELTA
-    rand = bytearray(os.urandom(10))
-    raw = bytearray(ms.to_bytes(6, "big")) + rand
+    if rand is None:
+        entropy = bytearray(os.urandom(10))
+    else:
+        if len(rand) != 10:
+            raise ValueError("rand must be exactly 10 bytes")
+        entropy = bytearray(rand)
+    raw = bytearray(ms.to_bytes(6, "big")) + entropy
     raw[6] = (raw[6] & 0x0F) | 0x70
     raw[8] = (raw[8] & 0x3F) | 0x80
     return str(uuid.UUID(bytes=bytes(raw)))

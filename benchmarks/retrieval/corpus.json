@@ -1,0 +1,1856 @@
+[
+  {
+    "key": "hl-beacon-current",
+    "title": "Harbor Lamp beacon timing active configuration",
+    "tags": [
+      "harbor-lamp",
+      "beacon",
+      "operations",
+      "bramble-cove"
+    ],
+    "body": "At bramble-cove the Fresnel motor rotates once every twelve seconds with a double amber flash. Current operational timing is enforced by firmware release 4.2 and verified every Tuesday morning by custodian Maren Solt.",
+    "updated": "2026-08-14T09:00:00Z"
+  },
+  {
+    "key": "hl-beacon-history",
+    "title": "Harbor Lamp beacon timing 2023 migration plan",
+    "tags": [
+      "harbor-lamp",
+      "beacon",
+      "planning",
+      "history",
+      "bramble-cove"
+    ],
+    "body": "Draft plan from 2023 to move the bramble-cove beacon from a single white pulse to a double amber flash. Lists gear ratio calculations, spare belt lead times, and tentative outage windows pending maritime review.",
+    "updated": "2023-05-10T11:30:00Z"
+  },
+  {
+    "key": "hl-power-cur",
+    "title": "Harbor Lamp foghorn backup power live policy",
+    "tags": [
+      "harbor-lamp",
+      "power",
+      "operations",
+      "marigold-pier"
+    ],
+    "body": "The marigold-pier foghorn switches automatically to the lithium bank after four seconds of mains sag. Technicians run a fifteen-minute load test on the first Friday of each month and log voltage droop.",
+    "updated": "2026-09-02T14:20:00Z"
+  },
+  {
+    "key": "hl-power-hist",
+    "title": "Harbor Lamp foghorn backup power early proposal",
+    "tags": [
+      "harbor-lamp",
+      "power",
+      "planning",
+      "history",
+      "marigold-pier"
+    ],
+    "body": "Historical comparison between lead-acid racks and a diesel pony engine for marigold-pier foghorn backup power. Recommended evaluating sealed lithium packs once enclosure heating was budgeted.",
+    "updated": "2022-11-18T16:00:00Z"
+  },
+  {
+    "key": "hl-fw-v1",
+    "title": "Harbor Lamp firmware rollout v1",
+    "tags": [
+      "harbor-lamp",
+      "firmware",
+      "release"
+    ],
+    "body": "Legacy firmware v1 flashed over serial console at 9600 baud using the brass cable harness. Replaced by signed SD card updates.",
+    "updated": "2021-03-01T08:00:00Z",
+    "superseded_by": "hl-fw-v2"
+  },
+  {
+    "key": "hl-fw-v2",
+    "title": "Harbor Lamp firmware rollout v2",
+    "tags": [
+      "harbor-lamp",
+      "firmware",
+      "release"
+    ],
+    "body": "Firmware v2 introduced checksum-verified SD card flashing and automatic watchdog rollback if the lantern failed to lock within ninety seconds.",
+    "updated": "2023-09-12T10:00:00Z",
+    "superseded_by": "hl-fw-v3"
+  },
+  {
+    "key": "hl-fw-v3",
+    "title": "Harbor Lamp firmware rollout v3 current",
+    "tags": [
+      "harbor-lamp",
+      "firmware",
+      "release",
+      "operations"
+    ],
+    "body": "Current firmware rollout uses dual-bank A/B partitions with signed manifest bundles and a mandatory dry-run telemetry check before activating the standby bank.",
+    "updated": "2026-07-21T13:15:00Z"
+  },
+  {
+    "key": "hl-expired-buoy",
+    "title": "Harbor Lamp temporary buoy lamp permit 2019",
+    "tags": [
+      "harbor-lamp",
+      "permit",
+      "pebble-quay"
+    ],
+    "body": "Temporary summer permit allowing a portable red marker lantern on the outer wall at pebble-quay during breakwater masonry repair.",
+    "updated": "2019-04-02T08:00:00Z",
+    "expiry": "2019-09-30T23:59:59Z"
+  },
+  {
+    "key": "hl-future-charter",
+    "title": "Harbor Lamp long-term optical glass charter",
+    "tags": [
+      "harbor-lamp",
+      "charter",
+      "optics"
+    ],
+    "body": "Standing preservation charter for the hand-ground catadioptric prism rings, forbidding abrasive polish and requiring cotton gloves during inspection.",
+    "updated": "2025-01-15T10:00:00Z",
+    "expiry": "2105-01-01T00:00:00Z"
+  },
+  {
+    "key": "hl-arch-log",
+    "title": "Harbor Lamp retired wind vane notes",
+    "tags": [
+      "harbor-lamp",
+      "weather",
+      "legacy"
+    ],
+    "body": "Notes for the mechanical brass wind vane removed from the north gallery rail before the ultrasonic anemometer installation.",
+    "updated": "2020-06-14T12:00:00Z",
+    "archived": true
+  },
+  {
+    "key": "hl-salt-wash",
+    "title": "Harbor Lamp dome salt rinse checklist",
+    "tags": [
+      "harbor-lamp",
+      "maintenance",
+      "bramble-cove"
+    ],
+    "body": "After gale warnings, rinse the outer glazing panels with deionized water from the roof cistern. Avoid spraying directly onto the ventilation louvers.",
+    "updated": "2026-06-05T07:45:00Z"
+  },
+  {
+    "key": "hl-thermal-cut",
+    "title": "Harbor Lamp driver thermal cutoff threshold",
+    "tags": [
+      "harbor-lamp",
+      "hardware",
+      "thermal"
+    ],
+    "body": "The LED array driver dims to fifty percent output at 68 Celsius and shuts off at 78 Celsius, resuming automatically once heatsink temperature drops below 55 Celsius.",
+    "updated": "2026-05-19T15:30:00Z"
+  },
+  {
+    "key": "hl-backup-sched",
+    "title": "Harbor Lamp telemetry backup schedule",
+    "tags": [
+      "harbor-lamp",
+      "backup",
+      "telemetry"
+    ],
+    "body": "Nightly gzip snapshots of light-sensor logs are written to the station USB vault at 02:15 UTC and rotated after sixty days.",
+    "updated": "2026-04-11T10:10:00Z"
+  },
+  {
+    "key": "hl-alert-route",
+    "title": "Harbor Lamp fault alert escalation path",
+    "tags": [
+      "harbor-lamp",
+      "alerts",
+      "operations"
+    ],
+    "body": "Lamp-out alerts page the on-duty keeper immediately via VHF tone and escalate to harbor deputy Tomas Brek after ten minutes without acknowledgement.",
+    "updated": "2026-03-22T18:00:00Z"
+  },
+  {
+    "key": "hl-calibration",
+    "title": "Harbor Lamp lux meter calibration steps",
+    "tags": [
+      "harbor-lamp",
+      "calibration",
+      "optics"
+    ],
+    "body": "Place the reference baffle at mark B inside the service catwalk, zero the photometer with shutter closed, then record three readings at steady rotation.",
+    "updated": "2026-02-14T09:30:00Z"
+  },
+  {
+    "key": "hl-handover",
+    "title": "Harbor Lamp weekly keeper shift handover",
+    "tags": [
+      "harbor-lamp",
+      "handover",
+      "operations"
+    ],
+    "body": "Outgoing keepers record fuel reserve level, desiccant cartridge color, and any intermittent radio static in the blue desk ledger.",
+    "updated": "2026-01-29T16:40:00Z"
+  },
+  {
+    "key": "hl-quay-gate",
+    "title": "Pebble Quay night gate padlock combination",
+    "tags": [
+      "harbor-lamp",
+      "access",
+      "pebble-quay"
+    ],
+    "body": "The iron service gate at pebble-quay uses the rotating seasonal brass padlock. Store the current shackle tag inside the boathouse locker drawer.",
+    "updated": "2026-06-18T11:00:00Z"
+  },
+  {
+    "key": "hl-pier-cable",
+    "title": "Marigold Pier conduit waterproofing notes",
+    "tags": [
+      "harbor-lamp",
+      "cabling",
+      "marigold-pier"
+    ],
+    "body": "Marine mastic sleeves on the marigold-pier riser pipe must be inspected every autumn for UV cracking before winter spray arrives.",
+    "updated": "2025-10-08T13:00:00Z"
+  },
+  {
+    "key": "hl-dup-lamp-a",
+    "title": "Harbor Lamp spare diode bin inventory",
+    "tags": [
+      "harbor-lamp",
+      "inventory",
+      "optics"
+    ],
+    "body": "Bin 3 holds six matched warm-amber LED emitters, two thermal paste tubes, and sealed silicone gaskets for the beacon lamp head.",
+    "updated": "2026-04-02T10:00:00Z"
+  },
+  {
+    "key": "hl-dup-lamp-b",
+    "title": "Harbor Lamp spare diode cabinet inventory",
+    "tags": [
+      "harbor-lamp",
+      "inventory",
+      "optics"
+    ],
+    "body": "Cabinet B lower drawer keeps six spare warm-amber LED emitters, backup driver resistors, and replacement gasket rings for the beacon lamp head.",
+    "updated": "2026-04-03T10:00:00Z"
+  },
+  {
+    "key": "hl-radio-freq",
+    "title": "Harbor Lamp weather relay VHF channel",
+    "tags": [
+      "harbor-lamp",
+      "radio",
+      "weather"
+    ],
+    "body": "Automated barometric summaries transmit every half hour on private telemetry channel 84B with a three-second carrier preamble.",
+    "updated": "2025-12-01T08:30:00Z"
+  },
+  {
+    "key": "hl-lightning",
+    "title": "Harbor Lamp arrestor earthing resistance",
+    "tags": [
+      "harbor-lamp",
+      "safety",
+      "electrical"
+    ],
+    "body": "Earth strap resistance on the copper dome spire must stay below five ohms. Remeasure after any direct summer squall strike.",
+    "updated": "2025-08-25T14:00:00Z"
+  },
+  {
+    "key": "hl-paint-spec",
+    "title": "Harbor Lamp tower exterior paint formula",
+    "tags": [
+      "harbor-lamp",
+      "maintenance",
+      "tower"
+    ],
+    "body": "Lower masonry bands use chalk-white limewash; upper lantern cap takes marine enamel slate green diluted ten percent with turpentine.",
+    "updated": "2025-07-09T09:15:00Z"
+  },
+  {
+    "key": "hl-solar-trickle",
+    "title": "Harbor Lamp auxiliary solar trickle panel",
+    "tags": [
+      "harbor-lamp",
+      "power",
+      "solar"
+    ],
+    "body": "A 60-watt south-facing monocrystalline panel maintains the standby radio battery at 13.4 volts float charge.",
+    "updated": "2025-11-11T12:20:00Z"
+  },
+  {
+    "key": "hl-dist-beacon-1",
+    "title": "Harbor Lamp visitor tour lantern brochure",
+    "tags": [
+      "harbor-lamp",
+      "public",
+      "tours"
+    ],
+    "body": "Weekend lighthouse tour pamphlet explaining maritime beacon history to school groups and listing gift-shop postcard prices.",
+    "updated": "2025-06-01T10:00:00Z"
+  },
+  {
+    "key": "hl-dist-beacon-2",
+    "title": "Harbor Lamp annual lighthouse picnic notes",
+    "tags": [
+      "harbor-lamp",
+      "events",
+      "community"
+    ],
+    "body": "Volunteers brought folding benches, thermos cider, and acoustic guitars to the grassy apron below the beacon wall for solstice evening.",
+    "updated": "2025-06-21T17:00:00Z"
+  },
+  {
+    "key": "hl-clock-drift",
+    "title": "Harbor Lamp RTC crystal drift compensation",
+    "tags": [
+      "harbor-lamp",
+      "firmware",
+      "timing"
+    ],
+    "body": "The onboard real-time clock drifts roughly 1.4 seconds per week and syncs against the harbor GPS pulse receiver each midnight.",
+    "updated": "2026-02-27T05:00:00Z"
+  },
+  {
+    "key": "kg-balance-current",
+    "title": "Kettle Grid battery balancing active schedule",
+    "tags": [
+      "kettle-grid",
+      "battery",
+      "operations",
+      "quartz-ridge"
+    ],
+    "body": "Active cell balancing at quartz-ridge runs whenever pack delta exceeds 18 millivolts during solar absorption. Coordinator Nela Farkas audits inverter CSV exports every Monday.",
+    "updated": "2026-09-10T08:15:00Z"
+  },
+  {
+    "key": "kg-balance-history",
+    "title": "Kettle Grid battery balancing 2023 blueprint",
+    "tags": [
+      "kettle-grid",
+      "battery",
+      "planning",
+      "history",
+      "quartz-ridge"
+    ],
+    "body": "Initial 2023 architecture plan evaluating passive bleed resistors versus active inductive shuttles for the quartz-ridge community battery bank.",
+    "updated": "2023-03-14T10:00:00Z"
+  },
+  {
+    "key": "kg-shed-cur",
+    "title": "Kettle Grid evening load shedding live rules",
+    "tags": [
+      "kettle-grid",
+      "dispatch",
+      "operations",
+      "copper-ford"
+    ],
+    "body": "At copper-ford, non-essential water heaters disconnect when state of charge drops below 28 percent after sunset and reconnect above 42 percent.",
+    "updated": "2026-08-29T17:30:00Z"
+  },
+  {
+    "key": "kg-shed-hist",
+    "title": "Kettle Grid evening load shedding draft memo",
+    "tags": [
+      "kettle-grid",
+      "dispatch",
+      "planning",
+      "history",
+      "copper-ford"
+    ],
+    "body": "Early consultation memo asking copper-ford households whether freezer circuits or garage chargers should shed first during winter overcast weeks.",
+    "updated": "2022-09-05T14:10:00Z"
+  },
+  {
+    "key": "kg-inv-v1",
+    "title": "Kettle Grid inverter controller config v1",
+    "tags": [
+      "kettle-grid",
+      "inverter",
+      "config"
+    ],
+    "body": "Original v1 controller capped export at 12 kilowatts with fixed power factor 0.98 and no ramp-rate smoothing.",
+    "updated": "2021-05-04T09:00:00Z",
+    "superseded_by": "kg-inv-v2"
+  },
+  {
+    "key": "kg-inv-v2",
+    "title": "Kettle Grid inverter controller config v2",
+    "tags": [
+      "kettle-grid",
+      "inverter",
+      "config"
+    ],
+    "body": "Version v2 added three-second cloud-transient ramp smoothing and increased export limit to 18 kilowatts.",
+    "updated": "2024-02-18T11:00:00Z",
+    "superseded_by": "kg-inv-v3"
+  },
+  {
+    "key": "kg-inv-v3",
+    "title": "Kettle Grid inverter controller config v3 live",
+    "tags": [
+      "kettle-grid",
+      "inverter",
+      "config",
+      "operations"
+    ],
+    "body": "Live inverter config enforces dynamic volt-VAR curves, 20-kilowatt export cap, and automatic anti-islanding trip within 400 milliseconds.",
+    "updated": "2026-07-04T15:00:00Z"
+  },
+  {
+    "key": "kg-expired-tariff",
+    "title": "Kettle Grid winter pilot export tariff 2018",
+    "tags": [
+      "kettle-grid",
+      "tariff",
+      "finance"
+    ],
+    "body": "Experimental 2018 pilot rate paying members nine credits per kilowatt-hour exported between 18:00 and 20:00.",
+    "updated": "2018-10-01T08:00:00Z",
+    "expiry": "2019-03-31T23:59:59Z"
+  },
+  {
+    "key": "kg-future-easement",
+    "title": "Kettle Grid transformer pad easement covenant",
+    "tags": [
+      "kettle-grid",
+      "legal",
+      "alder-bridge"
+    ],
+    "body": "Permanent access easement granting maintenance crews a four-meter clearance corridor around the alder-bridge concrete pad.",
+    "updated": "2024-06-01T09:00:00Z",
+    "expiry": "2110-06-01T00:00:00Z"
+  },
+  {
+    "key": "kg-arch-diesel",
+    "title": "Kettle Grid decommissioned generator log",
+    "tags": [
+      "kettle-grid",
+      "generator",
+      "legacy"
+    ],
+    "body": "Service intervals and oil filter part numbers for the retired propane backup generator removed when bank four came online.",
+    "updated": "2021-01-12T10:00:00Z",
+    "archived": true
+  },
+  {
+    "key": "kg-thermal-cut",
+    "title": "Kettle Grid battery enclosure thermal cutoff",
+    "tags": [
+      "kettle-grid",
+      "hardware",
+      "thermal"
+    ],
+    "body": "Enclosure fans start at 32 Celsius. Charge current halves at 42 Celsius and the contactor opens completely at 49 Celsius.",
+    "updated": "2026-05-11T11:20:00Z"
+  },
+  {
+    "key": "kg-backup-sched",
+    "title": "Kettle Grid meter database backup schedule",
+    "tags": [
+      "kettle-grid",
+      "backup",
+      "telemetry"
+    ],
+    "body": "Hourly parquet dumps of smart-meter readings replicate to the village hall NAS every night at 03:00 UTC with ninety-day retention.",
+    "updated": "2026-04-08T09:00:00Z"
+  },
+  {
+    "key": "kg-alert-route",
+    "title": "Kettle Grid grid fault alert routing",
+    "tags": [
+      "kettle-grid",
+      "alerts",
+      "operations"
+    ],
+    "body": "Under-frequency alarms notify the duty electrician by SMS and escalate to board steward Devon Pahl after five minutes.",
+    "updated": "2026-03-19T12:00:00Z"
+  },
+  {
+    "key": "kg-calibration",
+    "title": "Kettle Grid shunt sensor calibration guide",
+    "tags": [
+      "kettle-grid",
+      "calibration",
+      "battery"
+    ],
+    "body": "Disconnect the main busbar breaker, apply the 10-amp reference supply across shunt B, and trim gain until reported drift is under 0.2 percent.",
+    "updated": "2026-02-09T14:00:00Z"
+  },
+  {
+    "key": "kg-handover",
+    "title": "Kettle Grid monthly operator handover notes",
+    "tags": [
+      "kettle-grid",
+      "handover",
+      "operations"
+    ],
+    "body": "Incoming operators review cycle-count delta, breaker trip logs, and any pending member roof-array inspections.",
+    "updated": "2026-01-17T10:00:00Z"
+  },
+  {
+    "key": "kg-alder-meter",
+    "title": "Alder Bridge feeder junction box layout",
+    "tags": [
+      "kettle-grid",
+      "wiring",
+      "alder-bridge"
+    ],
+    "body": "Terminal lugs 1 through 4 serve east cottage loops; lug 5 feeds the community greenhouse irrigation pump.",
+    "updated": "2025-11-22T09:40:00Z"
+  },
+  {
+    "key": "kg-snow-sweep",
+    "title": "Kettle Grid array snow clearing procedure",
+    "tags": [
+      "kettle-grid",
+      "maintenance",
+      "solar"
+    ],
+    "body": "Use only the foam-edged telescopic rake after fresh dry snowfalls over ten centimeters; never chip frozen sleet with metal blades.",
+    "updated": "2025-12-19T08:00:00Z"
+  },
+  {
+    "key": "kg-dup-fuse-a",
+    "title": "Kettle Grid DC combiner fuse spares list",
+    "tags": [
+      "kettle-grid",
+      "inventory",
+      "electrical"
+    ],
+    "body": "Shelf A contains twelve 15-amp gPV cylindrical fuses and two insulated fuse-puller tongs for the north array combiner box.",
+    "updated": "2026-04-20T09:00:00Z"
+  },
+  {
+    "key": "kg-dup-fuse-b",
+    "title": "Kettle Grid DC combiner spare fuse crate",
+    "tags": [
+      "kettle-grid",
+      "inventory",
+      "electrical"
+    ],
+    "body": "Green crate under bench holds twelve 15-amp gPV fuses and spare DIN clip holders for the north array combiner box.",
+    "updated": "2026-04-21T09:00:00Z"
+  },
+  {
+    "key": "kg-mppt-tune",
+    "title": "Kettle Grid MPPT morning sweep tuning",
+    "tags": [
+      "kettle-grid",
+      "solar",
+      "inverter"
+    ],
+    "body": "Global peak scanning runs every twelve minutes during partial chimney shading to avoid trapping strings on a local knee.",
+    "updated": "2025-09-14T07:30:00Z"
+  },
+  {
+    "key": "kg-modbus-map",
+    "title": "Kettle Grid BMS Modbus register table",
+    "tags": [
+      "kettle-grid",
+      "protocol",
+      "telemetry"
+    ],
+    "body": "Register 40102 exposes pack voltage in decivolts; register 40108 reports highest cell temperature in tenths of a degree Celsius.",
+    "updated": "2026-01-05T13:10:00Z"
+  },
+  {
+    "key": "kg-bird-guard",
+    "title": "Kettle Grid roof mesh critter guard install",
+    "tags": [
+      "kettle-grid",
+      "maintenance",
+      "arrays"
+    ],
+    "body": "Stainless coated mesh clips around panel skirts prevent starlings from nesting over the DC home-run conduits.",
+    "updated": "2025-05-18T11:00:00Z"
+  },
+  {
+    "key": "kg-member-onboard",
+    "title": "Kettle Grid new household meter pairing",
+    "tags": [
+      "kettle-grid",
+      "onboarding",
+      "members"
+    ],
+    "body": "Install the bidirectional CT clamp facing toward the transformer, verify positive import sign on a kettle boil test, and record serial number.",
+    "updated": "2025-08-03T16:00:00Z"
+  },
+  {
+    "key": "kg-ground-fault",
+    "title": "Kettle Grid insulation resistance check",
+    "tags": [
+      "kettle-grid",
+      "safety",
+      "electrical"
+    ],
+    "body": "Wet-morning meg-ohm testing flags any rooftop string dipping below two megohms to ground for junction-box inspection.",
+    "updated": "2025-10-27T08:45:00Z"
+  },
+  {
+    "key": "kg-dist-cell-1",
+    "title": "Kettle Grid cooperative bake-sale fundraiser",
+    "tags": [
+      "kettle-grid",
+      "community",
+      "events"
+    ],
+    "body": "Proceeds from Saturday sourdough loaves and apple galettes went toward replacing the shed awning above the battery kiosk.",
+    "updated": "2025-09-20T15:00:00Z"
+  },
+  {
+    "key": "kg-dist-solar-2",
+    "title": "Kettle Grid solstice lantern walk flyer",
+    "tags": [
+      "kettle-grid",
+      "community",
+      "events"
+    ],
+    "body": "Neighbors gather at quartz-ridge overlook carrying solar jars for an evening acoustic concert celebrating longest daylight.",
+    "updated": "2025-06-21T19:00:00Z"
+  },
+  {
+    "key": "kg-contactor-lub",
+    "title": "Kettle Grid main isolator mechanical test",
+    "tags": [
+      "kettle-grid",
+      "safety",
+      "maintenance"
+    ],
+    "body": "Cycle the rotary disconnect handle five times annually to wipe surface oxidation off the silver-plated knife contacts.",
+    "updated": "2026-03-03T10:30:00Z"
+  },
+  {
+    "key": "mp-ink-current",
+    "title": "Moss Press soy ink viscosity live standard",
+    "tags": [
+      "moss-press",
+      "printing",
+      "operations",
+      "willow-shed"
+    ],
+    "body": "At willow-shed pressroom, black soy ink is held between 18 and 22 tack units at 21 Celsius room temperature. Press lead Orin Kable signs the morning roller strip.",
+    "updated": "2026-09-01T08:00:00Z"
+  },
+  {
+    "key": "mp-ink-history",
+    "title": "Moss Press soy ink trial 2023 report",
+    "tags": [
+      "moss-press",
+      "printing",
+      "planning",
+      "history",
+      "willow-shed"
+    ],
+    "body": "Historical 2023 evaluation comparing linseed varnish ink against low-VOC soy blends for willow-shed cotton rag editions, including dry-time curves.",
+    "updated": "2023-07-19T13:20:00Z"
+  },
+  {
+    "key": "mp-bind-cur",
+    "title": "Moss Press sewn spine glue active recipe",
+    "tags": [
+      "moss-press",
+      "bindery",
+      "operations",
+      "linden-dock"
+    ],
+    "body": "The linden-dock bindery uses reversible PVA diluted eight percent with distilled water for linen-backed signatures before casing-in.",
+    "updated": "2026-08-18T11:00:00Z"
+  },
+  {
+    "key": "mp-bind-hist",
+    "title": "Moss Press sewn spine wheat paste plan",
+    "tags": [
+      "moss-press",
+      "bindery",
+      "planning",
+      "history",
+      "linden-dock"
+    ],
+    "body": "Old workshop plan proposing cooked wheat starch paste for the linden-dock edition run before humidity warping forced a switch to flexible PVA.",
+    "updated": "2022-04-28T15:40:00Z"
+  },
+  {
+    "key": "mp-plate-v1",
+    "title": "Moss Press photopolymer plate exposure v1",
+    "tags": [
+      "moss-press",
+      "plates",
+      "prepress"
+    ],
+    "body": "First exposure profile used 140 seconds main flash under the old fluorescent hood.",
+    "updated": "2020-11-02T09:00:00Z",
+    "superseded_by": "mp-plate-v2"
+  },
+  {
+    "key": "mp-plate-v2",
+    "title": "Moss Press photopolymer plate exposure v2",
+    "tags": [
+      "moss-press",
+      "plates",
+      "prepress"
+    ],
+    "body": "Second profile moved to LED UV bar at 95 seconds main flash with warm tap-water washout.",
+    "updated": "2023-06-15T10:00:00Z",
+    "superseded_by": "mp-plate-v3"
+  },
+  {
+    "key": "mp-plate-v3",
+    "title": "Moss Press photopolymer plate exposure v3 current",
+    "tags": [
+      "moss-press",
+      "plates",
+      "prepress",
+      "operations"
+    ],
+    "body": "Current plate exposure uses 88 seconds LED UV flash, filtered 34-Celsius washout bath, and a ten-minute post-cure before mounting.",
+    "updated": "2026-06-22T14:00:00Z"
+  },
+  {
+    "key": "mp-expired-paper",
+    "title": "Moss Press mill sample lot discount 2019",
+    "tags": [
+      "moss-press",
+      "paper",
+      "purchasing"
+    ],
+    "body": "Introductory mill discount code covering 250-sheet sample cartons of deckle-edge mulberry paper.",
+    "updated": "2019-01-10T08:00:00Z",
+    "expiry": "2019-06-30T23:59:59Z"
+  },
+  {
+    "key": "mp-future-colophon",
+    "title": "Moss Press house colophon typography rule",
+    "tags": [
+      "moss-press",
+      "design",
+      "typography"
+    ],
+    "body": "Permanent colophon standard: set edition numbers in small caps, state paper mill origin, and credit both compositor and press operator.",
+    "updated": "2024-03-01T10:00:00Z",
+    "expiry": "2120-01-01T00:00:00Z"
+  },
+  {
+    "key": "mp-arch-lead",
+    "title": "Moss Press retired monotype caster checklist",
+    "tags": [
+      "moss-press",
+      "typesetting",
+      "legacy"
+    ],
+    "body": "Shutdown sequence for the gas-heated lead pot caster sold to the regional museum annex.",
+    "updated": "2021-08-09T12:00:00Z",
+    "archived": true
+  },
+  {
+    "key": "mp-thermal-cut",
+    "title": "Moss Press drying rack heater thermal cutoff",
+    "tags": [
+      "moss-press",
+      "hardware",
+      "thermal"
+    ],
+    "body": "Forced-air ink drying rack trims heater duty above 48 Celsius and trips its bimetallic safety switch at 60 Celsius.",
+    "updated": "2026-05-02T10:15:00Z"
+  },
+  {
+    "key": "mp-backup-sched",
+    "title": "Moss Press PDF imposition backup schedule",
+    "tags": [
+      "moss-press",
+      "backup",
+      "prepress"
+    ],
+    "body": "Completed imposition PDFs and font specimen archives mirror nightly at 01:30 UTC to the cold off-site drive vault.",
+    "updated": "2026-04-14T09:00:00Z"
+  },
+  {
+    "key": "mp-alert-route",
+    "title": "Moss Press humidity alarm alert routing",
+    "tags": [
+      "moss-press",
+      "alerts",
+      "operations"
+    ],
+    "body": "Pressroom relative humidity outside 42 to 56 percent triggers the wall chime and messages shop steward Sira Bell after twenty minutes.",
+    "updated": "2026-03-11T16:00:00Z"
+  },
+  {
+    "key": "mp-calibration",
+    "title": "Moss Press guillotine backgauge calibration",
+    "tags": [
+      "moss-press",
+      "calibration",
+      "bindery"
+    ],
+    "body": "Square a brass machinist block against the side fence, lower the clamp gently without cycling the blade, and verify digital readout within 0.1 millimeter.",
+    "updated": "2026-02-02T11:30:00Z"
+  },
+  {
+    "key": "mp-handover",
+    "title": "Moss Press evening pressroom shift handover",
+    "tags": [
+      "moss-press",
+      "handover",
+      "operations"
+    ],
+    "body": "Log roller washup completion, remaining signature stack counts, and any paper grain curl noticed during feeding.",
+    "updated": "2026-01-12T17:15:00Z"
+  },
+  {
+    "key": "mp-thistle-storage",
+    "title": "Thistle Yard flat file drawer index",
+    "tags": [
+      "moss-press",
+      "storage",
+      "thistle-yard"
+    ],
+    "body": "Drawers 1 through 4 at thistle-yard hold seasoned rag paper; drawers 5 and 6 store brass rules and woodblock cuts.",
+    "updated": "2025-11-05T10:00:00Z"
+  },
+  {
+    "key": "mp-roller-care",
+    "title": "Moss Press nitrile roller glazing cleanup",
+    "tags": [
+      "moss-press",
+      "maintenance",
+      "printing"
+    ],
+    "body": "Monthly calcium-paste rub restores matte ink pickup on press form rollers without swelling the rubber core.",
+    "updated": "2025-10-16T14:00:00Z"
+  },
+  {
+    "key": "mp-dup-knife-a",
+    "title": "Moss Press spare cutter blade rack notes",
+    "tags": [
+      "moss-press",
+      "inventory",
+      "bindery"
+    ],
+    "body": "Wooden wall rack keeps two sharpened 72-centimeter HSS guillotine blades oiled and bolted into protective beechwood guards.",
+    "updated": "2026-04-25T09:00:00Z"
+  },
+  {
+    "key": "mp-dup-knife-b",
+    "title": "Moss Press backup cutter blade case notes",
+    "tags": [
+      "moss-press",
+      "inventory",
+      "bindery"
+    ],
+    "body": "Lower locker case stores two freshly honed 72-centimeter HSS guillotine blades wrapped in VCI paper inside wood guards.",
+    "updated": "2026-04-26T09:00:00Z"
+  },
+  {
+    "key": "mp-packing-depth",
+    "title": "Moss Press cylinder tympan packing formula",
+    "tags": [
+      "moss-press",
+      "printing",
+      "setup"
+    ],
+    "body": "Start with 0.15 millimeter pressboard base plus two oiled manila top sheets; pull impression check on 120-gsm bond before adjusting.",
+    "updated": "2025-09-28T13:00:00Z"
+  },
+  {
+    "key": "mp-stitch-wire",
+    "title": "Moss Press saddle stitcher spool tension",
+    "tags": [
+      "moss-press",
+      "bindery",
+      "maintenance"
+    ],
+    "body": "Adjust felt brake drag on the 25-gauge tin-plated wire spool so loops form flush without bird-nesting on the feeder cam.",
+    "updated": "2025-12-08T10:40:00Z"
+  },
+  {
+    "key": "mp-foil-temp",
+    "title": "Moss Press hot foil stamping dwell chart",
+    "tags": [
+      "moss-press",
+      "finishing",
+      "printing"
+    ],
+    "body": "Matte gold pigment foil transfers cleanly on uncoated buckram at 118 Celsius with a 0.8-second firm dwell.",
+    "updated": "2025-08-14T15:00:00Z"
+  },
+  {
+    "key": "mp-proof-signoff",
+    "title": "Moss Press author proof signoff checklist",
+    "tags": [
+      "moss-press",
+      "prepress",
+      "workflow"
+    ],
+    "body": "Authors initial every signature fold margin on the blueline dummy to confirm pagination, crop marks, and foil placement.",
+    "updated": "2026-01-24T09:20:00Z"
+  },
+  {
+    "key": "mp-grain-test",
+    "title": "Moss Press paper grain direction bend test",
+    "tags": [
+      "moss-press",
+      "paper",
+      "bindery"
+    ],
+    "body": "Hold two perpendicular strips side by side; the stiffer strip runs cross-grain and the drooping strip runs with the grain parallel to spine.",
+    "updated": "2025-07-17T11:10:00Z"
+  },
+  {
+    "key": "mp-dist-ink-1",
+    "title": "Moss Press open house bookmark giveaway",
+    "tags": [
+      "moss-press",
+      "community",
+      "events"
+    ],
+    "body": "Visitors pull their own two-color letterpress bookmark on the tabletop platen press during autumn craft fair Saturday.",
+    "updated": "2025-10-11T16:00:00Z"
+  },
+  {
+    "key": "mp-dist-bind-2",
+    "title": "Moss Press volunteer zine folding night",
+    "tags": [
+      "moss-press",
+      "community",
+      "events"
+    ],
+    "body": "Local illustrators gather around the long maple table to collate, trim, and staple the quarterly neighborhood anthology.",
+    "updated": "2025-11-29T18:30:00Z"
+  },
+  {
+    "key": "mp-press-lube",
+    "title": "Moss Press oil cup lubrication intervals",
+    "tags": [
+      "moss-press",
+      "maintenance",
+      "printing"
+    ],
+    "body": "Apply three drops of SAE 30 non-detergent oil to all red-dot brass cups before starting a print run exceeding 500 impressions.",
+    "updated": "2026-03-09T08:50:00Z"
+  },
+  {
+    "key": "cr-signal-current",
+    "title": "Cinder Rail block interlock live timings",
+    "tags": [
+      "cinder-rail",
+      "signaling",
+      "operations",
+      "fernbrook-pass"
+    ],
+    "body": "The fernbrook-pass siding interlock enforces a nine-second approach-locking delay before releasing opposing turnout levers. Dispatcher Kael Dorin validates traces weekly.",
+    "updated": "2026-09-14T09:00:00Z"
+  },
+  {
+    "key": "cr-signal-history",
+    "title": "Cinder Rail block interlock 2023 timetable plan",
+    "tags": [
+      "cinder-rail",
+      "signaling",
+      "planning",
+      "history",
+      "fernbrook-pass"
+    ],
+    "body": "Original 2023 simulator planning note proposing manual token exchange flags at fernbrook-pass before relay interlocking logic was modelled.",
+    "updated": "2023-04-06T11:00:00Z"
+  },
+  {
+    "key": "cr-switch-cur",
+    "title": "Cinder Rail turnout heater active threshold",
+    "tags": [
+      "cinder-rail",
+      "track",
+      "operations",
+      "ochre-gate"
+    ],
+    "body": "At ochre-gate depot, simulated turnout point heaters energize automatically when ambient temperature drops below 2 Celsius with precipitation active.",
+    "updated": "2026-08-22T12:40:00Z"
+  },
+  {
+    "key": "cr-switch-hist",
+    "title": "Cinder Rail turnout heater early sizing study",
+    "tags": [
+      "cinder-rail",
+      "track",
+      "planning",
+      "history",
+      "ochre-gate"
+    ],
+    "body": "Historical sizing study comparing propane flare pots against low-voltage rail strips for keeping ochre-gate switch blades clear of frost.",
+    "updated": "2022-10-12T10:20:00Z"
+  },
+  {
+    "key": "cr-proto-v1",
+    "title": "Cinder Rail dispatch frame format v1",
+    "tags": [
+      "cinder-rail",
+      "protocol",
+      "signaling"
+    ],
+    "body": "Legacy frame format used comma-separated ASCII lines without sequence numbers or CRC trailers.",
+    "updated": "2021-02-11T09:00:00Z",
+    "superseded_by": "cr-proto-v2"
+  },
+  {
+    "key": "cr-proto-v2",
+    "title": "Cinder Rail dispatch frame format v2",
+    "tags": [
+      "cinder-rail",
+      "protocol",
+      "signaling"
+    ],
+    "body": "Second format added monotonically increasing frame counters and an 8-bit XOR checksum.",
+    "updated": "2023-11-04T14:00:00Z",
+    "superseded_by": "cr-proto-v3"
+  },
+  {
+    "key": "cr-proto-v3",
+    "title": "Cinder Rail dispatch frame format v3 current",
+    "tags": [
+      "cinder-rail",
+      "protocol",
+      "signaling",
+      "operations"
+    ],
+    "body": "Current dispatch protocol encodes compact TLV binary frames with CRC-16 integrity checks and explicit heartbeat acks every five seconds.",
+    "updated": "2026-07-30T16:00:00Z"
+  },
+  {
+    "key": "cr-expired-excursion",
+    "title": "Cinder Rail summer timber excursion schedule 2019",
+    "tags": [
+      "cinder-rail",
+      "timetable",
+      "excursion"
+    ],
+    "body": "Temporary 2019 weekend steam excursion slot between depot siding 2 and the upper sawmill trestle.",
+    "updated": "2019-05-01T08:00:00Z",
+    "expiry": "2019-10-15T23:59:59Z"
+  },
+  {
+    "key": "cr-future-gauge",
+    "title": "Cinder Rail permanent track gauge charter",
+    "tags": [
+      "cinder-rail",
+      "standards",
+      "track"
+    ],
+    "body": "Core simulation invariant: narrow-gauge mainline geometry stays fixed at 760 millimeters with maximum grade 2.4 percent.",
+    "updated": "2024-01-10T09:00:00Z",
+    "expiry": "2115-01-01T00:00:00Z"
+  },
+  {
+    "key": "cr-arch-serial",
+    "title": "Cinder Rail retired RS-485 repeater notes",
+    "tags": [
+      "cinder-rail",
+      "hardware",
+      "legacy"
+    ],
+    "body": "Termination resistor jumpers for the copper RS-485 bus replaced by fiber transceivers in yard tower.",
+    "updated": "2020-09-17T10:00:00Z",
+    "archived": true
+  },
+  {
+    "key": "cr-thermal-cut",
+    "title": "Cinder Rail relay cabinet thermal cutoff",
+    "tags": [
+      "cinder-rail",
+      "hardware",
+      "thermal"
+    ],
+    "body": "Simulation rack intake fans ramp up at 35 Celsius and safe-state all signal outputs to red aspect if cabinet exceeds 52 Celsius.",
+    "updated": "2026-05-24T13:00:00Z"
+  },
+  {
+    "key": "cr-backup-sched",
+    "title": "Cinder Rail trace replay backup schedule",
+    "tags": [
+      "cinder-rail",
+      "backup",
+      "telemetry"
+    ],
+    "body": "Recorded dispatch scenario traces compress to tar archives nightly at 04:00 UTC and keep thirty days of history.",
+    "updated": "2026-04-19T08:00:00Z"
+  },
+  {
+    "key": "cr-alert-route",
+    "title": "Cinder Rail occupancy fault alert routing",
+    "tags": [
+      "cinder-rail",
+      "alerts",
+      "operations"
+    ],
+    "body": "Phantom track-circuit occupancy alarms raise a yellow banner on the yard console and page signal engineer Rina Novak after three minutes.",
+    "updated": "2026-03-27T11:30:00Z"
+  },
+  {
+    "key": "cr-calibration",
+    "title": "Cinder Rail axle counter calibration steps",
+    "tags": [
+      "cinder-rail",
+      "calibration",
+      "track"
+    ],
+    "body": "Pass the weighted test trolley slowly across loop A twice in each direction and verify zero residual axle count.",
+    "updated": "2026-02-19T09:15:00Z"
+  },
+  {
+    "key": "cr-handover",
+    "title": "Cinder Rail dispatcher watch shift handover",
+    "tags": [
+      "cinder-rail",
+      "handover",
+      "operations"
+    ],
+    "body": "Note active speed restrictions, locked-out sidings, and unfinished freight car shunting manifests before signing off the panel.",
+    "updated": "2026-01-22T18:00:00Z"
+  },
+  {
+    "key": "cr-flint-crane",
+    "title": "Flint Wharf gantry brake inspection log",
+    "tags": [
+      "cinder-rail",
+      "safety",
+      "flint-wharf"
+    ],
+    "body": "Timber transfer gantry at flint-wharf requires monthly cable fraying checks and dead-weight brake hold verification.",
+    "updated": "2025-11-15T10:30:00Z"
+  },
+  {
+    "key": "cr-ballast-prof",
+    "title": "Cinder Rail culvert drainage inspection",
+    "tags": [
+      "cinder-rail",
+      "maintenance",
+      "track"
+    ],
+    "body": "Clear leaf litter from stone culverts above milepost 4 before autumn rains to prevent ballast washout under sleeper ties.",
+    "updated": "2025-10-03T14:20:00Z"
+  },
+  {
+    "key": "cr-dup-relay-a",
+    "title": "Cinder Rail spare vital relay bin list",
+    "tags": [
+      "cinder-rail",
+      "inventory",
+      "signaling"
+    ],
+    "body": "Locker 2 holds four calibrated 24-volt DC gravity-drop vital relays and two spare plug-in base couplers.",
+    "updated": "2026-04-29T10:00:00Z"
+  },
+  {
+    "key": "cr-dup-relay-b",
+    "title": "Cinder Rail backup vital relay shelf list",
+    "tags": [
+      "cinder-rail",
+      "inventory",
+      "signaling"
+    ],
+    "body": "Upper bay shelf stocks four tested 24-volt DC gravity-drop vital relays plus insulated terminal screws.",
+    "updated": "2026-04-30T10:00:00Z"
+  },
+  {
+    "key": "cr-horn-rule",
+    "title": "Cinder Rail level crossing whistle sequence",
+    "tags": [
+      "cinder-rail",
+      "operations",
+      "safety"
+    ],
+    "body": "Two long, one short, one long whistle blasts begin 150 meters before the depot road crossing.",
+    "updated": "2025-09-09T09:00:00Z"
+  },
+  {
+    "key": "cr-braking-curve",
+    "title": "Cinder Rail wet-rail braking curve factor",
+    "tags": [
+      "cinder-rail",
+      "physics",
+      "simulator"
+    ],
+    "body": "Simulator lowers wheel-rail adhesion coefficient from 0.28 to 0.16 during autumn leaf-fall scenarios.",
+    "updated": "2025-11-28T13:00:00Z"
+  },
+  {
+    "key": "cr-semaphore-col",
+    "title": "Cinder Rail semaphore spectacle glass specs",
+    "tags": [
+      "cinder-rail",
+      "signaling",
+      "hardware"
+    ],
+    "body": "Upper quadrant arm carries ruby-red stop lens and emerald-green clear lens; amber caution uses thick pressed glass.",
+    "updated": "2025-08-08T10:00:00Z"
+  },
+  {
+    "key": "cr-coupling-check",
+    "title": "Cinder Rail link-and-pin slack tolerance",
+    "tags": [
+      "cinder-rail",
+      "maintenance",
+      "rolling-stock"
+    ],
+    "body": "Reject coupler pockets showing more than 12 millimeters vertical wear on the pin seating collar.",
+    "updated": "2025-07-23T15:00:00Z"
+  },
+  {
+    "key": "cr-yard-radio",
+    "title": "Cinder Rail shunter handset channel plan",
+    "tags": [
+      "cinder-rail",
+      "radio",
+      "operations"
+    ],
+    "body": "North yard switching uses channel 3; mainline pilot orders remain strictly on channel 1 to avoid talk-over.",
+    "updated": "2026-01-31T08:00:00Z"
+  },
+  {
+    "key": "cr-dist-signal-1",
+    "title": "Cinder Rail model club swap meet flyer",
+    "tags": [
+      "cinder-rail",
+      "community",
+      "events"
+    ],
+    "body": "Annual brass locomotive swap meet and pancake breakfast hosted inside the warm freight shed on the third Saturday of May.",
+    "updated": "2025-05-17T09:00:00Z"
+  },
+  {
+    "key": "cr-dist-track-2",
+    "title": "Cinder Rail photography charter lunch stop",
+    "tags": [
+      "cinder-rail",
+      "community",
+      "events"
+    ],
+    "body": "Visiting rail photographers stop at ochre-gate platform for thermos coffee and boxed sandwiches between run-bys.",
+    "updated": "2025-09-13T12:00:00Z"
+  },
+  {
+    "key": "cr-scenario-seed",
+    "title": "Cinder Rail deterministic PRNG seed policy",
+    "tags": [
+      "cinder-rail",
+      "simulator",
+      "testing"
+    ],
+    "body": "Regression scenarios fix the random weather seed in YAML header so replay traces reproduce identical arrival timestamps.",
+    "updated": "2026-03-05T10:00:00Z"
+  },
+  {
+    "key": "pc-trigger-current",
+    "title": "Plover Cam acoustic trigger live bandpass",
+    "tags": [
+      "plover-cam",
+      "acoustics",
+      "operations",
+      "alder-bridge"
+    ],
+    "body": "Active field units at alder-bridge filter microphone input between 1.8 kHz and 4.6 kHz and require two matching call bursts within 700 milliseconds before firing the shutter.",
+    "updated": "2026-09-08T07:30:00Z"
+  },
+  {
+    "key": "pc-trigger-history",
+    "title": "Plover Cam acoustic trigger 2023 study plan",
+    "tags": [
+      "plover-cam",
+      "acoustics",
+      "planning",
+      "history",
+      "alder-bridge"
+    ],
+    "body": "Draft 2023 field plan estimating wind-noise false triggers at alder-bridge and proposing a simple RMS energy gate before bandpass filtering.",
+    "updated": "2023-02-20T09:00:00Z"
+  },
+  {
+    "key": "pc-sleep-cur",
+    "title": "Plover Cam deep sleep active duty cycle",
+    "tags": [
+      "plover-cam",
+      "power",
+      "operations",
+      "bramble-cove"
+    ],
+    "body": "At bramble-cove marshes, units drop to 40-microamp sleep between dawn and dusk bursts, extending four AA lithium cells to nineteen days.",
+    "updated": "2026-08-11T16:15:00Z"
+  },
+  {
+    "key": "pc-sleep-hist",
+    "title": "Plover Cam deep sleep early battery model",
+    "tags": [
+      "plover-cam",
+      "power",
+      "planning",
+      "history",
+      "bramble-cove"
+    ],
+    "body": "Early spreadsheet notes projecting bramble-cove battery runtime with continuous microphone sampling versus periodic wakeups.",
+    "updated": "2022-08-03T11:30:00Z"
+  },
+  {
+    "key": "pc-mic-v1",
+    "title": "Plover Cam microphone baffle design v1",
+    "tags": [
+      "plover-cam",
+      "hardware",
+      "acoustics"
+    ],
+    "body": "First enclosure used open-cell craft foam glued directly over the electret capsule; soaked through in heavy mist.",
+    "updated": "2021-04-12T08:00:00Z",
+    "superseded_by": "pc-mic-v2"
+  },
+  {
+    "key": "pc-mic-v2",
+    "title": "Plover Cam microphone baffle design v2",
+    "tags": [
+      "plover-cam",
+      "hardware",
+      "acoustics"
+    ],
+    "body": "Second version added a downward rain hood and PTFE hydrophobic membrane.",
+    "updated": "2023-10-01T10:00:00Z",
+    "superseded_by": "pc-mic-v3"
+  },
+  {
+    "key": "pc-mic-v3",
+    "title": "Plover Cam microphone baffle design v3 current",
+    "tags": [
+      "plover-cam",
+      "hardware",
+      "acoustics",
+      "operations"
+    ],
+    "body": "Current baffle pairs a sintered bronze rain shield with an angled PTFE membrane and internal silica desiccant ring.",
+    "updated": "2026-06-30T14:00:00Z"
+  },
+  {
+    "key": "pc-expired-permit",
+    "title": "Plover Cam nesting meadow access permit 2019",
+    "tags": [
+      "plover-cam",
+      "permit",
+      "field"
+    ],
+    "body": "Seasonal survey permit allowing two tripod stations inside the south sedge meadow during spring migration.",
+    "updated": "2019-03-01T08:00:00Z",
+    "expiry": "2019-07-15T23:59:59Z"
+  },
+  {
+    "key": "pc-future-ethics",
+    "title": "Plover Cam wildlife flash prohibition rule",
+    "tags": [
+      "plover-cam",
+      "policy",
+      "field"
+    ],
+    "body": "Permanent field ethics rule: visible white flash is strictly prohibited near active roosts; use 940-nanometer no-glow IR LEDs only.",
+    "updated": "2024-02-01T09:00:00Z",
+    "expiry": "2108-01-01T00:00:00Z"
+  },
+  {
+    "key": "pc-arch-sd",
+    "title": "Plover Cam retired 8GB SD card batch log",
+    "tags": [
+      "plover-cam",
+      "storage",
+      "legacy"
+    ],
+    "body": "Serial numbers of older slow class-4 SD cards that dropped audio buffers and were retired from marsh stations.",
+    "updated": "2021-11-20T10:00:00Z",
+    "archived": true
+  },
+  {
+    "key": "pc-thermal-cut",
+    "title": "Plover Cam IR board thermal cutoff spec",
+    "tags": [
+      "plover-cam",
+      "hardware",
+      "thermal"
+    ],
+    "body": "The infrared illuminator array throttles pulse width at 50 Celsius and inhibits firing above 62 Celsius inside sunlit cases.",
+    "updated": "2026-05-15T12:00:00Z"
+  },
+  {
+    "key": "pc-backup-sched",
+    "title": "Plover Cam image catalog backup schedule",
+    "tags": [
+      "plover-cam",
+      "backup",
+      "storage"
+    ],
+    "body": "Synced JPEG clips and WAV snippets back up to the field station RAID box every Sunday at 01:00 UTC.",
+    "updated": "2026-04-06T09:00:00Z"
+  },
+  {
+    "key": "pc-alert-route",
+    "title": "Plover Cam SD full alert notification",
+    "tags": [
+      "plover-cam",
+      "alerts",
+      "operations"
+    ],
+    "body": "Stations reporting under 500 MB free space or battery below 4.8 volts send a digest email to biologist Tavi Oros each evening.",
+    "updated": "2026-03-14T17:00:00Z"
+  },
+  {
+    "key": "pc-calibration",
+    "title": "Plover Cam microphone gain calibration note",
+    "tags": [
+      "plover-cam",
+      "calibration",
+      "acoustics"
+    ],
+    "body": "Play the 3 kHz tone whistle at one meter in still air and verify peak ADC sample lands between -12 dBFS and -8 dBFS.",
+    "updated": "2026-02-05T10:00:00Z"
+  },
+  {
+    "key": "pc-handover",
+    "title": "Plover Cam field crew kit handover list",
+    "tags": [
+      "plover-cam",
+      "handover",
+      "operations"
+    ],
+    "body": "Check spare silicone O-rings, freshly baked silica packets, and labeled SD shuttle cards before transferring the pelican case.",
+    "updated": "2026-01-19T09:30:00Z"
+  },
+  {
+    "key": "pc-quartz-mount",
+    "title": "Quartz Ridge tripod anchoring notes",
+    "tags": [
+      "plover-cam",
+      "mounting",
+      "quartz-ridge"
+    ],
+    "body": "Exposed scree at quartz-ridge requires guy-line stakes weighted with flat stones because soil anchors pull free in gusts.",
+    "updated": "2025-10-21T11:00:00Z"
+  },
+  {
+    "key": "pc-lens-fog",
+    "title": "Plover Cam lens condensation prevention",
+    "tags": [
+      "plover-cam",
+      "maintenance",
+      "optics"
+    ],
+    "body": "Apply one thin wipe of anti-fog glycerin film and replace desiccant packs whenever opening the housing during humid dawn checks.",
+    "updated": "2025-09-02T08:00:00Z"
+  },
+  {
+    "key": "pc-dup-seal-a",
+    "title": "Plover Cam spare gasket pouch contents",
+    "tags": [
+      "plover-cam",
+      "inventory",
+      "hardware"
+    ],
+    "body": "Clear zip pouch holds eight EPDM door O-rings and a mini tube of silicone grease for standard field housings.",
+    "updated": "2026-04-16T09:00:00Z"
+  },
+  {
+    "key": "pc-dup-seal-b",
+    "title": "Plover Cam backup gasket tin contents",
+    "tags": [
+      "plover-cam",
+      "inventory",
+      "hardware"
+    ],
+    "body": "Round aluminum tin stores eight replacement EPDM door O-rings and lint-free lens wipes for field housings.",
+    "updated": "2026-04-17T09:00:00Z"
+  },
+  {
+    "key": "pc-strap-wear",
+    "title": "Plover Cam tree strap buckle inspection",
+    "tags": [
+      "plover-cam",
+      "maintenance",
+      "field"
+    ],
+    "body": "Replace nylon webbing straps showing squirrel chew marks or rusted cam-buckle springs before winter deployment.",
+    "updated": "2025-12-12T10:00:00Z"
+  },
+  {
+    "key": "pc-timestamp",
+    "title": "Plover Cam filename UTC timestamp format",
+    "tags": [
+      "plover-cam",
+      "firmware",
+      "storage"
+    ],
+    "body": "Each triggered clip saves as `YYYYMMDD_HHMMSS_<station>.wav` alongside matching JPEG burst numbered 01 through 03.",
+    "updated": "2025-11-08T14:00:00Z"
+  },
+  {
+    "key": "pc-camouflage",
+    "title": "Plover Cam matte paint stencil guide",
+    "tags": [
+      "plover-cam",
+      "field",
+      "hardware"
+    ],
+    "body": "Break up flat lid reflections using muted olive and bark-brown sponges; avoid spraying paint near the PIR Fresnel dome.",
+    "updated": "2025-07-04T09:00:00Z"
+  },
+  {
+    "key": "pc-species-tag",
+    "title": "Plover Cam review sheet species codes",
+    "tags": [
+      "plover-cam",
+      "data",
+      "workflow"
+    ],
+    "body": "Use four-letter alpha codes on the review spreadsheet: PLOV for plover, SNIP for snipe, HERG for gull, UNKN when obscured.",
+    "updated": "2026-01-08T15:00:00Z"
+  },
+  {
+    "key": "pc-focus-dist",
+    "title": "Plover Cam close-focus spacer shim notes",
+    "tags": [
+      "plover-cam",
+      "optics",
+      "hardware"
+    ],
+    "body": "Insert the 0.5-millimeter brass spacer ring behind the lens barrel when targeting burrows closer than 1.5 meters.",
+    "updated": "2025-08-29T13:00:00Z"
+  },
+  {
+    "key": "pc-dist-cam-1",
+    "title": "Plover Cam birding club slideshow evening",
+    "tags": [
+      "plover-cam",
+      "community",
+      "events"
+    ],
+    "body": "Public photo slideshow featuring favorite wetland wildlife silhouettes captured by volunteers across the county.",
+    "updated": "2025-11-02T19:00:00Z"
+  },
+  {
+    "key": "pc-dist-bird-2",
+    "title": "Plover Cam wetland clean-up coffee morning",
+    "tags": [
+      "plover-cam",
+      "community",
+      "events"
+    ],
+    "body": "Saturday litter pickup along the boardwalk followed by hot tea and binoculars loaner session for beginners.",
+    "updated": "2025-04-12T09:00:00Z"
+  },
+  {
+    "key": "pc-wind-sock",
+    "title": "Plover Cam fur windscreen washing notes",
+    "tags": [
+      "plover-cam",
+      "maintenance",
+      "acoustics"
+    ],
+    "body": "Swish deadcat fur sleeves gently in cool rainwater, shake excess droplets, and air-dry completely away from radiators.",
+    "updated": "2026-03-21T10:30:00Z"
+  },
+  {
+    "key": "sm-moisture-current",
+    "title": "Saffron Mill cardamom drying live target",
+    "tags": [
+      "saffron-mill",
+      "roastery",
+      "operations",
+      "thistle-yard"
+    ],
+    "body": "Active target at thistle-yard drying loft is 9.5 percent internal moisture before vacuum sealing green cardamom pods. Quality lead Hali Benes logs batch checks every afternoon.",
+    "updated": "2026-09-12T10:00:00Z"
+  },
+  {
+    "key": "sm-moisture-history",
+    "title": "Saffron Mill cardamom drying 2023 spec draft",
+    "tags": [
+      "saffron-mill",
+      "roastery",
+      "planning",
+      "history",
+      "thistle-yard"
+    ],
+    "body": "Preliminary 2023 spec draft proposing an 11 percent moisture ceiling for thistle-yard cardamom lots before shelf-life aroma loss prompted tighter drying.",
+    "updated": "2023-06-08T14:00:00Z"
+  },
+  {
+    "key": "sm-roast-cur",
+    "title": "Saffron Mill cumin drum roast active curve",
+    "tags": [
+      "saffron-mill",
+      "roasting",
+      "operations",
+      "pebble-quay"
+    ],
+    "body": "At pebble-quay roastery, whole cumin seeds drop at 142 Celsius after six minutes and thirty seconds, then cool rapidly on the perforated tray.",
+    "updated": "2026-08-26T09:30:00Z"
+  },
+  {
+    "key": "sm-roast-hist",
+    "title": "Saffron Mill cumin drum roast early trial",
+    "tags": [
+      "saffron-mill",
+      "roasting",
+      "planning",
+      "history",
+      "pebble-quay"
+    ],
+    "body": "Historical trial notes testing longer seven-minute low-heat cumin roasts at pebble-quay before oil volatilization reduced bright citrus aroma.",
+    "updated": "2022-12-01T15:00:00Z"
+  },
+  {
+    "key": "sm-label-v1",
+    "title": "Saffron Mill lot barcode template v1",
+    "tags": [
+      "saffron-mill",
+      "packaging",
+      "labels"
+    ],
+    "body": "Original v1 adhesive tag printed harvest year and spice name in plain serif with no batch barcode.",
+    "updated": "2021-01-19T08:00:00Z",
+    "superseded_by": "sm-label-v2"
+  },
+  {
+    "key": "sm-label-v2",
+    "title": "Saffron Mill lot barcode template v2",
+    "tags": [
+      "saffron-mill",
+      "packaging",
+      "labels"
+    ],
+    "body": "Second version added Code-128 batch barcodes and roast date stamps.",
+    "updated": "2023-08-24T10:00:00Z",
+    "superseded_by": "sm-label-v3"
+  },
+  {
+    "key": "sm-label-v3",
+    "title": "Saffron Mill lot barcode template v3 current",
+    "tags": [
+      "saffron-mill",
+      "packaging",
+      "labels",
+      "operations"
+    ],
+    "body": "Current thermal label includes QR traceability link, moisture percentage at seal, allergen warning, and best-before month.",
+    "updated": "2026-07-11T11:45:00Z"
+  },
+  {
+    "key": "sm-expired-promo",
+    "title": "Saffron Mill winter retail bundle code 2019",
+    "tags": [
+      "saffron-mill",
+      "sales",
+      "retail"
+    ],
+    "body": "Seasonal holiday gift-tin promotion offering three sample jars with hand-lettered recipe cards.",
+    "updated": "2019-11-01T08:00:00Z",
+    "expiry": "2019-12-31T23:59:59Z"
+  },
+  {
+    "key": "sm-future-storage",
+    "title": "Saffron Mill dark glass storage policy",
+    "tags": [
+      "saffron-mill",
+      "storage",
+      "quality"
+    ],
+    "body": "Standing quality rule: saffron threads and ground turmeric remain exclusively in UV-blocking amber glass away from heat ducts.",
+    "updated": "2024-05-01T09:00:00Z",
+    "expiry": "2112-01-01T00:00:00Z"
+  },
+  {
+    "key": "sm-arch-mortar",
+    "title": "Saffron Mill retired granite roller notes",
+    "tags": [
+      "saffron-mill",
+      "milling",
+      "legacy"
+    ],
+    "body": "Stone dressing notes for the old table-top granite grinder replaced by the chilled stainless burr mill.",
+    "updated": "2020-07-22T10:00:00Z",
+    "archived": true
+  },
+  {
+    "key": "sm-thermal-cut",
+    "title": "Saffron Mill roaster exhaust thermal cutoff",
+    "tags": [
+      "saffron-mill",
+      "hardware",
+      "thermal"
+    ],
+    "body": "Chaff cyclone duct alarms at 165 Celsius and shuts the gas solenoid valve automatically at 185 Celsius.",
+    "updated": "2026-05-29T14:00:00Z"
+  },
+  {
+    "key": "sm-backup-sched",
+    "title": "Saffron Mill inventory ledger backup schedule",
+    "tags": [
+      "saffron-mill",
+      "backup",
+      "inventory"
+    ],
+    "body": "SQLite batch ledger exports nightly at 02:45 UTC to encrypted thumb drive stored inside the office fire safe.",
+    "updated": "2026-04-22T09:00:00Z"
+  },
+  {
+    "key": "sm-alert-route",
+    "title": "Saffron Mill vault humidity alert routing",
+    "tags": [
+      "saffron-mill",
+      "alerts",
+      "operations"
+    ],
+    "body": "Spice vault humidity above 55 percent sends an alert to warehouse clerk Juno Patel and turns on the backup dehumidifier.",
+    "updated": "2026-03-30T15:00:00Z"
+  },
+  {
+    "key": "sm-calibration",
+    "title": "Saffron Mill bench scale calibration procedure",
+    "tags": [
+      "saffron-mill",
+      "calibration",
+      "roastery"
+    ],
+    "body": "Verify level bubble, warm up the load cell fifteen minutes, then check 500-gram and 2-kilogram certified brass weights.",
+    "updated": "2026-02-23T08:30:00Z"
+  },
+  {
+    "key": "sm-handover",
+    "title": "Saffron Mill packing room shift handover",
+    "tags": [
+      "saffron-mill",
+      "handover",
+      "operations"
+    ],
+    "body": "Record sealed jar totals, remaining nitrogen cylinder pressure, and any chipped amber bottles set aside for recycling.",
+    "updated": "2026-01-27T17:00:00Z"
+  },
+  {
+    "key": "sm-copper-shelf",
+    "title": "Copper Ford retail crate delivery schedule",
+    "tags": [
+      "saffron-mill",
+      "logistics",
+      "copper-ford"
+    ],
+    "body": "Refillable cedar crates arrive at copper-ford market stall every Thursday morning before 08:30 with empties collected on return.",
+    "updated": "2025-11-18T08:00:00Z"
+  },
+  {
+    "key": "sm-sieve-mesh",
+    "title": "Saffron Mill peppercorn sieve mesh sizes",
+    "tags": [
+      "saffron-mill",
+      "milling",
+      "quality"
+    ],
+    "body": "Coarse butcher crack uses 14-mesh screen; table grind uses 30-mesh; dusty fines are diverted to soup stock blends.",
+    "updated": "2025-10-09T11:20:00Z"
+  },
+  {
+    "key": "sm-dup-jar-a",
+    "title": "Saffron Mill spare amber jar pallet notes",
+    "tags": [
+      "saffron-mill",
+      "inventory",
+      "packaging"
+    ],
+    "body": "Bay 1 pallet holds 240 empty 100-milliliter amber glass jars with black phenolic screw caps.",
+    "updated": "2026-04-27T09:00:00Z"
+  },
+  {
+    "key": "sm-dup-jar-b",
+    "title": "Saffron Mill backup amber jar rack notes",
+    "tags": [
+      "saffron-mill",
+      "inventory",
+      "packaging"
+    ],
+    "body": "Mezzanine rack stores 240 spare 100-milliliter amber glass jars packed in divided cardboard trays with black lids.",
+    "updated": "2026-04-28T09:00:00Z"
+  },
+  {
+    "key": "sm-nitrogen-flush",
+    "title": "Saffron Mill pouch nitrogen flush timing",
+    "tags": [
+      "saffron-mill",
+      "packaging",
+      "quality"
+    ],
+    "body": "Hold food-grade nitrogen purge for 1.8 seconds before heat-sealing kraft stand-up pouches to keep residual oxygen under two percent.",
+    "updated": "2025-09-17T13:30:00Z"
+  },
+  {
+    "key": "sm-burr-clean",
+    "title": "Saffron Mill grinder rice purge cleaning",
+    "tags": [
+      "saffron-mill",
+      "maintenance",
+      "milling"
+    ],
+    "body": "Run 200 grams of dry parboiled rice through stainless burrs between pungent fenugreek and delicate coriander batches.",
+    "updated": "2025-12-04T10:00:00Z"
+  },
+  {
+    "key": "sm-allergen-sep",
+    "title": "Saffron Mill mustard seed segregation rule",
+    "tags": [
+      "saffron-mill",
+      "safety",
+      "packaging"
+    ],
+    "body": "Yellow and brown mustard seeds are weighed exclusively on the red-labeled corner bench and never share scoops with mild blends.",
+    "updated": "2025-08-19T14:00:00Z"
+  },
+  {
+    "key": "sm-lot-prefix",
+    "title": "Saffron Mill harvest origin lot prefixes",
+    "tags": [
+      "saffron-mill",
+      "inventory",
+      "data"
+    ],
+    "body": "Batch codes start with two-letter origin code plus Julian day and roast sequence digit.",
+    "updated": "2026-01-14T10:00:00Z"
+  },
+  {
+    "key": "sm-pest-trap",
+    "title": "Saffron Mill pantry moth trap inspection",
+    "tags": [
+      "saffron-mill",
+      "safety",
+      "storage"
+    ],
+    "body": "Replace pheromone glue strips behind the bulk sack racks every six weeks and log any captured insects.",
+    "updated": "2025-07-31T09:00:00Z"
+  },
+  {
+    "key": "sm-dist-spice-1",
+    "title": "Saffron Mill autumn chai tasting evening",
+    "tags": [
+      "saffron-mill",
+      "community",
+      "events"
+    ],
+    "body": "Neighbors sample freshly steeped cardamom and ginger blends paired with oat shortbread in the courtyard.",
+    "updated": "2025-10-24T17:30:00Z"
+  },
+  {
+    "key": "sm-dist-mill-2",
+    "title": "Saffron Mill weekend spice recipe swap",
+    "tags": [
+      "saffron-mill",
+      "community",
+      "events"
+    ],
+    "body": "Customers share hand-written stew and pickle cards on the corkboard beside the front counter.",
+    "updated": "2025-06-07T11:00:00Z"
+  },
+  {
+    "key": "sm-desiccant",
+    "title": "Saffron Mill salt cellar moisture absorbers",
+    "tags": [
+      "saffron-mill",
+      "storage",
+      "maintenance"
+    ],
+    "body": "Bake rechargeable silica canisters at 110 Celsius for two hours when indicator beads shift from blue to pale pink.",
+    "updated": "2026-03-16T09:10:00Z"
+  }
+]

@@ -19,7 +19,7 @@ run() {
 
 run "$VENV/bin/ruff" check .
 run "$VENV/bin/ruff" format --check .
-run "$VENV/bin/mypy" src
+run "$VENV/bin/mypy" src scripts/retrieval_bench
 run "$VENV/bin/bandit" -c pyproject.toml -r src -q
 run "$VENV/bin/pip-audit" --skip-editable
 run "$VENV/bin/deptry" src

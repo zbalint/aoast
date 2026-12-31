@@ -29,5 +29,6 @@ SALTMDB memory carries working decisions, constraints, and lessons across agent 
 working context, not repository source. Repository commits contain no SALTMDB memory content.
 
 The [architecture](architecture.md), [getting-started](getting-started.md), and [bootstrap](bootstrap.md)
-pages describe the product design. The builder rules in [`AGENTS.md`](../AGENTS.md) apply to this
+pages describe the product design. The [retrieval benchmark](retrieval-benchmark.md) documents how
+search accuracy is measured. The builder rules in [`AGENTS.md`](../AGENTS.md) apply to this
 source repository. The private repository the tool generates has no `AGENTS.md`.

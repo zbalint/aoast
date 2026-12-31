@@ -1,0 +1,1007 @@
+[
+  {
+    "id": "t-dir-01",
+    "class": "direct",
+    "family": "dir-hl-salt",
+    "text": "dome salt rinse deionized water",
+    "gold": {
+      "hl-salt-wash": 2
+    }
+  },
+  {
+    "id": "t-dir-02",
+    "class": "direct",
+    "family": "dir-hl-clock",
+    "text": "RTC crystal drift GPS pulse",
+    "gold": {
+      "hl-clock-drift": 2
+    }
+  },
+  {
+    "id": "t-dir-03",
+    "class": "direct",
+    "family": "dir-kg-modbus",
+    "text": "BMS Modbus register table voltage",
+    "gold": {
+      "kg-modbus-map": 2
+    }
+  },
+  {
+    "id": "t-dir-04",
+    "class": "direct",
+    "family": "dir-kg-snow",
+    "text": "array snow clearing foam rake",
+    "gold": {
+      "kg-snow-sweep": 2
+    }
+  },
+  {
+    "id": "t-dir-05",
+    "class": "direct",
+    "family": "dir-mp-foil",
+    "text": "hot foil stamping dwell chart",
+    "gold": {
+      "mp-foil-temp": 2
+    }
+  },
+  {
+    "id": "t-dir-06",
+    "class": "direct",
+    "family": "dir-mp-grain",
+    "text": "paper grain direction bend test",
+    "gold": {
+      "mp-grain-test": 2
+    }
+  },
+  {
+    "id": "t-dir-07",
+    "class": "direct",
+    "family": "dir-cr-whistle",
+    "text": "level crossing whistle sequence",
+    "gold": {
+      "cr-horn-rule": 2
+    }
+  },
+  {
+    "id": "t-dir-08",
+    "class": "direct",
+    "family": "dir-cr-seed",
+    "text": "deterministic PRNG seed YAML scenario",
+    "gold": {
+      "cr-scenario-seed": 2
+    }
+  },
+  {
+    "id": "t-dir-09",
+    "class": "direct",
+    "family": "dir-pc-focus",
+    "text": "close-focus spacer shim brass lens",
+    "gold": {
+      "pc-focus-dist": 2
+    }
+  },
+  {
+    "id": "t-dir-10",
+    "class": "direct",
+    "family": "dir-sm-sieve",
+    "text": "peppercorn sieve mesh sizes butcher",
+    "gold": {
+      "sm-sieve-mesh": 2
+    }
+  },
+  {
+    "id": "t-par-01",
+    "class": "paraphrase",
+    "family": "par-hl-earth",
+    "text": "how to measure dome lightning rod grounding ohms",
+    "gold": {
+      "hl-lightning": 2
+    }
+  },
+  {
+    "id": "t-par-02",
+    "class": "paraphrase",
+    "family": "par-hl-trickle",
+    "text": "keeping backup radio battery topped off with sunlight",
+    "gold": {
+      "hl-solar-trickle": 2
+    }
+  },
+  {
+    "id": "t-par-03",
+    "class": "paraphrase",
+    "family": "par-kg-bird",
+    "text": "stopping starlings from building nests under rooftop panels",
+    "gold": {
+      "kg-bird-guard": 2
+    }
+  },
+  {
+    "id": "t-par-04",
+    "class": "paraphrase",
+    "family": "par-kg-iso",
+    "text": "exercising main rotary disconnect to clean contacts",
+    "gold": {
+      "kg-contactor-lub": 2
+    }
+  },
+  {
+    "id": "t-par-05",
+    "class": "paraphrase",
+    "family": "par-mp-roller",
+    "text": "deglazing rubber ink rollers for better pickup",
+    "gold": {
+      "mp-roller-care": 2
+    }
+  },
+  {
+    "id": "t-par-06",
+    "class": "paraphrase",
+    "family": "par-mp-oiling",
+    "text": "lubricating brass oil cups before long print runs",
+    "gold": {
+      "mp-press-lube": 2
+    }
+  },
+  {
+    "id": "t-par-07",
+    "class": "paraphrase",
+    "family": "par-cr-leaf",
+    "text": "slippery rail adhesion reduction during autumn",
+    "gold": {
+      "cr-braking-curve": 2
+    }
+  },
+  {
+    "id": "t-par-08",
+    "class": "paraphrase",
+    "family": "par-cr-culvert",
+    "text": "keeping stone track drains clear before fall storms",
+    "gold": {
+      "cr-ballast-prof": 2
+    }
+  },
+  {
+    "id": "t-par-09",
+    "class": "paraphrase",
+    "family": "par-pc-wash",
+    "text": "how to clean furry microphone wind cover",
+    "gold": {
+      "pc-wind-sock": 2
+    }
+  },
+  {
+    "id": "t-par-10",
+    "class": "paraphrase",
+    "family": "par-sm-burr",
+    "text": "purging strong spice smell from grinder with rice",
+    "gold": {
+      "sm-burr-clean": 2
+    }
+  },
+  {
+    "id": "t-typ-01",
+    "class": "typo",
+    "family": "typ-hl-paint",
+    "text": "tower exterior paint forumla limewash",
+    "gold": {
+      "hl-paint-spec": 2
+    }
+  },
+  {
+    "id": "t-typ-02",
+    "class": "typo",
+    "family": "typ-hl-vhf",
+    "text": "weather relay VHF chanell 84B",
+    "gold": {
+      "hl-radio-freq": 2
+    }
+  },
+  {
+    "id": "t-typ-03",
+    "class": "typo",
+    "family": "typ-kg-mppt",
+    "text": "MPPT morning sweeep shading",
+    "gold": {
+      "kg-mppt-tune": 2
+    }
+  },
+  {
+    "id": "t-typ-04",
+    "class": "typo",
+    "family": "typ-kg-gnd",
+    "text": "insulation resistence megohm rooftop",
+    "gold": {
+      "kg-ground-fault": 2
+    }
+  },
+  {
+    "id": "t-typ-05",
+    "class": "typo",
+    "family": "typ-mp-stitch",
+    "text": "saddle sticher spool tension",
+    "gold": {
+      "mp-stitch-wire": 2
+    }
+  },
+  {
+    "id": "t-typ-06",
+    "class": "typo",
+    "family": "typ-mp-pack",
+    "text": "cylinder tympn packing formula",
+    "gold": {
+      "mp-packing-depth": 2
+    }
+  },
+  {
+    "id": "t-typ-07",
+    "class": "typo",
+    "family": "typ-cr-spec",
+    "text": "semaphore spectecle glass lens",
+    "gold": {
+      "cr-semaphore-col": 2
+    }
+  },
+  {
+    "id": "t-typ-08",
+    "class": "typo",
+    "family": "typ-cr-coup",
+    "text": "coupler pockt vertical wear tolerance",
+    "gold": {
+      "cr-coupling-check": 2
+    }
+  },
+  {
+    "id": "t-typ-09",
+    "class": "typo",
+    "family": "typ-pc-fog",
+    "text": "lens condensaton glycerin anti fog",
+    "gold": {
+      "pc-lens-fog": 2
+    }
+  },
+  {
+    "id": "t-typ-10",
+    "class": "typo",
+    "family": "typ-sm-pest",
+    "text": "pantry moth pheramone trap inspection",
+    "gold": {
+      "sm-pest-trap": 2
+    }
+  },
+  {
+    "id": "t-syn-01",
+    "class": "synonym",
+    "family": "syn-hl-prism",
+    "text": "lighthouse optics preservation cloth gloves",
+    "gold": {
+      "hl-future-charter": 2
+    }
+  },
+  {
+    "id": "t-syn-02",
+    "class": "synonym",
+    "family": "syn-hl-buoy",
+    "text": "temporary harbor marker light authorization 2019",
+    "gold": {
+      "hl-expired-buoy": 2
+    },
+    "include_expired": true
+  },
+  {
+    "id": "t-syn-03",
+    "class": "synonym",
+    "family": "syn-kg-onboard",
+    "text": "connecting a new house power meter clamp",
+    "gold": {
+      "kg-member-onboard": 2
+    }
+  },
+  {
+    "id": "t-syn-04",
+    "class": "synonym",
+    "family": "syn-kg-easement",
+    "text": "utility pad corridor legal access rule",
+    "gold": {
+      "kg-future-easement": 2
+    }
+  },
+  {
+    "id": "t-syn-05",
+    "class": "synonym",
+    "family": "syn-mp-proof",
+    "text": "writer approval checklist on folded dummy",
+    "gold": {
+      "mp-proof-signoff": 2
+    }
+  },
+  {
+    "id": "t-syn-06",
+    "class": "synonym",
+    "family": "syn-mp-colophon",
+    "text": "book ending typography credit standard",
+    "gold": {
+      "mp-future-colophon": 2
+    }
+  },
+  {
+    "id": "t-syn-07",
+    "class": "synonym",
+    "family": "syn-cr-radio",
+    "text": "switchyard portable transceiver channel assignment",
+    "gold": {
+      "cr-yard-radio": 2
+    }
+  },
+  {
+    "id": "t-syn-08",
+    "class": "synonym",
+    "family": "syn-cr-gauge",
+    "text": "railroad track width standard millimeters",
+    "gold": {
+      "cr-future-gauge": 2
+    }
+  },
+  {
+    "id": "t-syn-09",
+    "class": "synonym",
+    "family": "syn-pc-tags",
+    "text": "bird checklist four letter abbreviations",
+    "gold": {
+      "pc-species-tag": 2
+    }
+  },
+  {
+    "id": "t-syn-10",
+    "class": "synonym",
+    "family": "syn-sm-nitrogen",
+    "text": "inert gas flush duration for kraft spice sacks",
+    "gold": {
+      "sm-nitrogen-flush": 2
+    }
+  },
+  {
+    "id": "t-noi-01",
+    "class": "noisy",
+    "family": "noi-hl-salt",
+    "text": "zebra kettle harbor dome salt rinse deionized purple",
+    "gold": {
+      "hl-salt-wash": 2
+    }
+  },
+  {
+    "id": "t-noi-02",
+    "class": "noisy",
+    "family": "noi-hl-clock",
+    "text": "banana quartz RTC crystal drift GPS pulse Tuesday",
+    "gold": {
+      "hl-clock-drift": 2
+    }
+  },
+  {
+    "id": "t-noi-03",
+    "class": "noisy",
+    "family": "noi-kg-snow",
+    "text": "violin trombone array snow clearing foam rake umbrella",
+    "gold": {
+      "kg-snow-sweep": 2
+    }
+  },
+  {
+    "id": "t-noi-04",
+    "class": "noisy",
+    "family": "noi-kg-modbus",
+    "text": "pineapple BMS Modbus register table voltage giraffe",
+    "gold": {
+      "kg-modbus-map": 2
+    }
+  },
+  {
+    "id": "t-noi-05",
+    "class": "noisy",
+    "family": "noi-mp-foil",
+    "text": "cucumber sailboat hot foil stamping dwell chart",
+    "gold": {
+      "mp-foil-temp": 2
+    }
+  },
+  {
+    "id": "t-noi-06",
+    "class": "noisy",
+    "family": "noi-mp-grain",
+    "text": "meteor paper grain direction bend test flamingo",
+    "gold": {
+      "mp-grain-test": 2
+    }
+  },
+  {
+    "id": "t-noi-07",
+    "class": "noisy",
+    "family": "noi-cr-whistle",
+    "text": "bicycle waffle level crossing whistle sequence",
+    "gold": {
+      "cr-horn-rule": 2
+    }
+  },
+  {
+    "id": "t-noi-08",
+    "class": "noisy",
+    "family": "noi-cr-seed",
+    "text": "cactus accordion deterministic PRNG seed YAML",
+    "gold": {
+      "cr-scenario-seed": 2
+    }
+  },
+  {
+    "id": "t-noi-09",
+    "class": "noisy",
+    "family": "noi-pc-camo",
+    "text": "turnip violin matte paint stencil olive bark brown",
+    "gold": {
+      "pc-camouflage": 2
+    }
+  },
+  {
+    "id": "t-noi-10",
+    "class": "noisy",
+    "family": "noi-sm-mustard",
+    "text": "sailboat mustard seed segregation red bench penguin",
+    "gold": {
+      "sm-allergen-sep": 2
+    }
+  },
+  {
+    "id": "t-plc-01",
+    "class": "place-label",
+    "family": "plc-pebble-gate",
+    "text": "pebble-quay credentials",
+    "gold": {
+      "hl-quay-gate": 2
+    }
+  },
+  {
+    "id": "t-plc-02",
+    "class": "place-label",
+    "family": "plc-marigold-riser",
+    "text": "marigold-pier conduit details",
+    "gold": {
+      "hl-pier-cable": 2
+    }
+  },
+  {
+    "id": "t-plc-03",
+    "class": "place-label",
+    "family": "plc-alder-box",
+    "text": "alder-bridge electrical panel",
+    "gold": {
+      "kg-alder-meter": 2
+    }
+  },
+  {
+    "id": "t-plc-04",
+    "class": "place-label",
+    "family": "plc-thistle-drawers",
+    "text": "thistle-yard inventory guide",
+    "gold": {
+      "mp-thistle-storage": 2
+    }
+  },
+  {
+    "id": "t-plc-05",
+    "class": "place-label",
+    "family": "plc-flint-crane",
+    "text": "flint-wharf inspection notes",
+    "gold": {
+      "cr-flint-crane": 2
+    }
+  },
+  {
+    "id": "t-plc-06",
+    "class": "place-label",
+    "family": "plc-quartz-tripod",
+    "text": "quartz-ridge field setup",
+    "gold": {
+      "pc-quartz-mount": 2
+    }
+  },
+  {
+    "id": "t-plc-07",
+    "class": "place-label",
+    "family": "plc-copper-crates",
+    "text": "copper-ford delivery routine",
+    "gold": {
+      "sm-copper-shelf": 2
+    }
+  },
+  {
+    "id": "t-plc-08",
+    "class": "place-label",
+    "family": "plc-bramble-beacon",
+    "text": "bramble-cove lighting handbook",
+    "gold": {
+      "hl-beacon-current": 2,
+      "hl-beacon-history": 1
+    }
+  },
+  {
+    "id": "t-plc-09",
+    "class": "place-label",
+    "family": "plc-willow-ink",
+    "text": "willow-shed workshop reference",
+    "gold": {
+      "mp-ink-current": 2,
+      "mp-ink-history": 1
+    }
+  },
+  {
+    "id": "t-plc-10",
+    "class": "place-label",
+    "family": "plc-fernbrook-sig",
+    "text": "fernbrook-pass railway rules",
+    "gold": {
+      "cr-signal-current": 2,
+      "cr-signal-history": 1
+    }
+  },
+  {
+    "id": "t-cur-01",
+    "class": "current",
+    "family": "cur-hl-beacon",
+    "text": "harbor lamp beacon timing current setup",
+    "gold": {
+      "hl-beacon-current": 2,
+      "hl-beacon-history": 1
+    }
+  },
+  {
+    "id": "t-cur-02",
+    "class": "current",
+    "family": "cur-hl-power",
+    "text": "foghorn backup power active policy",
+    "gold": {
+      "hl-power-cur": 2,
+      "hl-power-hist": 1
+    }
+  },
+  {
+    "id": "t-cur-03",
+    "class": "current",
+    "family": "cur-kg-balance",
+    "text": "kettle grid battery balancing live schedule",
+    "gold": {
+      "kg-balance-current": 2,
+      "kg-balance-history": 1
+    }
+  },
+  {
+    "id": "t-cur-04",
+    "class": "current",
+    "family": "cur-kg-shed",
+    "text": "evening load shedding current rules",
+    "gold": {
+      "kg-shed-cur": 2,
+      "kg-shed-hist": 1
+    }
+  },
+  {
+    "id": "t-cur-05",
+    "class": "current",
+    "family": "cur-mp-ink",
+    "text": "moss press soy ink live standard",
+    "gold": {
+      "mp-ink-current": 2,
+      "mp-ink-history": 1
+    }
+  },
+  {
+    "id": "t-cur-06",
+    "class": "current",
+    "family": "cur-mp-bind",
+    "text": "sewn spine glue active recipe",
+    "gold": {
+      "mp-bind-cur": 2,
+      "mp-bind-hist": 1
+    }
+  },
+  {
+    "id": "t-cur-07",
+    "class": "current",
+    "family": "cur-cr-signal",
+    "text": "cinder rail block interlock live timings",
+    "gold": {
+      "cr-signal-current": 2,
+      "cr-signal-history": 1
+    }
+  },
+  {
+    "id": "t-cur-08",
+    "class": "current",
+    "family": "cur-cr-switch",
+    "text": "turnout heater active threshold",
+    "gold": {
+      "cr-switch-cur": 2,
+      "cr-switch-hist": 1
+    }
+  },
+  {
+    "id": "t-cur-09",
+    "class": "current",
+    "family": "cur-pc-trigger",
+    "text": "plover cam acoustic trigger live bandpass",
+    "gold": {
+      "pc-trigger-current": 2,
+      "pc-trigger-history": 1
+    }
+  },
+  {
+    "id": "t-cur-10",
+    "class": "current",
+    "family": "cur-sm-moist",
+    "text": "cardamom drying live moisture target",
+    "gold": {
+      "sm-moisture-current": 2,
+      "sm-moisture-history": 1
+    }
+  },
+  {
+    "id": "t-his-01",
+    "class": "history",
+    "family": "his-hl-beacon",
+    "text": "beacon timing 2023 migration plan history",
+    "gold": {
+      "hl-beacon-history": 2,
+      "hl-beacon-current": 1
+    }
+  },
+  {
+    "id": "t-his-02",
+    "class": "history",
+    "family": "his-hl-power",
+    "text": "foghorn backup power early proposal",
+    "gold": {
+      "hl-power-hist": 2,
+      "hl-power-cur": 1
+    }
+  },
+  {
+    "id": "t-his-03",
+    "class": "history",
+    "family": "his-kg-balance",
+    "text": "battery balancing 2023 blueprint plan",
+    "gold": {
+      "kg-balance-history": 2,
+      "kg-balance-current": 1
+    }
+  },
+  {
+    "id": "t-his-04",
+    "class": "history",
+    "family": "his-kg-shed",
+    "text": "load shedding draft memo history",
+    "gold": {
+      "kg-shed-hist": 2,
+      "kg-shed-cur": 1
+    }
+  },
+  {
+    "id": "t-his-05",
+    "class": "history",
+    "family": "his-mp-ink",
+    "text": "soy ink trial 2023 report",
+    "gold": {
+      "mp-ink-history": 2,
+      "mp-ink-current": 1
+    }
+  },
+  {
+    "id": "t-his-06",
+    "class": "history",
+    "family": "his-mp-bind",
+    "text": "sewn spine wheat paste earlier plan",
+    "gold": {
+      "mp-bind-hist": 2,
+      "mp-bind-cur": 1
+    }
+  },
+  {
+    "id": "t-his-07",
+    "class": "history",
+    "family": "his-cr-signal",
+    "text": "block interlock 2023 timetable plan",
+    "gold": {
+      "cr-signal-history": 2,
+      "cr-signal-current": 1
+    }
+  },
+  {
+    "id": "t-his-08",
+    "class": "history",
+    "family": "his-cr-switch",
+    "text": "turnout heater early sizing study",
+    "gold": {
+      "cr-switch-hist": 2,
+      "cr-switch-cur": 1
+    }
+  },
+  {
+    "id": "t-his-09",
+    "class": "history",
+    "family": "his-pc-trigger",
+    "text": "acoustic trigger 2023 draft study plan",
+    "gold": {
+      "pc-trigger-history": 2,
+      "pc-trigger-current": 1
+    }
+  },
+  {
+    "id": "t-his-10",
+    "class": "history",
+    "family": "his-sm-moist",
+    "text": "cardamom drying 2023 spec draft",
+    "gold": {
+      "sm-moisture-history": 2,
+      "sm-moisture-current": 1
+    }
+  },
+  {
+    "id": "t-amb-01",
+    "class": "ambiguous",
+    "family": "amb-hl-diodes",
+    "text": "harbor lamp spare LED emitters gaskets",
+    "gold": {
+      "hl-dup-lamp-a": 2,
+      "hl-dup-lamp-b": 2
+    }
+  },
+  {
+    "id": "t-amb-02",
+    "class": "ambiguous",
+    "family": "amb-kg-fuses",
+    "text": "kettle grid spare 15 amp gPV fuses",
+    "gold": {
+      "kg-dup-fuse-a": 2,
+      "kg-dup-fuse-b": 2
+    }
+  },
+  {
+    "id": "t-amb-03",
+    "class": "ambiguous",
+    "family": "amb-mp-blades",
+    "text": "moss press spare guillotine cutter blades",
+    "gold": {
+      "mp-dup-knife-a": 2,
+      "mp-dup-knife-b": 2
+    }
+  },
+  {
+    "id": "t-amb-04",
+    "class": "ambiguous",
+    "family": "amb-cr-relays",
+    "text": "cinder rail spare vital relays",
+    "gold": {
+      "cr-dup-relay-a": 2,
+      "cr-dup-relay-b": 2
+    }
+  },
+  {
+    "id": "t-amb-05",
+    "class": "ambiguous",
+    "family": "amb-pc-seals",
+    "text": "plover cam spare EPDM O-rings",
+    "gold": {
+      "pc-dup-seal-a": 2,
+      "pc-dup-seal-b": 2
+    }
+  },
+  {
+    "id": "t-amb-06",
+    "class": "ambiguous",
+    "family": "amb-sm-jars",
+    "text": "saffron mill spare amber glass jars",
+    "gold": {
+      "sm-dup-jar-a": 2,
+      "sm-dup-jar-b": 2
+    }
+  },
+  {
+    "id": "t-amb-07",
+    "class": "ambiguous",
+    "family": "amb-all-backup",
+    "text": "telemetry backup schedule",
+    "gold": {
+      "hl-backup-sched": 2,
+      "kg-backup-sched": 2,
+      "cr-backup-sched": 2
+    }
+  },
+  {
+    "id": "t-amb-08",
+    "class": "ambiguous",
+    "family": "amb-all-thermal",
+    "text": "battery and relay cabinet thermal cutoff",
+    "gold": {
+      "kg-thermal-cut": 2,
+      "cr-thermal-cut": 2
+    }
+  },
+  {
+    "id": "t-amb-09",
+    "class": "ambiguous",
+    "family": "amb-hl-events",
+    "text": "harbor lamp community gathering",
+    "gold": {
+      "hl-dist-beacon-1": 2,
+      "hl-dist-beacon-2": 2
+    }
+  },
+  {
+    "id": "t-amb-10",
+    "class": "ambiguous",
+    "family": "amb-sm-events",
+    "text": "saffron mill customer gathering",
+    "gold": {
+      "sm-dist-spice-1": 2,
+      "sm-dist-mill-2": 2
+    }
+  },
+  {
+    "id": "t-xpr-01",
+    "class": "cross-project",
+    "family": "xpr-hl-backup",
+    "text": "harbor lamp USB vault backup schedule",
+    "gold": {
+      "hl-backup-sched": 2
+    }
+  },
+  {
+    "id": "t-xpr-02",
+    "class": "cross-project",
+    "family": "xpr-kg-backup",
+    "text": "kettle grid parquet NAS backup schedule",
+    "gold": {
+      "kg-backup-sched": 2
+    }
+  },
+  {
+    "id": "t-xpr-03",
+    "class": "cross-project",
+    "family": "xpr-mp-thermal",
+    "text": "moss press drying rack thermal cutoff",
+    "gold": {
+      "mp-thermal-cut": 2
+    }
+  },
+  {
+    "id": "t-xpr-04",
+    "class": "cross-project",
+    "family": "xpr-cr-thermal",
+    "text": "cinder rail relay cabinet thermal cutoff",
+    "gold": {
+      "cr-thermal-cut": 2
+    }
+  },
+  {
+    "id": "t-xpr-05",
+    "class": "cross-project",
+    "family": "xpr-pc-alert",
+    "text": "plover cam low battery alert notification",
+    "gold": {
+      "pc-alert-route": 2
+    }
+  },
+  {
+    "id": "t-xpr-06",
+    "class": "cross-project",
+    "family": "xpr-sm-alert",
+    "text": "saffron mill vault humidity alert routing",
+    "gold": {
+      "sm-alert-route": 2
+    }
+  },
+  {
+    "id": "t-xpr-07",
+    "class": "cross-project",
+    "family": "xpr-hl-cal",
+    "text": "harbor lamp lux meter calibration steps",
+    "gold": {
+      "hl-calibration": 2
+    }
+  },
+  {
+    "id": "t-xpr-08",
+    "class": "cross-project",
+    "family": "xpr-kg-cal",
+    "text": "kettle grid shunt sensor calibration",
+    "gold": {
+      "kg-calibration": 2
+    }
+  },
+  {
+    "id": "t-xpr-09",
+    "class": "cross-project",
+    "family": "xpr-mp-hand",
+    "text": "moss press evening shift handover log",
+    "gold": {
+      "mp-handover": 2
+    }
+  },
+  {
+    "id": "t-xpr-10",
+    "class": "cross-project",
+    "family": "xpr-cr-hand",
+    "text": "cinder rail dispatcher watch handover",
+    "gold": {
+      "cr-handover": 2
+    }
+  },
+  {
+    "id": "t-noa-01",
+    "class": "no-answer",
+    "family": "noa-01",
+    "text": "submarine ballast valve pressure chart",
+    "gold": {}
+  },
+  {
+    "id": "t-noa-02",
+    "class": "no-answer",
+    "family": "noa-02",
+    "text": "orbital satellite propellant budget",
+    "gold": {}
+  },
+  {
+    "id": "t-noa-03",
+    "class": "no-answer",
+    "family": "noa-03",
+    "text": "glacier ice core drilling permit",
+    "gold": {}
+  },
+  {
+    "id": "t-noa-04",
+    "class": "no-answer",
+    "family": "noa-04",
+    "text": "pipe organ bellows leather repair",
+    "gold": {}
+  },
+  {
+    "id": "t-noa-05",
+    "class": "no-answer",
+    "family": "noa-05",
+    "text": "beekeeping queen grafting calendar",
+    "gold": {}
+  },
+  {
+    "id": "t-noa-06",
+    "class": "no-answer",
+    "family": "noa-06",
+    "text": "violin bow horsehair rosin recipe",
+    "gold": {}
+  },
+  {
+    "id": "t-noa-07",
+    "class": "no-answer",
+    "family": "noa-07",
+    "text": "pottery kiln stoneware reduction cone",
+    "gold": {}
+  },
+  {
+    "id": "t-noa-08",
+    "class": "no-answer",
+    "family": "noa-08",
+    "text": "sailboat spinnaker halyard splice",
+    "gold": {}
+  },
+  {
+    "id": "t-noa-09",
+    "class": "no-answer",
+    "family": "noa-09",
+    "text": "alpine ski lift haul rope test",
+    "gold": {}
+  },
+  {
+    "id": "t-noa-10",
+    "class": "no-answer",
+    "family": "noa-10",
+    "text": "chess tournament swiss pairing rules",
+    "gold": {}
+  }
+]

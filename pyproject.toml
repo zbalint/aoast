@@ -66,5 +66,8 @@ exclude = ["tests", ".venv"]
 pep621_dev_dependency_groups = ["dev"]
 
 [tool.coverage.run]
-include = ["src/aoast/*"]
+include = ["src/aoast/*", "scripts/retrieval_bench/*"]
 relative_files = true
+
+[tool.pytest.ini_options]
+pythonpath = ["scripts"]
