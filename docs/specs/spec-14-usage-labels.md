@@ -191,3 +191,38 @@ Compatibility: an older copy reads `eid` search lines as before and reports labe
 | The guide is compared with the `GUIDE` constant, not a literal | `tests/test_cli.py`, `tests/test_scaffold.py` | grep |
 | A generated repository copies the whole package | `scaffold.py` (`package_dir.rglob`) | grep |
 | `resolve_id` takes any id list | `repo.py:68` | read |
+
+## Amendment 1 (2026-12-31): collision count and one append bound
+
+**Why.** `With a handle` counts only usable handles, so searches sharing a handle vanish from that
+line without trace. The 1 MiB line bound is enforced for label lines only; search lines rely on an
+estimate of their input sizes.
+
+**Scope:** `src/aoast/usage.py`, `src/aoast/usage_labels.py`, `tests/test_usage_labels.py`,
+`docs/architecture.md`, `README.md`. Nothing else.
+
+**Report (replaces part of section 4).** One new line, always present, directly after
+`With a handle`:
+
+    Without a usable handle: no handle <n>, ambiguous handle <n>
+
+`no handle` counts search lines with no `eid` or a malformed one (older logs and searches without
+`--event`). `ambiguous handle` counts every search line whose valid `eid` is on more than one search
+line. `Searches` total = `With a handle` + `no handle` + `ambiguous handle`. Other lines are
+unchanged.
+
+**Bound (replaces the label-only check of section 3).** `_append_line`, the one place every event is
+written, refuses a line longer than `SHOW_WINDOW_BYTES`, newline included, before writing any byte
+(the torn-line separator is not counted). The refusal is an `AoastError`; `usage_labels.py` drops its
+own check. Effects: `record` returns the existing `warning: usage log not written: ...`;
+`search --event` prints that warning and no handle; results and exit status are unchanged;
+`usage label` exits 1 with `error: ...`. This is not a retention limit: nothing already in the log
+changes.
+
+**Acceptance.** Tests in `tests/test_usage_labels.py`: a log with unflagged, malformed and three
+searches sharing one handle gives the exact new report block; an oversized search line (bound
+lowered by monkeypatch) leaves the log unchanged, prints the results and no handle, exit 0; an
+oversized label line is refused with exit 1 and unchanged bytes while its search line is still
+readable; a line of exactly the bound is written. The existing report block assertion gains the new
+line. `./verify`, `scripts/prepush-fast.sh`, and `cs delta --staged` plus `cs review` on changed
+Python files report no finding.
