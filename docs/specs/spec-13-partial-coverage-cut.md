@@ -2,7 +2,7 @@
 
 ## 0. Status
 
-LOCKED.
+REJECTED at acceptance (section 6). Not implemented; current search behaviour is unchanged.
 
 Scope: `src/aoast/index.py`, `tests/test_search.py`, `tests/test_e2e.py`, `docs/architecture.md`
 (the sentence describing the partial fallback), `docs/retrieval-benchmark.md` (new numbers).
@@ -130,3 +130,19 @@ workspace.
    synthetic store, both trees: median no more than 10 ms higher.
 6. `./verify` and `scripts/prepush-fast.sh` pass. The developer and tester do not open the holdout
    file or run the benchmark on it; the validation that `./verify` itself does is allowed.
+
+## 6. Result (2026-12-31): rejected
+
+The candidate met sections 5.1 to 5.3 and `./verify`, then failed 5.4: holdout history recall@5 fell
+from 1.0 to 0.917. Section 5.4 allows no exception, so the change was not committed. Latency (5.5)
+was not measured.
+
+| Holdout, overall | Before | Candidate |
+|---|---|---|
+| strict precision@5 | 59/170 = 0.347 | 59/75 = 0.787 |
+| graded precision@5 | 129/340 = 0.379 | 128/150 = 0.853 |
+| recall sum | 54.0 | 53.5 |
+| top1, hit@5, zero-result, false match | | unchanged |
+
+This holdout has now been seen in aggregate. It may serve as a disclosed regression set; accepting a
+later candidate needs a fresh holdout, written independently and frozen before implementation.
