@@ -166,3 +166,25 @@ section 2 addresses this, so it is measured, not targeted.
   section 6 apply to it as to the other fresh classes.
 - Sessions: 51 cases x 2 arms x 2 models x 2 repeats = 408.
 - Report separately how often agents answer it wrongly in each arm.
+
+## Amendment 2: staged pilot (before any scored session)
+
+The 408-session run is not started and stays an unrun design: it is too large for shared quota. The
+decision rule of section 6 is not applied to the pilot, and the pilot concludes nothing.
+
+- One subject, `claude-sonnet-5-6`, one repeat. The first arm alternates case by case.
+- Stage 0: the 3 diagnostic cases, `control`, unscored.
+- Stage 1: the first 6 ids of each fresh class (history, unknown, answerable, exact_irrelevant) in
+  both arms: 48 sessions.
+- Stage 2, only on a separate go after stage 1 is reported with actual costs: the other 6 ids of each
+  class, 48 sessions. It is eligible only if in `history` or `unknown` `control` has at least 2
+  of 6 incorrect and `advice` at least 2 more correct there, and no other class is worse by more
+  than 1. Stage 2 results are also reported on their own, since expansion is conditional.
+- Reported per case: paired wins and losses, wrong confident answers, abstention on answerable and
+  history cases, evidence use, calls and bytes; invalid sessions separately, not as wrong answers.
+  More wrong confident answers or harm to `answerable` under `advice` is called out whatever the
+  expansion rule says.
+- Frozen before scoring: `cases.json`, `diagnostic.json` (manifest beside them) and the scratch
+  runner, SHA-256 `57d915230e004f8b5d4be775b4407b3a3d2cbab649a7a1b19c80c09a1339b026`.
+- The case author's and checker's sessions were reset before writing and checking; the author reported
+  that its hook gate was already cleared, so its reset may not have emptied that session.

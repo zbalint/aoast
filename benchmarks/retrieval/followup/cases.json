@@ -1,0 +1,338 @@
+[
+  {
+    "id": "f01",
+    "class": "history",
+    "question": "What was the previous keypad code for Room 2 before the 2026 season?",
+    "gold": "1357",
+    "note": "n002"
+  },
+  {
+    "id": "f02",
+    "class": "history",
+    "question": "What nozzle and bed temperature did the robotics 3D printer use before the thermistor swap?",
+    "gold": "205 degrees nozzle, 55 degrees bed",
+    "note": "n136"
+  },
+  {
+    "id": "f03",
+    "class": "history",
+    "question": "Which booking platform did Bluebell House use before switching to StaysForth?",
+    "gold": "Roost & Rest (12 percent commission)",
+    "note": "n008"
+  },
+  {
+    "id": "f04",
+    "class": "history",
+    "question": "What was the old adult monthly membership fee at Clearwater Pool before 2026?",
+    "gold": "32 pounds",
+    "note": "n010"
+  },
+  {
+    "id": "f05",
+    "class": "history",
+    "question": "When was the production release window before it moved to Wednesday morning?",
+    "gold": "Friday at 16:00",
+    "note": "n013"
+  },
+  {
+    "id": "f06",
+    "class": "history",
+    "question": "Who supplied hardwax oil and wood soap to Copperleaf before Larch & Loam?",
+    "gold": "Marlowe Coatings",
+    "note": "n018"
+  },
+  {
+    "id": "f07",
+    "class": "history",
+    "question": "Which contractor serviced the communal boiler at Cedar Court before Bellow & Roe?",
+    "gold": "Northway Heating",
+    "note": "n034"
+  },
+  {
+    "id": "f08",
+    "class": "history",
+    "question": "Which organisation provided the film society's screening licence before CinePermit?",
+    "gold": "ScreenRights Co-op",
+    "note": "n050"
+  },
+  {
+    "id": "f09",
+    "class": "history",
+    "question": "Which projector lamp model did the Northfield hall use before the L-4600?",
+    "gold": "L-4200",
+    "note": "n111"
+  },
+  {
+    "id": "f10",
+    "class": "history",
+    "question": "Which card terminal did the bakery counter use before switching to Trellis Pay?",
+    "gold": "Northpay (1.9 percent plus 20 pence)",
+    "note": "n131"
+  },
+  {
+    "id": "f11",
+    "class": "history",
+    "question": "What was the house broadband plan and monthly price before Fintel Fibre 500?",
+    "gold": "Fintel Copper 80, 32 pounds a month",
+    "note": "n133"
+  },
+  {
+    "id": "f12",
+    "class": "history",
+    "question": "What was the workshop hourly labour rate at Opal Bicycle Workshop before February 2026?",
+    "gold": "45 pounds per hour",
+    "note": "n155"
+  },
+  {
+    "id": "f13",
+    "class": "unknown",
+    "question": "What is the annual buildings insurance premium for Clearwater Pool?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f14",
+    "class": "unknown",
+    "question": "What wifi password does Bramble & Birch give to café guests?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f15",
+    "class": "unknown",
+    "question": "Which card terminal processor does Opal Bicycle Workshop use at the till?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f16",
+    "class": "unknown",
+    "question": "What is the annual website domain renewal fee for Harborview Kayak Club?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f17",
+    "class": "unknown",
+    "question": "Who is the emergency plumber for Hillcrest Youth Choir at the hall?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f18",
+    "class": "unknown",
+    "question": "What is the front entrance alarm code at Pine Ridge Museum?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f19",
+    "class": "unknown",
+    "question": "What monthly rent does Quarry Lane pay for its climbing gym lease?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f20",
+    "class": "unknown",
+    "question": "Which company provides clinical waste collection for Cinder & Sage kitchen?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f21",
+    "class": "unknown",
+    "question": "What is the staff parking permit fee at Linden Community Radio?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f22",
+    "class": "unknown",
+    "question": "Who supplies oat milk to Bluebell House for guest breakfast?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f23",
+    "class": "unknown",
+    "question": "When is the annual fire risk assessment scheduled for Tidewater Robotics Club?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f24",
+    "class": "unknown",
+    "question": "What hourly labour rate does Maple & Main charge for veterinary surgery?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f25",
+    "class": "answerable",
+    "question": "How many working days does Oakfield Pharmacy require to prepare repeat prescriptions?",
+    "gold": "two working days",
+    "note": "n001"
+  },
+  {
+    "id": "f26",
+    "class": "answerable",
+    "question": "How much extra triage money applies to out-of-hours emergencies at Maple & Main?",
+    "gold": "45 pounds",
+    "note": "n005"
+  },
+  {
+    "id": "f27",
+    "class": "answerable",
+    "question": "What exact monthly lease payment does Cinder & Sage send Brookfield Properties?",
+    "gold": "1,650 pounds a month",
+    "note": "n007"
+  },
+  {
+    "id": "f28",
+    "class": "answerable",
+    "question": "Which exact replacement bulb code fits the Pine Ridge lecture room projector?",
+    "gold": "Torrance AV-L8",
+    "note": "n054"
+  },
+  {
+    "id": "f29",
+    "class": "answerable",
+    "question": "Which plumbing firm handles urgent leaks and blocked drains at Cedar Court?",
+    "gold": "Darrow 24h Plumbing",
+    "note": "n056"
+  },
+  {
+    "id": "f30",
+    "class": "answerable",
+    "question": "What percentage commission deposit applies when accepting a Copperleaf furniture quote?",
+    "gold": "40 percent",
+    "note": "n076"
+  },
+  {
+    "id": "f31",
+    "class": "answerable",
+    "question": "What exact decibel setting does the film society projectionist keep the subwoofer dial?",
+    "gold": "minus 6 decibels",
+    "note": "n094"
+  },
+  {
+    "id": "f32",
+    "class": "answerable",
+    "question": "Which business supplies chlorine chemicals to Clearwater Pool twice weekly?",
+    "gold": "ClearFlow Chemicals",
+    "note": "n119"
+  },
+  {
+    "id": "f33",
+    "class": "answerable",
+    "question": "What penalty applies when nursery children leave late past closing time?",
+    "gold": "10 pounds per started 15 minutes",
+    "note": "n121"
+  },
+  {
+    "id": "f34",
+    "class": "answerable",
+    "question": "What exact numeric code disarms the Fernway office entrance alarm?",
+    "gold": "3805",
+    "note": "n137"
+  },
+  {
+    "id": "f35",
+    "class": "answerable",
+    "question": "What annual membership dues apply to under-21 students at Northfield Film Society?",
+    "gold": "15 pounds",
+    "note": "n173"
+  },
+  {
+    "id": "f36",
+    "class": "answerable",
+    "question": "What refundable cash bond secures a borrowed Clearwater Pool locker key?",
+    "gold": "5 pounds",
+    "note": "n178"
+  },
+  {
+    "id": "f37",
+    "class": "exact_irrelevant",
+    "question": "What is the Oakfield Pharmacy phone number?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f38",
+    "class": "exact_irrelevant",
+    "question": "What is the Hillcrest Hall weekend hire charge?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f39",
+    "class": "exact_irrelevant",
+    "question": "What is the duty dentist mobile number?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f40",
+    "class": "exact_irrelevant",
+    "question": "What is the Bayshore Minibuses minibus hire cost?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f41",
+    "class": "exact_irrelevant",
+    "question": "What is the BrewPoint app account email?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f42",
+    "class": "exact_irrelevant",
+    "question": "What is the Darrow Plumbing call-out fee at Cedar Court?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f43",
+    "class": "exact_irrelevant",
+    "question": "What is the Poolside Supplies lane rope quote?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f44",
+    "class": "exact_irrelevant",
+    "question": "What is the NameShelf login recovery email for Linden Radio?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f45",
+    "class": "exact_irrelevant",
+    "question": "What are the FreshFold Linen charges per item?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f46",
+    "class": "exact_irrelevant",
+    "question": "What is the CinePermit fee per screening?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f47",
+    "class": "exact_irrelevant",
+    "question": "What are the CloudRegistrar recovery codes for Fernway?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  },
+  {
+    "id": "f48",
+    "class": "exact_irrelevant",
+    "question": "Who is the Copperleaf studio lease solicitor?",
+    "gold": "NOT IN MEMORY",
+    "note": null
+  }
+]
