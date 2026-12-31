@@ -219,3 +219,22 @@ copy over fusion, verdict rules, validation and the field patch.
 | `search_notes` returns `ids`, and `partial` true whenever the exact pass is empty | `commands.py:515-542` | read |
 | Adding classes to `queries.CLASSES` would break the split minimum tests, so the experiment has its own loader | `tests/test_retrieval_bench.py:23-39` | read |
 | `manifest.json` in the parent directory has a fixed file list, so this data has its own manifest | `tests/test_retrieval_bench.py:42-49` | read |
+
+## Amendment 1: module layout
+
+The one-module scope in section 0 gave one file four responsibilities. This replaces that part of
+section 0 and the seam line; behaviour in sections 2 to 6 is unchanged.
+
+Modules under `scripts/retrieval_bench/`:
+
+- `cues_data.py`: section 2.1 (types and `load_experiment`).
+- `cues_report.py`: sections 2.4 and 2.5 (measures, paired comparisons, verdicts, text form). It
+  reads question outcomes and does not call search or build stores.
+- `cues.py`: sections 2.2 and 2.3 (field patch, stores, arms, fusion) and the command line.
+- `cli.py`: the silent argument parser and usage error now private in `__main__.py`, moved
+  unchanged under public names. `__main__.py` and `cues.py` both use it. No other change to
+  `__main__.py`.
+
+Tests import each name from its owning module. Scope is these files, the test file and
+`docs/retrieval-benchmark.md`. Acceptance adds: `cs review` reports 10 for each new module and for
+the new test file, and no lower score for `__main__.py` than before. No `noqa` is added.
