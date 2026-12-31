@@ -136,3 +136,12 @@ private mode, thresholds in `./verify`.
 | `load_corpus(path)` checks keys, titles and supersession targets per file | `scripts/retrieval_bench/data.py` `load_corpus` | read |
 | `--split` is limited to `tuning` and `holdout` | `scripts/retrieval_bench/__main__.py` `_validate_args` | read |
 | the manifest test requires exactly `EXPECTED_FILES` | `tests/test_retrieval_bench.py:42-49`, `tests/retrieval_bench_fixtures.py:13` | read |
+
+## Amendment 1 (2026-12-31): labeller files live in scratch
+
+A tester role makes no durable test data. Steps 2 and 5 of §3 change: labeller A writes
+`.tmp/spec15-labels/diagnostic.json` and runs the data tests in a scratch copy of the tree under
+`.tmp/spec15-labels/` with the file placed there. After step 4, A applies the decisions to its
+scratch file. The architect then copies it byte for byte to `benchmarks/retrieval/diagnostic.json`
+without reading it, adds its SHA-256 to `manifest.json`, and runs the data tests. No search runs
+before that. Everything else is unchanged.
