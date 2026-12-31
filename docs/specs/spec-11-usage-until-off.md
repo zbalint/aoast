@@ -109,3 +109,11 @@ Rotation, archival, export, reports, outcome labels, logging more commands, chan
 | The removed constants and `_trim_log` are referenced only in `usage.py`, `cli.py` and `tests/test_usage.py` | `rg` over `src`, `tests` | probed |
 | One test fails on the baseline because its window is in the past | `tests/test_usage.py:465` | probed (`./verify`) |
 | Existing e2e tests call `usage on` with `--days 5` or without it, and assert `on until ` | `tests/test_e2e_usage.py` | read |
+
+## Amendment 1 (architect, after the tester's first pass)
+
+Where this differs from sections 0, 2 and 5, this governs.
+
+1. **Hostile numbers.** A log line holding an integer of more than 4,300 digits makes `json.loads` raise a plain `ValueError`, which escapes `status` and `show` today. `_decode_event_json` treats any `ValueError` or `RecursionError` as an unreadable line. Test: a line with a valid `t`, `cmd` and `ids` plus a 5,000-digit number is skipped by `status` and `show`. `state.json` is bounded to 4 KiB, so it cannot hold such a number.
+2. **One write path.** `enable` computes the end (or none) once and has a single path that checks, creates and writes the state. `_scan_log_stream` states the "skip this piece" rule once.
+3. **One scenario per test.** `tests/test_usage_retention.py` (new, added to the scope) holds the spec 11 cases, one behaviour per test with a name that says it. Tests of spec 10 behaviour stay in `tests/test_usage.py` with names that match what they check. Cases must not be packed into an unrelated test to satisfy CodeScene, and no assertion may be lost in the move.
